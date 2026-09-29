@@ -25,7 +25,7 @@
     const d = dayData, box = d.sites.length > 1
       ? '<div><label class="label" for="at-site">Site</label><select class="input" id="at-site">' + d.sites.map(function (x) { return '<option value="' + esc(x.site_id) + '"' + (x.site_id === d.site_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></div>' : '';
     $a('at-panel').innerHTML = '<div class="panel p-4 mb-5 flex flex-wrap items-end gap-3">' + box +
-      '<div><label class="label" for="at-date">Date</label><input class="input" id="at-date" type="date" value="' + d.date + '"></div></div>' +
+      '<div><label class="label" for="at-date">Date</label><input class="input" id="at-date" type="date" value="' + d.date + '"></div><div class="ml-auto">' + printBtn('at-print') + '</div></div>' +
       '<div class="grid sm:grid-cols-3 gap-4 mb-5">' +
         '<div class="panel p-4"><div class="hint">PRJ du jour</div><div class="display text-xl">' + (d.prj == null ? '—' : money(d.prj)) + '</div><div class="hint">Objectif : ' + money(d.objectif_prj) + '</div></div>' +
         '<div class="panel p-4"><div class="hint">Homme/jour</div><div class="display text-xl">' + d.homme_jour + '</div></div>' +
@@ -42,6 +42,15 @@
       '</div>';
     if (d.sites.length > 1) $a('at-site').onchange = function (e) { renderJour({ site_id: e.target.value, date: $a('at-date').value }); };
     $a('at-date').onchange = function (e) { renderJour({ site_id: d.site_id, date: e.target.value }); };
+    onPrint($a('at-panel'), 'at-print', function () {
+      const site = d.sites.find(function (x) { return x.site_id === d.site_id; }) || {}, tot = function (v) { return money(v.denrees + v.boissons + v.pde); };
+      const mv = function (lib, v) { return [lib, money(v.denrees), money(v.boissons), money(v.pde), tot(v)]; };
+      return { titre: 'Attachement journalier', date: d.date, meta: [['Site', site.nom], ['PRJ du jour', d.prj == null ? '—' : money(d.prj)], ['Objectif PRJ', money(d.objectif_prj)], ['Homme/jour', String(d.homme_jour)]],
+        tables: [{ titre: 'Mouvements de stock du jour', cols: [{ h: 'Mouvement' }, { h: 'Denrées', r: true }, { h: 'Boissons', r: true }, { h: 'Prod. dépensables', r: true }, { h: 'Total', r: true }],
+            rows: [mv('Entrées (réceptions, achats locaux, cessions reçues)', d.entrees), mv('Sorties de consommation', d.sorties), mv('Cessions sorties', d.cessions_sortantes)] },
+          { titre: 'Effectifs du jour', cols: [{ h: 'Repas' }, { h: 'Prévus', r: true }, { h: 'Servis', r: true }], rows: d.effectifs.map(function (e) { return [e.repas_type, String(e.prevus), String(e.servis)]; }) }],
+        signatures: ['Intendant — nom et signature', 'Cellule Opérations'] };
+    });
   }
   function row_(label, v) { return '<tr><td>' + label + '</td><td class="text-right">' + money(v.denrees + v.boissons + v.pde) + '</td></tr>'; }
 
@@ -86,8 +95,17 @@
         (canComment ? '<div class="mt-4"><label class="label" for="c-com">Commentaire (intendant)</label><textarea class="input" id="c-com" rows="3">' + esc(a.commentaire_intendant) + '</textarea>' +
           '<div class="text-right mt-2"><button class="btn btn-sm" id="c-save">Enregistrer le commentaire</button></div></div>'
           : a.commentaire_intendant ? '<p class="mt-3"><span class="hint">Commentaire intendant :</span> ' + esc(a.commentaire_intendant) + '</p>' : ''),
-      footer: (canValidate ? uiFld('Décision', 'v-dec', '', { ph: 'Note de validation (facultatif)' }) + '<button class="btn btn-primary" id="v-approve">Valider (définitif)</button>' : '') + '<button class="btn" data-c2>Fermer</button>' });
+      footer: (canValidate ? uiFld('Décision', 'v-dec', '', { ph: 'Note de validation (facultatif)' }) + '<button class="btn btn-primary" id="v-approve">Valider (définitif)</button>' : '') + '<button class="btn" data-c2>Fermer</button>' + printBtn('m-print') });
     p.querySelector('[data-c2]').onclick = closeModal;
+    onPrint(p, 'm-print', function () {
+      const v = function (x) { return x === '' || x == null ? '—' : money(x); };
+      return { titre: 'Attachement mensuel', numero: a.mois, statut: a.statut === 'VALIDE' ? 'Validé' : 'Brouillon', meta: [['Site', a.site_nom], ['Mois', a.mois]],
+        cols: [{ h: 'Désignation' }, { h: 'Valeur', r: true }],
+        rows: [['Stock initial (inventaire)', v(a.inventaire_initial)], ['Stock final (inventaire)', v(a.inventaire_final)], ['Consommation réelle', v(a.conso_reelle)], ['Homme/mois', String(a.homme_mois)],
+          ['PRJ mensuel', v(a.prj_mensuel)], ['PRJ du mois précédent', v(a.prj_mois_precedent)], ['Food cost (ratio)', a.food_cost_ratio === '' || a.food_cost_ratio == null ? '—' : String(a.food_cost_ratio)]],
+        notes: [a.commentaire_intendant ? 'Commentaire de l\'intendant : ' + a.commentaire_intendant : '', a.decision_dop ? 'Décision : ' + a.decision_dop : ''].filter(Boolean).join('\n'),
+        signatures: ['Intendant du site', 'Direction des opérations', 'Client'] };
+    });
     const cs = p.querySelector('#c-save');
     if (cs) cs.onclick = function (ev) { uiGuard(ev.target, async function () { await api('attachements.commentMonth', { att_id: a.att_id, commentaire: p.querySelector('#c-com').value }); toast('Commentaire enregistré.'); closeModal(); D = await api('attachements.bootstrap'); renderMois(); }); };
     const va = p.querySelector('#v-approve');

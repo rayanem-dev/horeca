@@ -103,7 +103,10 @@ const Auth_ = {
       modules: mods.map(function (m) { return { code: m.code, libelle: m.libelle, type: m.type, groupe: m.groupe }; }),
       sites: this.visibleSites_(s).filter(function (x) { return toBool_(x.actif); })
         .map(function (x) { return { site_id: x.site_id, code: x.code, nom: x.nom, objectif_prj: x.objectif_prj }; }),
-      entreprise: { raison_sociale: ent.raison_sociale || '', devise: ent.devise || 'DZD' },
+      entreprise: { raison_sociale: ent.raison_sociale || '', devise: ent.devise || 'DZD',
+        // mentions légales imprimées en en-tête / pied des documents (bons, fiches)
+        adresse: ent.adresse || '', telephone: ent.telephone || '', fax: ent.fax || '', mobile: ent.mobile || '', email: ent.email || '',
+        identifiant_fiscal: ent.identifiant_fiscal || '', rc: ent.rc || '', article_imposition: ent.article_imposition || '', entete_document: ent.entete_document || '' },
       logo: this.logo_(ent)
     });
   },

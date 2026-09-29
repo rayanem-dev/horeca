@@ -15,12 +15,18 @@
       root.innerHTML = '<div class="panel p-8 text-center hint">Aucun produit en stock au Magasin Central pour le moment.<br>Enregistrez un achat depuis « Achats fournisseurs » pour l\'alimenter.</div>';
       return;
     }
-    root.innerHTML = (D.showPrix ? '<div class="panel p-4 mb-4 flex items-center justify-between"><span class="hint">Valeur totale du stock central</span><span class="display text-xl">' + money(D.valeur_totale) + '</span></div>' : '') +
+    root.innerHTML = '<div class="flex justify-end mb-3">' + printBtn('mg-print') + '</div>' + (D.showPrix ? '<div class="panel p-4 mb-4 flex items-center justify-between"><span class="hint">Valeur totale du stock central</span><span class="display text-xl">' + money(D.valeur_totale) + '</span></div>' : '') +
       '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Code</th><th>Produit</th><th>Famille</th><th class="text-right">Quantité</th>' + (D.showPrix ? '<th class="text-right">Valeur</th>' : '') + '</tr></thead><tbody>' +
       D.produits.map(function (p) {
         return '<tr><td class="whitespace-nowrap">' + esc(p.code) + '</td><td class="font-semibold">' + esc(p.designation) + '</td><td>' + esc(p.categorie) + '</td>' +
           '<td class="text-right">' + esc(p.quantite) + ' ' + esc(p.unite) + '</td>' + (D.showPrix ? '<td class="text-right">' + money(p.valeur) + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table></div>';
+    onPrint(root, 'mg-print', function () {
+      return { titre: 'État du stock — Magasin Central', date: todayIso(),
+        cols: [{ h: 'Code' }, { h: 'Produit' }, { h: 'Famille' }, { h: 'Quantité', r: true }].concat(D.showPrix ? [{ h: 'Valeur', r: true }] : []),
+        rows: D.produits.map(function (p) { return [p.code, p.designation, p.categorie, p.quantite + ' ' + p.unite].concat(D.showPrix ? [money(p.valeur)] : []); }),
+        totaux: D.showPrix ? [['Valeur totale du stock', money(D.valeur_totale)]] : [], signatures: ['Magasinier', 'Responsable Achat'] };
+    });
   };
 })();
 </script>

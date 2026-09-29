@@ -6,6 +6,10 @@
  *        le Service Achat corrige (ajoute, modifie, supprime des lignes, choisit le fournisseur) →
  *        COMMANDE (envoyé au fournisseur) → RECU (crée l'achat du Magasin Central : le stock arrive).
  *
+ * Livraison partielle : « Réceptionner » peut être répété. Le bon reste PARTIEL (avec le reste à recevoir par ligne) tant
+ * que tout n'est pas arrivé, et devient RECU une fois complet. Si le fournisseur ne livrera jamais le reste,
+ * « Clôturer le reliquat » ferme le bon (CLOS). Chaque livraison crée son propre achat du Magasin Central.
+ *
  * Chaque ligne de demande d'achat n'est reprise que dans UN bon (table Bons_Commande_Sources) : c'est ce qui
  * empêche de commander deux fois la même pénurie, et qui permet de retrouver quels sites sont derrière une ligne.
  * Supprimer une ligne d'un brouillon (ou le brouillon entier, ou annuler le bon) libère les demandes concernées.
@@ -17,6 +21,9 @@ const BonsCommande_ = {
     if (!b) fail_('Bon de commande introuvable.');
     return b;
   },
+
+  // Lecture tolérante : renvoie [] si l'onglet n'existe pas encore (migration pas rejouée)
+  safeAll_(name) { try { return Db_.all(name); } catch (e) { return []; } },
 
   // Lignes de demandes approuvées qui ne sont encore reprises dans aucun bon
   pending_() {
@@ -117,18 +124,20 @@ const BonsCommande_ = {
         }) };
     });
 
-    const lignes = Db_.all('Bons_Commande_Lignes'), sources = Db_.all('Bons_Commande_Sources');
+    const lignes = Db_.all('Bons_Commande_Lignes'), sources = Db_.all('Bons_Commande_Sources'), livraisons = this.safeAll_('Bons_Commande_Receptions');
     const bons = Db_.all('Bons_Commande').sort(function (a, b) { return String(b.numero) < String(a.numero) ? -1 : 1; }).slice(0, 200).map(function (b) {
       const ls = lignes.filter(function (l) { return l.bc_id === b.bc_id; }).map(function (l) {
         const rep = {};
         sources.filter(function (x) { return x.bc_id === b.bc_id && x.produit_id === l.produit_id; })
           .forEach(function (x) { const n = sites[x.site_id] || x.site_id; rep[n] = round2_((rep[n] || 0) + Number(x.quantite)); });
-        return Object.assign({}, l, prodInfo(l.produit_id), { montant: round2_(Number(l.quantite) * Number(l.prix_unitaire || 0)),
+        const recu = Number(l.qte_recue || 0);
+        return Object.assign({}, l, prodInfo(l.produit_id), { montant: round2_(Number(l.quantite) * Number(l.prix_unitaire || 0)), recu: recu, reste: Math.max(0, round2_(Number(l.quantite) - recu)),
           repartition: Object.keys(rep).map(function (n) { return { site_nom: n, quantite: rep[n] }; }) });
       });
       const familles = []; ls.forEach(function (l) { if (l.categorie && familles.indexOf(l.categorie) < 0) familles.push(l.categorie); });
       return Object.assign({}, b, { fournisseur_nom: fNom[b.fournisseur_id] || '', famille_libelle: (cats[b.famille_id] || {}).libelle || '',
-        familles: familles, lignes: ls, total: round2_(ls.reduce(function (t, l) { return t + l.montant; }, 0)) });
+        familles: familles, lignes: ls, receptions: livraisons.filter(function (x) { return x.bc_id === b.bc_id; }).sort(function (x, y) { return String(x.date) < String(y.date) ? -1 : 1; }),
+        total: round2_(ls.reduce(function (t, l) { return t + l.montant; }, 0)) });
     });
 
     return {
@@ -265,6 +274,7 @@ const BonsCommande_ = {
 
   cancel(s, p) {
     const bc = this.get_(p.bc_id);
+    if (bc.statut === 'PARTIEL') fail_('Une livraison a déjà eu lieu : clôturez le reliquat au lieu d\'annuler le bon.');
     if (bc.statut !== 'COMMANDE' && bc.statut !== 'BROUILLON') fail_('Ce bon ne peut plus être annulé.');
     Db_.replace('Bons_Commande_Sources', function (o) { return o.bc_id === bc.bc_id; }, []); // libère les demandes d'achat
     Db_.update('Bons_Commande', 'bc_id', bc.bc_id, { statut: 'ANNULE', updated_at: now_() });
@@ -272,10 +282,11 @@ const BonsCommande_ = {
     return true;
   },
 
-  // Livraison reçue : crée l'achat du Magasin Central (donc l'entrée en stock) et clôt le bon
+  // Livraison reçue (totale ou partielle) : crée l'achat du Magasin Central (donc l'entrée en stock).
+  // Le bon devient RECU quand chaque ligne est complète, sinon PARTIEL avec le reste à recevoir.
   receive(s, p) {
     const bc = this.get_(p.bc_id);
-    if (bc.statut !== 'COMMANDE') fail_('Seul un bon marqué comme commandé peut être réceptionné.');
+    if (bc.statut !== 'COMMANDE' && bc.statut !== 'PARTIEL') fail_('Seul un bon commandé (ou partiellement reçu) peut être réceptionné.');
     const lignes = Db_.all('Bons_Commande_Lignes').filter(function (l) { return l.bc_id === bc.bc_id; }), inp = {};
     (p.lignes || []).forEach(function (l) { inp[l.ligne_id] = l; });
     const val = function (v, def, label) {
@@ -284,17 +295,30 @@ const BonsCommande_ = {
       if (isNaN(n) || n < 0) fail_(label + ' invalide.');
       return n;
     };
-    const achatLignes = [], recues = lignes.map(function (l, i) {
-      const x = inp[l.ligne_id] || {}, q = val(x.quantite, Number(l.quantite), 'Ligne ' + (i + 1) + ' : la quantité reçue'), pu = val(x.prix_achat_reel, Number(l.prix_unitaire), 'Ligne ' + (i + 1) + ' : le prix');
+    const achatLignes = [], maj = lignes.map(function (l, i) {
+      const deja = Number(l.qte_recue || 0), reste = Math.max(0, round2_(Number(l.quantite) - deja)), x = inp[l.ligne_id] || {};
+      const q = val(x.quantite, reste, 'Ligne ' + (i + 1) + ' : la quantité reçue'), pu = val(x.prix_achat_reel, Number(l.prix_unitaire), 'Ligne ' + (i + 1) + ' : le prix');
       if (q > 0) achatLignes.push({ produit_id: l.produit_id, quantite: q, prix_achat_reel: pu });
-      return Object.assign({}, l, { qte_recue: q, prix_unitaire: pu });
+      return Object.assign({}, l, { qte_recue: round2_(deja + q) });
     });
-    if (!achatLignes.length) fail_('Aucune quantité reçue : annulez le bon si rien n\'a été livré.');
+    if (!achatLignes.length) fail_('Aucune quantité reçue : saisissez au moins une quantité, ou annulez le bon si rien n\'a été livré.');
+    createSheetIfMissing_('Bons_Commande_Receptions', SCHEMA_['Bons_Commande_Receptions']);
     const r = Achats_.save(s, { date: p.date, type_achat: 'CENTRAL', fournisseur_id: bc.fournisseur_id, num_document: p.num_document, lignes: achatLignes, paiement: p.paiement });
-    Db_.replace('Bons_Commande_Lignes', function (o) { return o.bc_id === bc.bc_id; }, recues);
-    Db_.update('Bons_Commande', 'bc_id', bc.bc_id, { statut: 'RECU', achat_id: r.achat_id, updated_at: now_() });
-    audit_(s, 'RECEIVE', 'Bons_Commande', bc.bc_id, { achat: r.achat_id, total: r.total });
-    return { achat_id: r.achat_id, total: r.total };
+    const complet = maj.every(function (l) { return Number(l.qte_recue) >= Number(l.quantite) - 0.001; });
+    Db_.replace('Bons_Commande_Lignes', function (o) { return o.bc_id === bc.bc_id; }, maj);
+    Db_.insert('Bons_Commande_Receptions', { rec_id: newId_('BCR'), bc_id: bc.bc_id, date: p.date, achat_id: r.achat_id, num_document: str_(p.num_document), total: r.total });
+    Db_.update('Bons_Commande', 'bc_id', bc.bc_id, { statut: complet ? 'RECU' : 'PARTIEL', achat_id: r.achat_id, updated_at: now_() });
+    audit_(s, 'RECEIVE', 'Bons_Commande', bc.bc_id, { achat: r.achat_id, total: r.total, complet: complet });
+    return { achat_id: r.achat_id, total: r.total, complet: complet };
+  },
+
+  // Le fournisseur ne livrera pas le reste : on ferme le bon tel qu'il est
+  close(s, p) {
+    const bc = this.get_(p.bc_id);
+    if (bc.statut !== 'PARTIEL') fail_('Seul un bon partiellement reçu peut être clôturé.');
+    Db_.update('Bons_Commande', 'bc_id', bc.bc_id, { statut: 'CLOS', updated_at: now_() });
+    audit_(s, 'CLOSE', 'Bons_Commande', bc.bc_id, { motif: str_(p.motif) });
+    return true;
   },
 
   // ─────────── Règles fournisseur ───────────

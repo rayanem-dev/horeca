@@ -74,6 +74,7 @@ const ACTIONS_ = {
   'bonsCommande.send':      { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.send(s, p); } },
   'bonsCommande.reopen':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.reopen(s, p); } },
   'bonsCommande.cancel':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.cancel(s, p); } },
+  'bonsCommande.close':     { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.close(s, p); } },
   'bonsCommande.receive':   { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.receive(s, p); } },
   'bonsCommande.saveRegle': { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.saveRegle(s, p); } },
 

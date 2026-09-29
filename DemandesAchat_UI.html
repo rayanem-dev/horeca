@@ -42,8 +42,16 @@
         (d.statut === 'REJETEE' && d.motif_rejet ? '<p class="mt-3"><span class="hint">Motif du rejet :</span> ' + esc(d.motif_rejet) + '</p>' : '') +
         (d.statut === 'APPROUVEE' ? '<p class="mt-3 hint">Approuvée par ' + esc(d.approuve_par_nom) + (d.bons_commande.length ? ' — reprise dans le bon de commande ' + esc(d.bons_commande.join(', ')) + '.' : ' — à reprendre dans un bon de commande (module « Bons de commande »).') + '</p>' : '') +
         (canDecide ? '<div class="mt-4"><label class="label" for="rej-motif">Motif si vous rejetez</label><input class="input" id="rej-motif" placeholder="Facultatif si vous approuvez"></div>' : ''),
-      footer: (canDecide ? '<button class="btn btn-danger mr-auto" id="da-reject">Rejeter</button><button class="btn btn-primary" id="da-approve">Approuver</button>' : '') + '<button class="btn" data-c2>Fermer</button>' });
+      footer: (canDecide ? '<button class="btn btn-danger mr-auto" id="da-reject">Rejeter</button><button class="btn btn-primary" id="da-approve">Approuver</button>' : '') + '<button class="btn" data-c2>Fermer</button>' + printBtn('da-print') });
     p.querySelector('[data-c2]').onclick = closeModal;
+    onPrint(p, 'da-print', function () {
+      return { titre: 'Demande d\'achat', numero: d.numero, date: d.date, statut: (STAT[d.statut] || [d.statut])[0],
+        meta: [['Site demandeur', d.site_nom], ['Commande liée', d.commande_numero], ['Décision', d.approuve_par_nom ? (d.statut === 'REJETEE' ? 'Rejetée' : 'Approuvée') + ' par ' + d.approuve_par_nom : ''], ['Bon de commande', (d.bons_commande || []).join(', ')]],
+        cols: [{ h: 'Désignation' }, { h: 'Quantité manquante', r: true }].concat(D.showPrix ? [{ h: 'Valeur estimée', r: true }] : []),
+        rows: d.lignes.map(function (l) { return [l.designation, l.quantite + ' ' + (l.unite || '')].concat(D.showPrix ? [money(l.valeur_estimee)] : []); }),
+        totaux: D.showPrix ? [['Total estimé', money(d.valeur_totale_estimee)]] : [], notes: d.motif_rejet ? 'Motif du rejet : ' + d.motif_rejet : '',
+        signatures: ['Cellule Opérations', 'Gérant — approbation'] };
+    });
     const ap = p.querySelector('#da-approve');
     if (ap) ap.onclick = function (ev) { uiGuard(ev.target, async function () { await api('demandesAchat.approve', { demande_id: d.demande_id }); closeModal(); toast('Demande approuvée.'); await reload(); }); };
     const rj = p.querySelector('#da-reject');

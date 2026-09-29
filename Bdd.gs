@@ -19,7 +19,7 @@ const BACKUP_PREFIX_ = 'HORECA-BACKUP-';
 const TRANSACTIONAL_SHEETS_ = [
   'Achats', 'Achats_Lignes', 'Reglements',
   'Demandes_Achat', 'Demandes_Achat_Lignes',
-  'Bons_Commande', 'Bons_Commande_Lignes', 'Bons_Commande_Sources',
+  'Bons_Commande', 'Bons_Commande_Lignes', 'Bons_Commande_Sources', 'Bons_Commande_Receptions',
   'Commandes', 'Commandes_Lignes', 'Livraisons', 'Livraisons_Lignes',
   'Receptions', 'Receptions_Lignes', 'Bons_Anomalies', 'Bons_Anomalies_Lignes',
   'Cessions', 'Cessions_Lignes', 'Inventaires', 'Inventaires_Lignes',

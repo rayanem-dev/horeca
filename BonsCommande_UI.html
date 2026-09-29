@@ -11,7 +11,7 @@
 (function () {
   let D = null, canEdit = false, tab = null, filtre = '';
   const PAY = ['Chèque', 'Espèces', 'Virement', 'Autre'];
-  const STAT = { BROUILLON: ['Brouillon', 'warn'], COMMANDE: ['Commandé', ''], RECU: ['Reçu', ''], ANNULE: ['Annulé', 'off'] };
+  const STAT = { BROUILLON: ['Brouillon', 'warn'], COMMANDE: ['Commandé', ''], PARTIEL: ['Partiellement reçu', 'warn'], RECU: ['Reçu', ''], CLOS: ['Clos (reliquat abandonné)', ''], ANNULE: ['Annulé', 'off'] };
   const on = function (v) { return v === true || String(v).toLowerCase() === 'true'; };
   const $b = function (id) { return document.getElementById(id); };
   const r2 = function (n) { return Math.round(n * 100) / 100; };
@@ -77,7 +77,7 @@
   // ───────────── Liste des bons ─────────────
   function viewBons() {
     $b('bc-panel').innerHTML = '<div class="flex flex-wrap items-end justify-between gap-3 mb-4"><div class="w-full sm:w-64">' +
-      uiSel('Statut', 'bc-f', [['', 'Tous'], ['BROUILLON', 'Brouillons'], ['COMMANDE', 'Commandés'], ['RECU', 'Reçus'], ['ANNULE', 'Annulés']], filtre) + '</div>' +
+      uiSel('Statut', 'bc-f', [['', 'Tous'], ['BROUILLON', 'Brouillons'], ['COMMANDE', 'Commandés'], ['PARTIEL', 'Partiellement reçus'], ['RECU', 'Reçus'], ['CLOS', 'Clos'], ['ANNULE', 'Annulés']], filtre) + '</div>' +
       (canEdit ? '<button class="btn btn-primary" id="bc-new">Nouveau bon manuel</button>' : '') + '</div>' +
       '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>N°</th><th>Date</th><th>Fournisseur</th><th>Familles</th><th class="text-right">Lignes</th><th class="text-right">Total</th><th>Statut</th><th></th></tr></thead><tbody id="bc-body"></tbody></table></div>';
     $b('bc-f').onchange = function (e) { filtre = e.target.value; rows(); };
@@ -100,7 +100,7 @@
     const isNew = !b, edit = canEdit && (isNew || b.statut === 'BROUILLON');
     const byLabel = {}; D.produits.forEach(function (x) { byLabel[label(x)] = x; });
     const byId = {}; D.produits.forEach(function (x) { byId[x.produit_id] = x; });
-    const lignes = isNew ? [] : b.lignes;
+    const lignes = isNew ? [] : b.lignes, suivi = !isNew && ['PARTIEL', 'RECU', 'CLOS'].indexOf(b.statut) >= 0;
     const entete = edit
       ? '<div class="grid md:grid-cols-3 gap-4 py-2">' + uiFld('Date', 'b_date', isNew ? todayIso() : String(b.date).slice(0, 10), { type: 'date' }) +
         uiSel('Fournisseur', 'b_four', [['', '— À choisir —']].concat(actifs().map(function (f) { return [f.fournisseur_id, f.nom]; })), isNew ? '' : b.fournisseur_id) +
@@ -113,16 +113,17 @@
         '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th style="width:8rem">Quantité</th><th style="width:9rem">Prix unitaire</th><th class="text-right" style="width:9rem">Montant</th><th></th></tr></thead><tbody id="ln-body"></tbody></table></div>' +
         '<div class="flex items-center justify-between mt-2"><button type="button" class="btn btn-sm" id="ln-add">Ajouter une ligne</button><div class="display text-lg">Total : <span id="ln-total">0,00</span></div></div>' +
         (isNew ? '' : '<p class="hint mt-2">Retirer une ligne remet les demandes d\'achat correspondantes dans « À commander ». Modifier une quantité ne change pas les demandes d\'origine.</p>')
-      : '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th class="text-right">Quantité</th><th class="text-right">Prix unitaire</th><th class="text-right">Montant</th>' + (b.statut === 'RECU' ? '<th class="text-right">Reçu</th>' : '') + '<th>Besoin par site</th></tr></thead><tbody>' +
+      : '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th class="text-right">Quantité</th><th class="text-right">Prix unitaire</th><th class="text-right">Montant</th>' + (suivi ? '<th class="text-right">Reçu</th><th class="text-right">Reste</th>' : '') + '<th>Besoin par site</th></tr></thead><tbody>' +
         lignes.map(function (l) {
           return '<tr><td>' + esc(l.designation) + '</td><td class="text-right whitespace-nowrap">' + esc(l.quantite) + ' ' + esc(l.unite) + '</td><td class="text-right">' + money(l.prix_unitaire) + '</td><td class="text-right">' + money(l.montant) + '</td>' +
-            (b.statut === 'RECU' ? '<td class="text-right">' + esc(l.qte_recue) + '</td>' : '') +
+            (suivi ? '<td class="text-right">' + esc(l.recu) + '</td><td class="text-right"' + (l.reste > 0 ? ' style="color:var(--danger);font-weight:600"' : '') + '>' + esc(l.reste) + '</td>' : '') +
             '<td>' + (l.repartition.length ? l.repartition.map(function (x) { return esc(x.site_nom) + ' : <b>' + x.quantite + '</b>'; }).join(' · ') : '<span class="hint">—</span>') + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
-        (b.statut === 'RECU' ? '<p class="hint mt-2">Livraison enregistrée comme achat du Magasin Central : les produits sont entrés en stock. Si la livraison était incomplète, créez un nouveau bon pour le reste.</p>' : '');
+        livraisonsHtml(b);
     const footer = edit
-      ? (isNew ? '' : '<button class="btn btn-danger mr-auto" id="b-del">Supprimer le brouillon</button>') + '<button class="btn" data-c2>Fermer</button><button class="btn" id="b-save">Enregistrer</button><button class="btn btn-primary" id="b-send">Enregistrer et marquer commandé</button>'
-      : (canEdit && b.statut === 'COMMANDE' ? '<button class="btn btn-danger mr-auto" id="b-cancel">Annuler le bon</button><button class="btn" id="b-reopen">Rouvrir pour modifier</button><button class="btn btn-primary" id="b-recv">Réceptionner la livraison</button>' : '') + '<button class="btn" data-c2>Fermer</button>';
+      ? (isNew ? '' : '<button class="btn btn-danger mr-auto" id="b-del">Supprimer le brouillon</button>') + '<button class="btn" data-c2>Fermer</button>' + printBtn('b-print') + '<button class="btn" id="b-save">Enregistrer</button><button class="btn btn-primary" id="b-send">Enregistrer et marquer commandé</button>'
+      : (canEdit && b.statut === 'COMMANDE' ? '<button class="btn btn-danger mr-auto" id="b-cancel">Annuler le bon</button><button class="btn" id="b-reopen">Rouvrir pour modifier</button><button class="btn btn-primary" id="b-recv">Réceptionner la livraison</button>' : '') +
+        (canEdit && b.statut === 'PARTIEL' ? '<button class="btn btn-danger mr-auto" id="b-close">Clôturer le reliquat</button><button class="btn btn-primary" id="b-recv">Réceptionner la suite</button>' : '') + '<button class="btn" data-c2>Fermer</button>' + printBtn('b-print');
     const p = openModal({ title: isNew ? 'Nouveau bon de commande' : 'Bon ' + b.numero, wide: true, body: '<form novalidate>' + entete + corps + '</form>', footer: footer });
     p.querySelector('[data-c2]').onclick = closeModal;
     const g = function (id) { return p.querySelector('#' + id); };
@@ -175,35 +176,71 @@
         uiGuard(ev.target, async function () {
           const r = await api('bonsCommande.save', collect());
           await api('bonsCommande.send', { bc_id: r.bc_id });
-          closeModal(); toast('Bon ' + r.numero + ' marqué comme commandé.'); tab = 'bons'; await reload();
+          closeModal(); toast('Bon ' + r.numero + ' marqué comme commandé.'); tab = 'bons'; filtre = ''; await reload();
         });
       };
+      onPrint(p, 'b-print', function () {
+        const c = collect();
+        return docBC({ numero: isNew ? '' : b.numero, date: c.date, statut: 'Brouillon', fournisseur_id: c.fournisseur_id, commentaire: c.commentaire, lignes: c.lignes });
+      });
       const del = g('b-del');
       if (del) del.onclick = async function (ev) {
         if (!(await ask('Supprimer ce brouillon ? Les demandes d\'achat qu\'il couvrait retourneront dans « À commander ».', 'Supprimer'))) return;
         uiGuard(ev.target, async function () { await api('bonsCommande.remove', { bc_id: b.bc_id }); closeModal(); toast('Brouillon supprimé.'); await reload(); });
       };
-    } else if (canEdit && b.statut === 'COMMANDE') {
-      g('b-reopen').onclick = function (ev) { uiGuard(ev.target, async function () { await api('bonsCommande.reopen', { bc_id: b.bc_id }); closeModal(); toast('Bon rouvert : il est de nouveau modifiable.'); await reload(); }); };
+    } else if (canEdit && (b.statut === 'COMMANDE' || b.statut === 'PARTIEL')) {
+      g('b-recv').onclick = function () { closeModal(); receiveModal(b); };
+      if (b.statut === 'PARTIEL') g('b-close').onclick = async function (ev) {
+        if (!(await ask('Clôturer ce bon ? Le reste non livré (' + b.lignes.filter(function (l) { return l.reste > 0; }).length + ' ligne(s)) sera abandonné : il ne sera plus attendu ni recommandé automatiquement. Si vous en avez encore besoin, créez un nouveau bon.', 'Clôturer le reliquat'))) return;
+        uiGuard(ev.target, async function () { await api('bonsCommande.close', { bc_id: b.bc_id }); closeModal(); toast('Bon clôturé.'); filtre = ''; await reload(); });
+      };
+    }
+    if (canEdit && b.statut === 'COMMANDE') {
+      g('b-reopen').onclick = function (ev) { uiGuard(ev.target, async function () { await api('bonsCommande.reopen', { bc_id: b.bc_id }); closeModal(); toast('Bon rouvert : il est de nouveau modifiable.'); filtre = ''; await reload(); }); };
       g('b-cancel').onclick = async function (ev) {
         if (!(await ask('Annuler ce bon de commande ? Les demandes d\'achat qu\'il couvrait retourneront dans « À commander ».', 'Annuler le bon'))) return;
-        uiGuard(ev.target, async function () { await api('bonsCommande.cancel', { bc_id: b.bc_id }); closeModal(); toast('Bon annulé.'); await reload(); });
+        uiGuard(ev.target, async function () { await api('bonsCommande.cancel', { bc_id: b.bc_id }); closeModal(); toast('Bon annulé.'); filtre = ''; await reload(); });
       };
-      g('b-recv').onclick = function () { closeModal(); receiveModal(b); };
     }
+    if (!edit) onPrint(p, 'b-print', function () { return docBC({ numero: b.numero, date: b.date, statut: STAT[b.statut][0], fournisseur_id: b.fournisseur_id, commentaire: b.commentaire, lignes: b.lignes, suivi: suivi }); });
+  }
+
+  // Bon de commande imprimable (fonctionne aussi sur un brouillon non enregistré : il reprend ce qui est saisi)
+  function docBC(o) {
+    const f = four(o.fournisseur_id) || {}, byId = {}; D.produits.forEach(function (x) { byId[x.produit_id] = x; });
+    let total = 0;
+    const rows = o.lignes.map(function (l) {
+      const pr = byId[l.produit_id] || {}, m = num(l.quantite) * num(l.prix_unitaire); total += m;
+      return [pr.code || '', pr.designation || l.produit_id, l.quantite + ' ' + (pr.unite || ''), money(l.prix_unitaire), money(m)].concat(o.suivi ? [String(l.recu), String(l.reste)] : []);
+    });
+    return { titre: 'Bon de commande', numero: o.numero, date: o.date, statut: o.statut,
+      meta: [['Fournisseur', f.nom || 'À définir'], ['Contact', [f.contact, f.telephone].filter(Boolean).join(' — ')], ['Adresse', f.adresse], ['Livraison', 'Magasin Central']],
+      cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Quantité', r: true }, { h: 'Prix unitaire', r: true }, { h: 'Montant', r: true }].concat(o.suivi ? [{ h: 'Reçu', r: true }, { h: 'Reste', r: true }] : []),
+      rows: rows, totaux: [['Total', money(total)]], notes: o.commentaire,
+      signatures: ['Établi par — nom et signature', 'Bon pour accord du fournisseur — cachet et signature'] };
+  }
+
+  // Historique des livraisons déjà reçues sur ce bon
+  function livraisonsHtml(b) {
+    if (!b.receptions || !b.receptions.length) return '';
+    return '<h3 class="display mt-5 mb-2">Livraisons reçues</h3><table class="tbl"><thead><tr><th>Date</th><th>N° document</th><th class="text-right">Montant</th></tr></thead><tbody>' +
+      b.receptions.map(function (x) { return '<tr><td>' + dateFr(x.date) + '</td><td>' + esc(x.num_document || '—') + '</td><td class="text-right">' + money(x.total) + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<p class="hint mt-2">Chaque livraison est enregistrée comme un achat du Magasin Central : les produits sont entrés en stock.' +
+      (b.statut === 'PARTIEL' ? ' Il reste des quantités à recevoir : réceptionnez la suite à l\'arrivée, ou clôturez le reliquat si le fournisseur ne livrera pas le reste.' : '') +
+      (b.statut === 'CLOS' ? ' Le reliquat a été abandonné.' : '') + '</p>';
   }
 
   // ───────────── Réception de la livraison → achat du Magasin Central ─────────────
   function receiveModal(b) {
     const f = four(b.fournisseur_id);
     const p = openModal({ title: 'Réceptionner ' + b.numero, wide: true,
-      body: '<form novalidate><p class="hint py-1">Saisissez ce que le fournisseur a réellement livré et facturé : cela crée l\'achat du Magasin Central et fait entrer les produits en stock.</p>' +
+      body: '<form novalidate><p class="hint py-1">Saisissez ce que le fournisseur a réellement livré <b>cette fois-ci</b> et facturé : cela crée l\'achat du Magasin Central et fait entrer les produits en stock. S\'il manque des quantités, le bon reste ouvert : vous réceptionnerez la suite plus tard.</p>' +
         '<div class="grid md:grid-cols-3 gap-4 py-2">' + uiFld('Date de réception', 'r_date', todayIso(), { type: 'date' }) + '<div><div class="hint">Fournisseur</div><b>' + esc(b.fournisseur_nom) + '</b></div>' +
         uiFld('N° du document fournisseur', 'r_doc', '', { hint: 'Facture ou bon de livraison.' }) + '</div>' +
-        '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th class="text-right">Commandé</th><th style="width:8rem">Reçu</th><th style="width:9rem">Prix unitaire réel</th></tr></thead><tbody>' +
+        '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th class="text-right">Commandé</th><th class="text-right">Déjà reçu</th><th style="width:8rem">Reçu cette fois</th><th style="width:9rem">Prix unitaire réel</th></tr></thead><tbody>' +
         b.lignes.map(function (l) {
-          return '<tr data-l="' + esc(l.ligne_id) + '"><td>' + esc(l.designation) + '</td><td class="text-right whitespace-nowrap">' + esc(l.quantite) + ' ' + esc(l.unite) + '</td>' +
-            '<td><input class="input rc-q" type="number" min="0" step="any" aria-label="Quantité reçue" value="' + esc(l.quantite) + '"></td>' +
+          return '<tr data-l="' + esc(l.ligne_id) + '"><td>' + esc(l.designation) + '</td><td class="text-right whitespace-nowrap">' + esc(l.quantite) + ' ' + esc(l.unite) + '</td><td class="text-right">' + esc(l.recu) + '</td>' +
+            '<td><input class="input rc-q" type="number" min="0" step="any" aria-label="Quantité reçue cette fois" value="' + esc(l.reste) + '"></td>' +
             '<td><input class="input rc-u" type="number" min="0" step="any" aria-label="Prix unitaire réel" value="' + esc(l.prix_unitaire) + '"></td></tr>';
         }).join('') + '</tbody></table></div>' +
         (D.showFinance ? '<div class="panel p-4 mt-5"><h3 class="display mb-3">Règlement</h3><div class="grid md:grid-cols-3 gap-4">' +
@@ -231,7 +268,7 @@
         const payload = { bc_id: b.bc_id, date: g('r_date').value, num_document: g('r_doc').value, lignes: lignes };
         if (D.showFinance) payload.paiement = { type: g('p_type').value, mode_paiement: g('p_mode').value, num_piece: g('p_piece').value, montant_paye: g('p_paye').value, echeance: g('p_ech').value };
         const r = await api('bonsCommande.receive', payload);
-        closeModal(); toast('Réception enregistrée : ' + money(r.total) + '. Les produits sont entrés en stock.'); tab = 'bons'; filtre = ''; await reload();
+        closeModal(); toast('Réception enregistrée : ' + money(r.total) + '. ' + (r.complet ? 'Bon complet, les produits sont entrés en stock.' : 'Livraison partielle : le bon reste ouvert pour la suite.')); tab = 'bons'; filtre = ''; await reload();
       });
     };
   }

@@ -285,7 +285,8 @@ const Notifications_ = {
     if (Auth_.can_(s, 'BONS_COMMANDE', 'view') && Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view')) {
       try { // demandes approuvées pas encore reprises dans un bon ; silencieux tant que la migration v4 n'est pas faite
         const ids = {}; BonsCommande_.pending_().forEach(function (l) { ids[l.demande_id] = true; });
-        out.BONS_COMMANDE = Object.keys(ids).length;
+        const partiels = Db_.all('Bons_Commande').filter(function (b) { return b.statut === 'PARTIEL'; }).length; // livraisons incomplètes à suivre
+        out.BONS_COMMANDE = Object.keys(ids).length + partiels;
       } catch (e) { /* onglets absents : pas de pastille */ }
     }
     if (Auth_.can_(s, 'OPS_INVENTAIRES', 'view')) out.OPS_INVENTAIRES = Db_.all('Inventaires').filter(function (i) { return i.statut === 'SOUMIS'; }).length;

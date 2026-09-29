@@ -32,6 +32,7 @@ const SCHEMA_ = {
   "Bons_Commande": 'bc_id,numero,date,fournisseur_id,famille_id,statut,commentaire,date_envoi,achat_id,created_by,updated_at',
   "Bons_Commande_Lignes": 'ligne_id,bc_id,produit_id,quantite,prix_unitaire,qte_recue',
   "Bons_Commande_Sources": 'source_id,bc_id,demande_id,ligne_demande_id,produit_id,site_id,quantite',
+  "Bons_Commande_Receptions": 'rec_id,bc_id,date,achat_id,num_document,total',
   "Receptions": 'reception_id,bl_id,site_id,date,receptionnaire_id,statut,commentaire',
   "Receptions_Lignes": 'ligne_id,reception_id,produit_id,qte_livree,qte_recue,qte_conforme,anomalie',
   "Bons_Anomalies": 'bon_id,type,numero,date,site_id,reception_id,motif,statut,total',
@@ -178,11 +179,11 @@ function migrateV2() {
 
 /**
  * migrateV4() — à exécuter UNE fois depuis l'éditeur sur une base déjà en service : ajoute les bons de commande
- * (onglets Regles_Fournisseur, Bons_Commande, Bons_Commande_Lignes, Bons_Commande_Sources), le module
+ * (onglets Regles_Fournisseur, Bons_Commande, Bons_Commande_Lignes, Bons_Commande_Sources, Bons_Commande_Receptions), le module
  * « Bons de commande » et son droit d'édition pour les comptes Achat existants. N'efface rien ; sans effet si déjà exécutée.
  */
 function migrateV4() {
-  ['Regles_Fournisseur', 'Bons_Commande', 'Bons_Commande_Lignes', 'Bons_Commande_Sources'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  ['Regles_Fournisseur', 'Bons_Commande', 'Bons_Commande_Lignes', 'Bons_Commande_Sources', 'Bons_Commande_Receptions'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
   if (!Db_.find('Modules', function (m) { return m.code === 'BONS_COMMANDE'; })) {
     Db_.insert('Modules', { code: 'BONS_COMMANDE', libelle: 'Bons de commande', type: 'module', groupe: 'Magasin central', ordre: 33, admin_only: false, actif: true });
   }
@@ -194,7 +195,7 @@ function migrateV4() {
       Db_.insert('Permissions', { perm_id: newId_('PRM'), user_id: u.user_id, module_code: 'BONS_COMMANDE', can_view: true, can_edit: true });
     }
   });
-  Logger.log('Migration v4 terminée : bons de commande (4 onglets, module, droits des comptes Achat).');
+  Logger.log('Migration v4 terminée : bons de commande (5 onglets, module, droits des comptes Achat).');
 }
 
 function createSheetIfMissing_(name, colsStr) {

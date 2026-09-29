@@ -155,8 +155,16 @@
           '<p class="mt-2 text-sm">Payé : <b>' + money(a.paye) + '</b> · Reste : <b>' + money(a.reste) + '</b></p>' : '') +
         (canPay ? '<div class="panel p-4 mt-4"><h3 class="display mb-3">Enregistrer un règlement</h3><div class="grid md:grid-cols-4 gap-3">' + uiFld('Date', 'r_date', todayIso(), { type: 'date' }) + uiFld('Montant', 'r_m', a.reste, { type: 'number' }) +
           uiSel('Mode', 'r_mode', PAY.map(function (m) { return [m, m]; }), 'Virement') + uiFld('N° de pièce', 'r_piece', '') + '</div><div class="mt-3 text-right"><button class="btn btn-primary" id="r-save">Enregistrer le règlement</button></div></div>' : ''),
-      footer: (APP.ctx.user.role === 'ADMIN' && a.statut_reglement !== 'ANNULE' ? '<button class="btn btn-danger mr-auto" id="a-cancel">Annuler cet achat</button>' : '') + '<button class="btn btn-primary" data-c2>Fermer</button>' });
+      footer: (APP.ctx.user.role === 'ADMIN' && a.statut_reglement !== 'ANNULE' ? '<button class="btn btn-danger mr-auto" id="a-cancel">Annuler cet achat</button>' : '') + '<button class="btn btn-primary" data-c2>Fermer</button>' + printBtn('a-print') });
     p.querySelector('[data-c2]').onclick = closeModal;
+    onPrint(p, 'a-print', function () {
+      return { titre: 'Fiche d\'achat', date: a.date, statut: D.showFinance && STAT[a.statut_reglement] ? STAT[a.statut_reglement][0] : '',
+        meta: [['Fournisseur', fName(a.fournisseur_id)], ['N° document fournisseur', a.num_document], ['Destination', a.type_achat === 'CENTRAL' ? 'Magasin Central' : 'Achat local — ' + sName(a.site_id)]],
+        cols: [{ h: 'Désignation' }, { h: 'Quantité', r: true }, { h: 'Prix unitaire', r: true }, { h: 'Montant', r: true }],
+        rows: r.lignes.map(function (l) { const pr = prod[l.produit_id]; return [pr ? pr.designation : l.produit_id, l.quantite + ' ' + (pr ? pr.unite : ''), money(l.prix_achat_reel), money(l.montant)]; }),
+        totaux: [['Total', money(a.total)]].concat(D.showFinance ? [['Payé', money(a.paye)], ['Reste à payer', money(a.reste)]] : []),
+        signatures: ['Établi par', 'Visa du responsable'] };
+    });
     const rs = p.querySelector('#r-save');
     if (rs) rs.onclick = function (ev) {
       uiGuard(ev.target, async function () {

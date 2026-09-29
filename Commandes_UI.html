@@ -82,6 +82,19 @@
     };
   }
 
+  // Fiche de commande imprimable (quantités demandées et validées)
+  function docCommande(c) {
+    const validated = c.statut !== 'EN_ATTENTE';
+    return { titre: 'Commande', numero: c.numero, date: c.date, statut: (STAT[c.statut] || [c.statut])[0],
+      meta: [['Site', c.site_nom], ['Demandeur', c.demandeur_nom], ['Validée par', c.valide_par_nom]],
+      cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Demandé', r: true }].concat(validated ? [{ h: 'Validé', r: true }, { h: 'Motif de l\'écart' }] : []),
+      rows: c.lignes.map(function (l) {
+        const pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; }) || {}, u = ' ' + (pr.unite || '');
+        return [pr.code || '', pr.designation || l.produit_id, l.qte_demandee + u].concat(validated ? [l.qte_validee === '' ? '—' : l.qte_validee + u, l.motif_ajustement || ''] : []);
+      }),
+      notes: c.commentaire, signatures: ['Demandeur (site)', 'Cellule Opérations'] };
+  }
+
   function detail(c) {
     const canValidate = ops && canEdit && c.statut === 'EN_ATTENTE';
     const canDispatch = ops && canEdit && (c.statut === 'VALIDEE' || c.statut === 'EN_COURS');
@@ -96,6 +109,9 @@
           '<p class="text-sm"><b>Demande d\'achat ' + esc(activeDemande.numero) + '</b> — ' +
           (activeDemande.statut === 'EN_ATTENTE_APPROBATION' ? 'en attente d\'approbation du Gérant' : 'approuvée, en attente d\'achat par le Service Achat') +
           ' pour : ' + activeDemande.lignes.map(function (l) { return esc(l.designation) + ' (' + esc(l.quantite) + ' ' + esc(l.unite) + ')'; }).join(', ') + '.</p></div>' : '') +
+        (c.livraisons && c.livraisons.length ? '<h3 class="display mb-2">Bons de livraison</h3><div class="mb-3">' + c.livraisons.map(function (bl) {
+          return '<div class="flex flex-wrap items-center justify-between gap-2 py-1"><span><b>' + esc(bl.numero) + '</b> <span class="hint">' + dateFr(bl.date) + ' · ' + bl.lignes.length + ' produit(s) · ' + (bl.statut === 'RECEPTIONNEE' ? 'réceptionné' : 'en transit') + '</span></span>' +
+            '<button class="btn btn-sm" data-bl="' + esc(bl.bl_id) + '">Imprimer le bon</button></div>'; }).join('') + '</div>' : '') +
         '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th class="text-right">Demandé</th>' +
         (canValidate ? '<th style="width:9rem">Validé</th><th>Motif si écart</th>' : showValidated ? '<th class="text-right">Validé</th>' : '') + '</tr></thead><tbody id="d-body">' +
         c.lignes.map(function (l) {
@@ -107,8 +123,10 @@
         }).join('') + '</tbody></table></div>',
       footer: (canValidate ? '<button class="btn btn-danger mr-auto" id="d-reject">Tout rejeter</button><button class="btn btn-primary" id="d-validate">Valider</button>'
         : '') + (canRevert ? '<button class="btn btn-danger" id="d-revert">Annuler la validation</button>' : '')
-        + (canDispatch ? '<button class="btn btn-primary" id="d-dispatch">Expédier ce qui est disponible</button>' : '') + '<button class="btn" data-c2>Fermer</button>' });
+        + (canDispatch ? '<button class="btn btn-primary" id="d-dispatch">Expédier ce qui est disponible</button>' : '') + '<button class="btn" data-c2>Fermer</button>' + printBtn('d-print') });
     p.querySelector('[data-c2]').onclick = closeModal;
+    onPrint(p, 'd-print', function () { return docCommande(c); });
+    p.querySelectorAll('[data-bl]').forEach(function (b) { b.onclick = function () { printDoc(docBL(c.livraisons.find(function (x) { return x.bl_id === b.dataset.bl; }), c.site_nom, c.numero)); }; });
     const dv = p.querySelector('#d-validate');
     if (dv) dv.onclick = function (ev) {
       uiGuard(ev.target, async function () {

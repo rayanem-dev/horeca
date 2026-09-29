@@ -156,6 +156,84 @@ function dateFr(iso) { return iso ? String(iso).slice(0, 10).split('-').reverse(
 function todayIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function addDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
+// ── Impression / PDF des documents ──
+// printDoc(spec) met en page un document A4 (en-tête entreprise + logo, tableau, totaux, signatures, mentions légales)
+// et ouvre la fenêtre d'impression du navigateur : « Imprimer » ou « Enregistrer au format PDF ».
+// spec : { titre, numero, date, statut, meta:[[libellé, valeur]], cols:[{h, r}], rows:[[cellules texte]],
+//          totaux:[[libellé, valeur]], notes, signatures:[libellés] }   — tout est du texte simple, échappé ici.
+const DOC_CSS_ = '.pdoc{font:11pt/1.4 "Segoe UI",Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+  '.pdoc *{box-sizing:border-box}.pdoc .ph{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:10px}' +
+  '.pdoc .co{display:flex;gap:10px;align-items:flex-start;max-width:58%}.pdoc .co img{max-height:64px;max-width:120px;object-fit:contain}' +
+  '.pdoc .co b{font-size:13pt;display:block}.pdoc .co span{display:block;font-size:9pt;color:#333}' +
+  '.pdoc .ti{text-align:right}.pdoc .ti h1{margin:0;font-size:17pt;letter-spacing:.02em;text-transform:uppercase}.pdoc .ti .nu{font-size:12pt;font-weight:700;margin-top:2px}' +
+  '.pdoc .ti .st{display:inline-block;margin-top:4px;border:1px solid #111;padding:1px 8px;font-size:9pt;text-transform:uppercase;letter-spacing:.05em}' +
+  '.pdoc .en{margin:8px 0 0;font-size:9pt;color:#333;white-space:pre-line}' +
+  '.pdoc .me{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;margin:14px 0}.pdoc .me div span{display:block;font-size:8pt;text-transform:uppercase;letter-spacing:.05em;color:#555}' +
+  '.pdoc .me div b{font-size:10.5pt;font-weight:600}' +
+  '.pdoc .ht{font-size:11pt;margin:14px 0 2px;font-weight:700}.pdoc table{width:100%;border-collapse:collapse;margin-top:6px}.pdoc th{background:#e9ebe8;border:1px solid #777;padding:5px 7px;font-size:9.5pt;text-align:left}' +
+  '.pdoc td{border:1px solid #999;padding:5px 7px;font-size:10pt;vertical-align:top}.pdoc .r{text-align:right;white-space:nowrap}.pdoc tr{page-break-inside:avoid}' +
+  '.pdoc thead{display:table-header-group}.pdoc .to{margin:10px 0 0 auto;width:55%}.pdoc .to div{display:flex;justify-content:space-between;border:1px solid #777;border-top:none;padding:5px 8px;font-weight:700}' +
+  '.pdoc .to div:first-child{border-top:1px solid #777}.pdoc .no{margin-top:14px;font-size:10pt;white-space:pre-line}.pdoc .no span{font-size:8pt;text-transform:uppercase;letter-spacing:.05em;color:#555;display:block}' +
+  '.pdoc .sg{display:flex;gap:16px;margin-top:26px;page-break-inside:avoid}.pdoc .sg div{flex:1;border:1px solid #777;height:82px;padding:5px 8px;font-size:9pt;color:#333}' +
+  '.pdoc .pf{margin-top:22px;border-top:1px solid #999;padding-top:6px;font-size:8pt;color:#555;display:flex;justify-content:space-between;gap:12px}';
+function docHtml_(d) {
+  const e = (APP.ctx && APP.ctx.entreprise) || {}, u = (APP.ctx && APP.ctx.user) || {};
+  const line = function (label, v) { return v ? label + ' ' + esc(v) : ''; };
+  const contact = [line('Tél', e.telephone), line('Fax', e.fax), line('Mobile', e.mobile), esc(e.email || '')].filter(Boolean).join(' · ');
+  const legal = [line('RC', e.rc), line('NIF', e.identifiant_fiscal), line('AI', e.article_imposition)].filter(Boolean).join(' · ');
+  const tables = d.tables || [{ cols: d.cols, rows: d.rows }];
+  const tableHtml = function (t) {
+    const cols = t.cols || [];
+    return (t.titre ? '<h2 class="ht">' + esc(t.titre) + '</h2>' : '') + '<table><thead><tr>' + cols.map(function (c) { return '<th' + (c.r ? ' class="r"' : '') + '>' + esc(c.h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      ((t.rows || []).length ? t.rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td' + (cols[i] && cols[i].r ? ' class="r"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('')
+        : '<tr><td colspan="' + Math.max(cols.length, 1) + '">Aucune ligne.</td></tr>') + '</tbody></table>';
+  };
+  return '<div class="pdoc"><div class="ph"><div class="co">' + (APP.ctx && APP.ctx.logo ? '<img alt="" src="' + esc(APP.ctx.logo) + '">' : '') +
+    '<div><b>' + esc(e.raison_sociale || '') + '</b>' + (e.adresse ? '<span>' + esc(e.adresse) + '</span>' : '') + (contact ? '<span>' + contact + '</span>' : '') + '</div></div>' +
+    '<div class="ti"><h1>' + esc(d.titre) + '</h1>' + (d.numero ? '<div class="nu">N° ' + esc(d.numero) + '</div>' : '') + (d.date ? '<div>Date : ' + esc(dateFr(d.date)) + '</div>' : '') +
+    (d.statut ? '<div class="st">' + esc(d.statut) + '</div>' : '') + '</div></div>' +
+    (e.entete_document ? '<p class="en">' + esc(e.entete_document) + '</p>' : '') +
+    ((d.meta || []).length ? '<div class="me">' + d.meta.filter(function (m) { return m[1] !== '' && m[1] != null; }).map(function (m) { return '<div><span>' + esc(m[0]) + '</span><b>' + esc(m[1]) + '</b></div>'; }).join('') + '</div>' : '') +
+    tables.map(tableHtml).join('') +
+    ((d.totaux || []).length ? '<div class="to">' + d.totaux.map(function (t) { return '<div><span>' + esc(t[0]) + '</span><span>' + esc(t[1]) + '</span></div>'; }).join('') + '</div>' : '') +
+    (d.notes ? '<div class="no"><span>Observations</span>' + esc(d.notes) + '</div>' : '') +
+    ((d.signatures || []).length ? '<div class="sg">' + d.signatures.map(function (s) { return '<div>' + esc(s) + '</div>'; }).join('') + '</div>' : '') +
+    '<div class="pf"><span>' + esc(legal) + '</span><span>Édité le ' + esc(dateFr(todayIso())) + ' par ' + esc(((u.prenom || '') + ' ' + (u.nom || '')).trim()) + '</span></div></div>';
+}
+function printDoc(d) {
+  try {
+    let st = document.getElementById('print-style');
+    if (!st) {
+      st = document.createElement('style'); st.id = 'print-style';
+      st.textContent = '#print-root{display:none}@page{size:A4;margin:14mm}@media print{body>*:not(#print-root){display:none!important}#print-root{display:block!important}html,body{background:#fff!important}}' + DOC_CSS_;
+      document.head.appendChild(st);
+    }
+    const old = document.getElementById('print-root'); if (old) old.remove();
+    const root = document.createElement('div'); root.id = 'print-root'; root.innerHTML = docHtml_(d); document.body.appendChild(root);
+    const clean = function () { const r = document.getElementById('print-root'); if (r) r.remove(); window.removeEventListener('afterprint', clean); };
+    window.addEventListener('afterprint', clean);
+    const imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
+    Promise.all(imgs.map(function (i) { return i.complete ? 0 : new Promise(function (ok) { i.onload = i.onerror = ok; }); })).then(function () { setTimeout(function () { window.print(); }, 60); });
+  } catch (err) { toast('Impression impossible : ' + err.message, 'error'); }
+}
+// Bon de livraison (partagé par « Commandes » et « Réceptions »). Les prix n'apparaissent que si le bon les contient.
+function docBL(bl, siteNom, cmdNumero) {
+  const prix = bl.lignes.length > 0 && bl.lignes[0].pu_majore !== '' && bl.lignes[0].pu_majore != null;
+  return { titre: 'Bon de livraison', numero: bl.numero, date: bl.date, statut: bl.statut === 'RECEPTIONNEE' ? 'Réceptionné' : 'En transit',
+    meta: [['Expéditeur', 'Magasin Central'], ['Site destinataire', siteNom], ['Commande', cmdNumero]],
+    cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Quantité', r: true }].concat(prix ? [{ h: 'Prix unitaire', r: true }, { h: 'Montant', r: true }] : []),
+    rows: bl.lignes.map(function (l) { return [l.code || '', l.designation || l.produit_id, l.quantite + ' ' + (l.unite || '')].concat(prix ? [money(l.pu_majore), money(l.montant)] : []); }),
+    totaux: prix ? [['Total', money(bl.total_majore)]] : [],
+    signatures: ['Livré par (Magasin Central) — nom et signature', 'Reçu par (intendant du site) — nom, date, signature'] };
+}
+
+// Bouton « Imprimer / PDF » à placer dans le pied d'une fenêtre : printBtn('id') puis onPrint(panel, 'id', function () { return spec; })
+function printBtn(id) { return '<button type="button" class="btn" id="' + id + '" title="Ouvre l\'impression : choisissez « Enregistrer au format PDF » pour obtenir un fichier">Imprimer / PDF</button>'; }
+function onPrint(panel, id, specFn) {
+  const b = panel.querySelector('#' + id); if (!b) return;
+  b.onclick = function () { try { printDoc(specFn()); } catch (e) { toast(e.message, 'error'); } };
+}
+
 // Reprise de session au rechargement de la page
 (async function boot() {
   if (!APP.token) return;

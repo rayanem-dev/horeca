@@ -67,8 +67,15 @@
           const pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; });
           return '<tr><td>' + esc(pr ? pr.designation : l.produit_id) + '</td><td class="text-right">' + esc(l.quantite) + ' ' + esc(pr ? pr.unite : '') + '</td><td class="text-right">' + money(l.montant) + '</td></tr>';
         }).join('') + '</tbody></table></div>',
-      footer: '<button class="btn btn-primary" data-c2>Fermer</button>' });
+      footer: printBtn('c-print') + '<button class="btn btn-primary" data-c2>Fermer</button>' });
     p.querySelector('[data-c2]').onclick = closeModal;
+    onPrint(p, 'c-print', function () {
+      return { titre: 'Bon de cession', numero: c.numero, date: c.date, statut: 'Transférée',
+        meta: [['Site cédant', c.site_source_nom], ['Site destinataire', c.site_dest_nom]],
+        cols: [{ h: 'Désignation' }, { h: 'Quantité', r: true }, { h: 'Valeur', r: true }],
+        rows: c.lignes.map(function (l) { const pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; }) || {}; return [pr.designation || l.produit_id, l.quantite + ' ' + (pr.unite || ''), money(l.montant)]; }),
+        totaux: [['Valeur totale', money(c.total)]], signatures: ['Site cédant — nom et signature', 'Site destinataire — nom et signature', 'Cellule Opérations'] };
+    });
   }
 })();
 </script>

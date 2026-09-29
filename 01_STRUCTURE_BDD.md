@@ -508,7 +508,7 @@ Fournisseur habituel par famille ou par produit (le produit l'emporte sur la fam
 | actif |  |
 
 ## Bons_Commande  _(module 2)_
-Bon de commande fournisseur. Statuts : BROUILLON → COMMANDE → RECU, ou ANNULE. `famille_id` n'est renseigné que pour un bon regroupé par famille sans fournisseur.
+Bon de commande fournisseur. Statuts : BROUILLON → COMMANDE → PARTIEL → RECU ; ou ANNULE (avant toute livraison), CLOS (reliquat abandonné). `famille_id` n'est renseigné que pour un bon regroupé par famille sans fournisseur.
 
 | Colonne | Clé |
 |---|---|
@@ -525,7 +525,7 @@ Bon de commande fournisseur. Statuts : BROUILLON → COMMANDE → RECU, ou ANNUL
 | updated_at |  |
 
 ## Bons_Commande_Lignes  _(module 2)_
-Lignes d'un bon. `qte_recue` n'est renseignée qu'à la réception.
+Lignes d'un bon. `qte_recue` est le cumul reçu sur toutes les livraisons (reste = quantite − qte_recue).
 
 | Colonne | Clé |
 |---|---|
@@ -548,3 +548,15 @@ Traçabilité : quelle ligne de demande d'achat (donc quel site) est reprise dan
 | produit_id | → Catalogue_Produits |
 | site_id | → Sites |
 | quantite |  |
+
+## Bons_Commande_Receptions  _(module 2)_
+Une ligne par livraison reçue sur un bon (un bon peut être livré en plusieurs fois). Chaque livraison crée un achat du Magasin Central.
+
+| Colonne | Clé |
+|---|---|
+| rec_id | PK |
+| bc_id | → Bons_Commande |
+| date |  |
+| achat_id | → Achats |
+| num_document | facture / BL fournisseur |
+| total |  |
