@@ -1,6 +1,6 @@
 <div id="da-root">
   <div class="mb-5"><h1 class="display text-2xl">Demandes d'achat</h1>
-    <p class="hint">Produits manquants au Magasin Central au moment d'expédier une commande — en attente d'approbation, puis à intégrer aux achats du Magasin Central.</p></div>
+    <p class="hint">Produits manquants au Magasin Central au moment d'expédier une commande — en attente d'approbation, puis reprises dans les bons de commande fournisseurs.</p></div>
   <div id="da-panel"></div>
 </div>
 
@@ -25,7 +25,7 @@
       return '<tr><td class="whitespace-nowrap">' + esc(d.numero) + '</td><td>' + dateFr(d.date) + '</td><td>' + esc(d.site_nom) + '</td><td>' + esc(d.commande_numero) + '</td>' +
         '<td>' + d.lignes.map(function (l) { return esc(l.designation) + ' (' + esc(l.quantite) + ' ' + esc(l.unite) + ')'; }).join(', ') + '</td>' +
         (D.showPrix ? '<td class="text-right">' + money(d.valeur_totale_estimee) + '</td>' : '') +
-        '<td>' + badge(d.statut) + '</td><td class="text-right"><button class="btn btn-sm" data-d="' + esc(d.demande_id) + '">Détail</button></td></tr>';
+        '<td>' + badge(d.statut) + (d.statut === 'APPROUVEE' ? '<br><span class="hint">' + (d.bons_commande.length ? 'Dans ' + esc(d.bons_commande.join(', ')) : 'Pas encore commandée') + '</span>' : '') + '</td><td class="text-right"><button class="btn btn-sm" data-d="' + esc(d.demande_id) + '">Détail</button></td></tr>';
     }).join('');
     document.querySelectorAll('#da-body [data-d]').forEach(function (b) { b.onclick = function () { detail(D.demandes.find(function (d) { return d.demande_id === b.dataset.d; })); }; });
   }
@@ -40,7 +40,7 @@
         (D.showPrix ? '<tr><td class="font-semibold">Total estimé</td><td></td><td class="text-right font-semibold">' + money(d.valeur_totale_estimee) + '</td></tr>' : '') + '</tbody></table></div>' +
         (D.showPrix ? '<p class="hint mt-2">Estimation au coût moyen pondéré actuel du Magasin Central (ou au prix de référence à défaut d\'historique) — le prix réel dépendra de l\'achat effectif.</p>' : '') +
         (d.statut === 'REJETEE' && d.motif_rejet ? '<p class="mt-3"><span class="hint">Motif du rejet :</span> ' + esc(d.motif_rejet) + '</p>' : '') +
-        (d.statut === 'APPROUVEE' ? '<p class="mt-3 hint">Approuvée par ' + esc(d.approuve_par_nom) + ' — à intégrer aux prochains achats du Magasin Central.</p>' : '') +
+        (d.statut === 'APPROUVEE' ? '<p class="mt-3 hint">Approuvée par ' + esc(d.approuve_par_nom) + (d.bons_commande.length ? ' — reprise dans le bon de commande ' + esc(d.bons_commande.join(', ')) + '.' : ' — à reprendre dans un bon de commande (module « Bons de commande »).') + '</p>' : '') +
         (canDecide ? '<div class="mt-4"><label class="label" for="rej-motif">Motif si vous rejetez</label><input class="input" id="rej-motif" placeholder="Facultatif si vous approuvez"></div>' : ''),
       footer: (canDecide ? '<button class="btn btn-danger mr-auto" id="da-reject">Rejeter</button><button class="btn btn-primary" id="da-approve">Approuver</button>' : '') + '<button class="btn" data-c2>Fermer</button>' });
     p.querySelector('[data-c2]').onclick = closeModal;

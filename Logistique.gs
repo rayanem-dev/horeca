@@ -200,7 +200,7 @@ const DemandesAchat_ = {
     const sites = {}; Db_.all('Sites').forEach(function (x) { sites[x.site_id] = x.nom; });
     const commandes = {}; Db_.all('Commandes').forEach(function (x) { commandes[x.commande_id] = x.numero; });
     const users = Db_.all('Users');
-    const lignes = Db_.all('Demandes_Achat_Lignes');
+    const lignes = Db_.all('Demandes_Achat_Lignes'), couverture = BonsCommande_.couverture_();
     const estimateLigne_ = function (l) {
       if (!showPrix) return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite, valeur_estimee: '' });
       const pr = prods[l.produit_id] || {};
@@ -212,7 +212,7 @@ const DemandesAchat_ = {
       .map(function (d) {
         const lignesD = lignes.filter(function (l) { return l.demande_id === d.demande_id; }).map(estimateLigne_);
         return Object.assign({}, d, { site_nom: sites[d.site_id] || d.site_id, commande_numero: commandes[d.commande_id] || d.commande_id,
-          approuve_par_nom: userName_(users, d.approuve_par), lignes: lignesD,
+          approuve_par_nom: userName_(users, d.approuve_par), lignes: lignesD, bons_commande: (couverture[d.demande_id] || {}).numeros || [],
           valeur_totale_estimee: showPrix ? round2_(lignesD.reduce(function (t, l) { return t + l.valeur_estimee; }, 0)) : '' });
       });
     return { isAdmin: s.role === 'ADMIN', showPrix: showPrix, demandes: list };

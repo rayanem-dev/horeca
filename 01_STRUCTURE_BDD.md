@@ -495,3 +495,56 @@ Attachement mensuel (équivalent de la feuille A13)
 | valide_par | → Users |
 | commentaire_intendant |  |
 | decision_dop |  |
+
+## Regles_Fournisseur  _(module 2, configuration)_
+Fournisseur habituel par famille ou par produit (le produit l'emporte sur la famille). Conservée par « Vider les données de test ».
+
+| Colonne | Clé |
+|---|---|
+| regle_id | PK |
+| portee | FAMILLE ou PRODUIT |
+| cible_id | → Categories ou Catalogue_Produits |
+| fournisseur_id | → Fournisseurs |
+| actif |  |
+
+## Bons_Commande  _(module 2)_
+Bon de commande fournisseur. Statuts : BROUILLON → COMMANDE → RECU, ou ANNULE. `famille_id` n'est renseigné que pour un bon regroupé par famille sans fournisseur.
+
+| Colonne | Clé |
+|---|---|
+| bc_id | PK |
+| numero | BC-000001 |
+| date |  |
+| fournisseur_id | → Fournisseurs |
+| famille_id | → Categories |
+| statut |  |
+| commentaire |  |
+| date_envoi |  |
+| achat_id | → Achats (créé à la réception) |
+| created_by | → Users |
+| updated_at |  |
+
+## Bons_Commande_Lignes  _(module 2)_
+Lignes d'un bon. `qte_recue` n'est renseignée qu'à la réception.
+
+| Colonne | Clé |
+|---|---|
+| ligne_id | PK |
+| bc_id | → Bons_Commande |
+| produit_id | → Catalogue_Produits |
+| quantite |  |
+| prix_unitaire |  |
+| qte_recue |  |
+
+## Bons_Commande_Sources  _(module 2)_
+Traçabilité : quelle ligne de demande d'achat (donc quel site) est reprise dans quel bon. Une ligne de demande n'apparaît qu'une fois ; supprimer la source la remet « à commander ».
+
+| Colonne | Clé |
+|---|---|
+| source_id | PK |
+| bc_id | → Bons_Commande |
+| demande_id | → Demandes_Achat |
+| ligne_demande_id | → Demandes_Achat_Lignes |
+| produit_id | → Catalogue_Produits |
+| site_id | → Sites |
+| quantite |  |

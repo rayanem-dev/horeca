@@ -28,6 +28,10 @@ const SCHEMA_ = {
   "Livraisons_Lignes": 'ligne_id,bl_id,produit_id,quantite,pu_achat,pu_majore,montant',
   "Demandes_Achat": 'demande_id,numero,commande_id,site_id,date,statut,approuve_par,date_approbation,motif_rejet',
   "Demandes_Achat_Lignes": 'ligne_id,demande_id,produit_id,quantite',
+  "Regles_Fournisseur": 'regle_id,portee,cible_id,fournisseur_id,actif',
+  "Bons_Commande": 'bc_id,numero,date,fournisseur_id,famille_id,statut,commentaire,date_envoi,achat_id,created_by,updated_at',
+  "Bons_Commande_Lignes": 'ligne_id,bc_id,produit_id,quantite,prix_unitaire,qte_recue',
+  "Bons_Commande_Sources": 'source_id,bc_id,demande_id,ligne_demande_id,produit_id,site_id,quantite',
   "Receptions": 'reception_id,bl_id,site_id,date,receptionnaire_id,statut,commentaire',
   "Receptions_Lignes": 'ligne_id,reception_id,produit_id,qte_livree,qte_recue,qte_conforme,anomalie',
   "Bons_Anomalies": 'bon_id,type,numero,date,site_id,reception_id,motif,statut,total',
@@ -53,6 +57,7 @@ const MODULES_ = [
   ['CATALOGUE', 'Catalogue produits', 'module', 'Magasin central', 30, false],
   ['ACHATS', 'Achats fournisseurs', 'module', 'Magasin central', 31, false],
   ['MAGASIN', 'Stock & dispatching', 'module', 'Magasin central', 32, false],
+  ['BONS_COMMANDE', 'Bons de commande', 'module', 'Magasin central', 33, false],
   ['OPS_COMMANDES', 'Traitement des commandes', 'module', 'Opérations', 40, false],
   ['OPS_RECEPTIONS', 'Réceptions & litiges', 'module', 'Opérations', 41, false],
   ['OPS_CESSIONS', 'Cessions inter-sites', 'module', 'Opérations', 42, false],
@@ -74,7 +79,7 @@ const MODULES_ = [
 // Modèles proposés (modifiables ensuite dans l'onglet Roles_Defaut ou par utilisateur)
 const ROLE_DEFAULTS_ = {
   OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES'], view: ['DASHBOARD', 'CATALOGUE', 'ATTACHEMENTS', 'REPORTING', 'DEMANDES_ACHAT'] },
-  ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN'], view: ['DASHBOARD', 'OPS_COMMANDES', 'REPORTING', 'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'DEMANDES_ACHAT'] },
+  ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE'], view: ['DASHBOARD', 'OPS_COMMANDES', 'REPORTING', 'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'DEMANDES_ACHAT'] },
   INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES'], view: ['PORTAIL_PRJ', 'ATTACHEMENTS'] }
 };
 
@@ -169,6 +174,27 @@ function migrateV2() {
     }
   });
   Logger.log('Migration v2 terminée : mentions légales, module Demandes d\'achat, et droits de visibilité accordés aux comptes Opérations/Achat existants.');
+}
+
+/**
+ * migrateV4() — à exécuter UNE fois depuis l'éditeur sur une base déjà en service : ajoute les bons de commande
+ * (onglets Regles_Fournisseur, Bons_Commande, Bons_Commande_Lignes, Bons_Commande_Sources), le module
+ * « Bons de commande » et son droit d'édition pour les comptes Achat existants. N'efface rien ; sans effet si déjà exécutée.
+ */
+function migrateV4() {
+  ['Regles_Fournisseur', 'Bons_Commande', 'Bons_Commande_Lignes', 'Bons_Commande_Sources'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  if (!Db_.find('Modules', function (m) { return m.code === 'BONS_COMMANDE'; })) {
+    Db_.insert('Modules', { code: 'BONS_COMMANDE', libelle: 'Bons de commande', type: 'module', groupe: 'Magasin central', ordre: 33, admin_only: false, actif: true });
+  }
+  if (!Db_.find('Roles_Defaut', function (r) { return r.role === 'ACHAT' && r.module_code === 'BONS_COMMANDE'; })) {
+    Db_.insert('Roles_Defaut', { id: newId_('RD'), role: 'ACHAT', module_code: 'BONS_COMMANDE', can_view: true, can_edit: true });
+  }
+  Db_.all('Users').filter(function (u) { return u.role === 'ACHAT'; }).forEach(function (u) {
+    if (!Db_.find('Permissions', function (p) { return p.user_id === u.user_id && p.module_code === 'BONS_COMMANDE'; })) {
+      Db_.insert('Permissions', { perm_id: newId_('PRM'), user_id: u.user_id, module_code: 'BONS_COMMANDE', can_view: true, can_edit: true });
+    }
+  });
+  Logger.log('Migration v4 terminée : bons de commande (4 onglets, module, droits des comptes Achat).');
 }
 
 function createSheetIfMissing_(name, colsStr) {
