@@ -38,6 +38,7 @@ const Catalogue_ = {
     };
   },
   save(s, p) {
+    ensureColumns_('Catalogue_Produits', ['seuil_alerte', 'qte_reappro']);
     const des = str_(p.designation);
     if (!des) fail_('La désignation est obligatoire.');
     const cat = Db_.find('Categories', function (c) { return c.categorie_id === p.categorie_id; });
@@ -76,7 +77,7 @@ const Magasin_ = {
   // Lignes d'un lieu (Magasin Central ou un site) : tous les produits ayant du stock ou un seuil d'alerte
   lignes_(pos, prods, cats, showPrix) {
     return prods.filter(function (p) { return toBool_(p.actif); }).map(function (p) {
-      const x = pos[p.produit_id] || { q: 0, pu: null }, q = round2_(x.q), cost = x.pu != null ? x.pu : Number(p.prix_reference || 0), seuil = p.seuil_alerte === '' ? '' : Number(p.seuil_alerte);
+      const x = pos[p.produit_id] || { q: 0, pu: null }, q = round2_(x.q), cost = x.pu != null ? x.pu : Number(p.prix_reference || 0), seuil = p.seuil_alerte === '' || p.seuil_alerte == null ? '' : Number(p.seuil_alerte);
       return { produit_id: p.produit_id, code: p.code, designation: p.designation, categorie: cats[p.categorie_id] || p.categorie_id, unite: p.unite,
         quantite: q, seuil_alerte: seuil, etat: Magasin_.etat_(q, seuil), pu: showPrix ? round2_(cost) : '', valeur: showPrix ? round2_(q * cost) : '' };
     }).filter(function (l) { return Math.abs(l.quantite) > 0.001 || Number(l.seuil_alerte) > 0; }).sort(function (a, b) { return a.code < b.code ? -1 : 1; });
@@ -225,6 +226,7 @@ const Achats_ = {
 
   addReglement(s, p) {
     assertRole_(s, ['DAF'], 'Seul le service DAF peut enregistrer un paiement.');
+    ensureColumns_('Reglements', ['saisi_par']);
     const a = this.get_(s, p.achat_id);
     if (a.statut_reglement === 'ANNULE') fail_('Cet achat est annulé.');
     if (!isDate_(p.date)) fail_('La date du règlement est invalide.');

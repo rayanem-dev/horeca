@@ -257,6 +257,15 @@ function createSheetIfMissing_(name, colsStr) {
   sh.setFrozenRows(1);
 }
 
+// Filet de sécurité : ajoute au premier usage (une fois par exécution) les colonnes de la v5 si migrateV5 n'a pas encore été lancée,
+// pour qu'aucune information du circuit de validation ou d'un paiement ne soit perdue silencieusement.
+const SCHEMA_VERIFIE_ = {};
+function ensureColumns_(sheetName, cols) {
+  if (SCHEMA_VERIFIE_[sheetName]) return;
+  addColumnsIfMissing_(sheetName, cols);
+  SCHEMA_VERIFIE_[sheetName] = true;
+}
+
 function addColumnsIfMissing_(sheetName, cols) {
   const sh = Db_.sheet_(sheetName);
   const lastCol = Math.max(sh.getLastColumn(), 1);

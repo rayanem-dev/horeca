@@ -30,11 +30,13 @@ const BC_ACHETEUR_ = ['ACHAT', 'ADMIN'];
 const BC_OPERATION_ = ['OPERATIONS', 'ADMIN'];
 // Bons dont la marchandise n'est pas (entièrement) arrivée : ils comptent comme « déjà en commande » pour le seuil d'alerte
 const BC_EN_COURS_ = ['BROUILLON', 'A_VALIDER', 'ATTENTE_GERANT', 'VALIDE', 'COMMANDE', 'PARTIEL'];
+const BC_COLONNES_V5_ = ['soumis_par', 'date_soumission', 'valide_ops_par', 'date_valide_ops', 'montant_valide', 'gerant_requis', 'approuve_gerant_par', 'date_approbation_gerant', 'motif_rejet', 'rejete_par'];
 const BC_RAZ_VALIDATION_ = { valide_ops_par: '', date_valide_ops: '', montant_valide: '', gerant_requis: '', approuve_gerant_par: '', date_approbation_gerant: '' };
 
 const BonsCommande_ = {
   // ─────────── Aides ───────────
   get_(id) {
+    ensureColumns_('Bons_Commande', BC_COLONNES_V5_);
     const b = Db_.find('Bons_Commande', function (x) { return x.bc_id === id; });
     if (!b) fail_('Bon de commande introuvable.');
     return b;
@@ -203,6 +205,7 @@ const BonsCommande_ = {
   // Avec p.soumettre, les brouillons complets (fournisseur et prix connus) partent aussitôt à la cellule opération.
   generate(s, p) {
     assertRole_(s, BC_ACHETEUR_, 'Seul l\'acheteur génère les bons de commande.');
+    ensureColumns_('Bons_Commande', BC_COLONNES_V5_);
     const pending = this.pending_().concat(this.reappro_());
     if (!pending.length) fail_('Rien à commander : aucune demande de site en attente et aucun produit sous son seuil d\'alerte.');
     const groups = this.plan_(pending), prix = this.lastPrices_(), prods = {};
@@ -269,6 +272,7 @@ const BonsCommande_ = {
 
   save(s, p) {
     assertRole_(s, BC_ACHETEUR_, 'Seul l\'acheteur crée ou modifie un bon de commande.');
+    ensureColumns_('Bons_Commande', BC_COLONNES_V5_);
     const lignes = this.cleanLignes_(p.lignes);
     let fournisseurId = str_(p.fournisseur_id);
     if (fournisseurId) {
