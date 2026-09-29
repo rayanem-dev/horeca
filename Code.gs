@@ -23,7 +23,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   PORTAIL_SORTIES: 'Sorties_UI', PORTAIL_EFFECTIFS: 'Effectifs_UI', PORTAIL_PRJ: 'PRJ_UI',
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
-  DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI' };
+  DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -61,16 +61,24 @@ const ACTIONS_ = {
   'achats.bootstrap':     { module: 'ACHATS', level: 'view', droit: 'VOIR_PRIX_ACHAT', fn: function (s) { return Achats_.bootstrap(s); } },
   'achats.detail':        { module: 'ACHATS', level: 'view', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Achats_.detail(s, p); } },
   'achats.save':          { module: 'ACHATS', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Achats_.save(s, p); } },
-  'achats.addReglement':  { module: 'ACHATS', level: 'edit', droit: 'VOIR_FINANCES', fn: function (s, p) { return Achats_.addReglement(s, p); } },
+  // Paiement : réservé au DAF (module PAIEMENTS en édition) ; le service Achats_.addReglement revérifie le rôle DAF, même pour le Gérant.
+  'achats.addReglement':  { module: 'PAIEMENTS', level: 'edit', droit: 'VOIR_FINANCES', fn: function (s, p) { return Achats_.addReglement(s, p); } },
+  'paiements.bootstrap':  { module: 'PAIEMENTS', level: 'view', droit: 'VOIR_FINANCES', fn: function (s) { return Paiements_.bootstrap(s); } },
   'achats.cancel':        { admin: true, module: 'ACHATS', level: 'edit', fn: function (s, p) { return Achats_.cancel(s, p); } },
   'fournisseurs.save':    { module: 'ACHATS', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Fournisseurs_.save(s, p); } },
   'magasin.stock':        { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.stock(s); } },
+  'magasin.export':       { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.exportData(s); } },
 
   // Bons de commande : prix fournisseurs partout, donc VOIR_PRIX_ACHAT exigé (comme le module Achats)
   'bonsCommande.bootstrap': { module: 'BONS_COMMANDE', level: 'view', droit: 'VOIR_PRIX_ACHAT', fn: function (s) { return BonsCommande_.bootstrap(s); } },
   'bonsCommande.generate':  { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.generate(s, p); } },
   'bonsCommande.save':      { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.save(s, p); } },
   'bonsCommande.remove':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.remove(s, p); } },
+  'bonsCommande.submit':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.submit(s, p); } },
+  'bonsCommande.submitAll': { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s) { return BonsCommande_.submitAll(s); } },
+  'bonsCommande.validateOps':   { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.validateOps(s, p); } },
+  'bonsCommande.approveGerant': { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.approveGerant(s, p); } },
+  'bonsCommande.returnBc':      { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.returnBc(s, p); } },
   'bonsCommande.send':      { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.send(s, p); } },
   'bonsCommande.reopen':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.reopen(s, p); } },
   'bonsCommande.cancel':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.cancel(s, p); } },
@@ -86,8 +94,8 @@ const ACTIONS_ = {
   'commandes.cancelValidation': { module: 'OPS_COMMANDES', level: 'edit', fn: function (s, p) { return Commandes_.cancelValidation(s, p); } },
 
   'demandesAchat.bootstrap': { module: 'DEMANDES_ACHAT', level: 'view', fn: function (s) { return DemandesAchat_.bootstrap(s); } },
-  'demandesAchat.approve':   { admin: true, fn: function (s, p) { return DemandesAchat_.approve(s, p); } },
-  'demandesAchat.reject':    { admin: true, fn: function (s, p) { return DemandesAchat_.reject(s, p); } },
+  'demandesAchat.approve':   { module: 'DEMANDES_ACHAT', level: 'edit', fn: function (s, p) { return DemandesAchat_.approve(s, p); } },
+  'demandesAchat.reject':    { module: 'DEMANDES_ACHAT', level: 'edit', fn: function (s, p) { return DemandesAchat_.reject(s, p); } },
   'commandes.dispatch':   { module: 'OPS_COMMANDES', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Commandes_.dispatch(s, p); } },
 
   'receptions.bootstrap': { fn: function (s) { return Receptions_.bootstrap(s); } },
@@ -117,7 +125,8 @@ const ACTIONS_ = {
   'dashboard.summary':  { module: 'DASHBOARD', level: 'view', fn: function (s, p) { return Dashboard_.summary(s, p); } },
   'reporting.bootstrap': { module: 'REPORTING', level: 'view', fn: function (s) { return { sites: Auth_.visibleSites_(s).filter(function (x) { return toBool_(x.actif); }).map(function (x) { return { site_id: x.site_id, nom: x.nom }; }),
     categories: Db_.all('Categories').filter(function (c) { return toBool_(c.actif); }).sort(function (a, b) { return a.ordre - b.ordre; }) }; } },
-  'reporting.export':   { module: 'REPORTING', level: 'view', fn: function (s, p) { return Dashboard_.exportCsv(s, p); } }
+  'reporting.export':   { module: 'REPORTING', level: 'view', fn: function (s, p) { return Dashboard_.exportCsv(s, p); } },
+  'reporting.exportData': { module: 'REPORTING', level: 'view', fn: function (s, p) { return Dashboard_.exportData(s, p); } }
 };
 
 function apiCall(token, action, payload) {

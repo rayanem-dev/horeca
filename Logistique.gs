@@ -28,6 +28,21 @@ const Stock_ = {
     });
     return m;
   },
+  // Quantité et coût moyen de tous les produits, pour tous les lieux, en UNE lecture des mouvements
+  // (avgCost relit tout l'onglet à chaque appel : trop lent pour valoriser un catalogue entier).
+  // Renvoie { 'CENTRAL|': { produit_id: { q, pu } }, 'SITE|S1': {...} } ; pu = null sans entrée valorisée.
+  positions() {
+    const m = {};
+    Db_.all('Mouvements_Stock').forEach(function (r) {
+      const key = r.lieu_type + '|' + (r.lieu_type === 'SITE' ? r.site_id : '');
+      const b = m[key] || (m[key] = {}), x = b[r.produit_id] || (b[r.produit_id] = { q: 0, pq: 0, pa: 0 }), q = Number(r.quantite);
+      x.q += q; if (q > 0) { x.pq += q; x.pa += Number(r.montant); }
+    });
+    Object.keys(m).forEach(function (k) {
+      Object.keys(m[k]).forEach(function (pid) { const x = m[k][pid]; m[k][pid] = { q: round2_(x.q), pu: x.pq > 0 ? round2_(x.pa / x.pq) : null }; });
+    });
+    return m;
+  },
   avgCost(lieuType, siteId, produitId) {
     let qty = 0, amt = 0;
     Db_.all('Mouvements_Stock').forEach(function (r) {
@@ -52,6 +67,25 @@ function blPublic_(s, b, blLignes, prods) {
     }) };
   if (prix) { out.total_achat = b.total_achat; out.taux_majoration = b.taux_majoration; }
   return out;
+}
+
+// Marchandise attendue par les sites : produits d'une commande manquante repris dans un bon de commande fournisseur
+// pas encore entièrement livré. Sert aux intendants à savoir ce qui arrive, et où en est la validation.
+const BC_ETAPES_ = { BROUILLON: 'En préparation chez l\'acheteur', A_VALIDER: 'En validation (cellule opération)', ATTENTE_GERANT: 'En attente du Gérant',
+  VALIDE: 'Validé, à envoyer au fournisseur', COMMANDE: 'Commandé au fournisseur', PARTIEL: 'Livraison partielle du fournisseur' };
+function attendus_(siteIds, siteName, prods) {
+  try {
+    const bcs = {}; Db_.all('Bons_Commande').forEach(function (b) { if (BC_ETAPES_[b.statut]) bcs[b.bc_id] = b; });
+    const agg = {};
+    Db_.all('Bons_Commande_Sources').forEach(function (x) {
+      const b = bcs[x.bc_id]; if (!b || siteIds.indexOf(x.site_id) < 0) return;
+      const k = x.site_id + '|' + x.produit_id + '|' + b.bc_id;
+      agg[k] = agg[k] || { site_id: x.site_id, site_nom: siteName(x.site_id), produit_id: x.produit_id, designation: (prods[x.produit_id] || {}).designation, unite: (prods[x.produit_id] || {}).unite,
+        bc_numero: b.numero, statut: b.statut, etape: BC_ETAPES_[b.statut], quantite: 0 };
+      agg[k].quantite = round2_(agg[k].quantite + Number(x.quantite));
+    });
+    return Object.keys(agg).map(function (k) { return agg[k]; });
+  } catch (e) { return []; } // onglets des bons de commande absents : rien à annoncer
 }
 
 function userName_(users, id) { const u = users.find(function (x) { return x.user_id === id; }); return u ? ((u.prenom || '') + ' ' + u.nom).trim() : ''; }
@@ -109,6 +143,7 @@ const Commandes_ = {
   },
 
   validate(s, p) {
+    assertRole_(s, ['OPERATIONS', 'ADMIN'], 'Seule la cellule opération valide les commandes des sites.');
     const c = Db_.find('Commandes', function (x) { return x.commande_id === p.commande_id; });
     if (!c) fail_('Commande introuvable.');
     if (c.statut !== 'EN_ATTENTE') fail_('Cette commande a déjà été traitée.');
@@ -132,6 +167,7 @@ const Commandes_ = {
   // Renvoie une commande validée (mais pas encore expédiée) en attente, pour corriger les quantités —
   // utile si le stock central ne permettra jamais d'honorer la quantité validée telle quelle.
   cancelValidation(s, p) {
+    assertRole_(s, ['OPERATIONS', 'ADMIN'], 'Seule la cellule opération peut annuler la validation d\'une commande.');
     const c = Db_.find('Commandes', function (x) { return x.commande_id === p.commande_id; });
     if (!c) fail_('Commande introuvable.');
     if (c.statut !== 'VALIDEE') fail_('Seule une commande validée et pas encore expédiée peut être renvoyée en attente.');
@@ -152,6 +188,7 @@ const Commandes_ = {
   },
 
   dispatch(s, p) {
+    assertRole_(s, ['OPERATIONS', 'ACHAT', 'ADMIN'], 'Seuls la cellule opération et l\'acheteur expédient vers les sites.');
     const c = Db_.find('Commandes', function (x) { return x.commande_id === p.commande_id; });
     if (!c) fail_('Commande introuvable.');
     if (['VALIDEE', 'EN_COURS'].indexOf(c.statut) < 0) fail_('Seule une commande validée peut être expédiée.');
@@ -178,7 +215,7 @@ const Commandes_ = {
         totalAchat = round2_(totalAchat + round2_(l.quantite * pu)); totalMajore = round2_(totalMajore + montant);
         return { produit_id: l.produit_id, quantite: l.quantite, pu_achat: pu, pu_majore: puMajore, montant: montant };
       });
-      const id = newId_('BL'), numero = 'BL-' + pad_(nextSeq_(Db_.all('Livraisons'), 'numero', 'BL-'), 6), d = today_();
+      const id = newId_('BL'), numero = numeroAnnuel_('BL', Db_.all('Livraisons')), d = today_();
       Db_.insert('Livraisons', { bl_id: id, numero: numero, date: d, site_id: c.site_id, commande_id: c.commande_id, taux_majoration: taux, total_achat: totalAchat, total_majore: totalMajore, statut: 'EN_TRANSIT' });
       Db_.insertMany('Livraisons_Lignes', lignesBL.map(function (l) { return Object.assign({ ligne_id: newId_('BLL'), bl_id: id }, l); }));
       Db_.insertMany('Mouvements_Stock', lignesBL.map(function (l) {
@@ -193,8 +230,8 @@ const Commandes_ = {
     if (manquants.length) {
       const dejaDemande = Db_.find('Demandes_Achat', function (x) { return x.commande_id === c.commande_id && ['EN_ATTENTE_APPROBATION', 'APPROUVEE'].indexOf(x.statut) >= 0; });
       if (!dejaDemande) {
-        const id = newId_('DA'), numero = 'DA-' + pad_(nextSeq_(Db_.all('Demandes_Achat'), 'numero', 'DA-'), 6);
-        Db_.insert('Demandes_Achat', { demande_id: id, numero: numero, commande_id: c.commande_id, site_id: c.site_id, date: today_(), statut: 'EN_ATTENTE_APPROBATION' });
+        const id = newId_('DA'), numero = numeroAnnuel_('BD', Db_.all('Demandes_Achat'));
+        Db_.insert('Demandes_Achat', { demande_id: id, numero: numero, commande_id: c.commande_id, site_id: c.site_id, date: today_(), statut: 'APPROUVEE', approuve_par: s.user_id, date_approbation: now_() });
         Db_.insertMany('Demandes_Achat_Lignes', manquants.map(function (l) { return { ligne_id: newId_('DAL'), demande_id: id, produit_id: l.produit_id, quantite: l.quantite }; }));
         demande = { demande_id: id, numero: numero };
         audit_(s, 'CREATE', 'Demandes_Achat', id, { commande: c.commande_id, produits: manquants.length });
@@ -217,7 +254,7 @@ const DemandesAchat_ = {
     const sites = {}; Db_.all('Sites').forEach(function (x) { sites[x.site_id] = x.nom; });
     const commandes = {}; Db_.all('Commandes').forEach(function (x) { commandes[x.commande_id] = x.numero; });
     const users = Db_.all('Users');
-    const lignes = Db_.all('Demandes_Achat_Lignes'), couverture = BonsCommande_.couverture_();
+    const lignes = Db_.all('Demandes_Achat_Lignes'), couverture = typeof BonsCommande_ !== 'undefined' ? BonsCommande_.couverture_() : {}; // tolère un projet où BonsCommande.gs n'est pas encore ajouté
     const estimateLigne_ = function (l) {
       if (!showPrix) return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite, valeur_estimee: '' });
       const pr = prods[l.produit_id] || {};
@@ -232,11 +269,11 @@ const DemandesAchat_ = {
           approuve_par_nom: userName_(users, d.approuve_par), lignes: lignesD, bons_commande: (couverture[d.demande_id] || {}).numeros || [],
           valeur_totale_estimee: showPrix ? round2_(lignesD.reduce(function (t, l) { return t + l.valeur_estimee; }, 0)) : '' });
       });
-    return { isAdmin: s.role === 'ADMIN', showPrix: showPrix, demandes: list };
+    return { isAdmin: s.role === 'ADMIN' || s.role === 'OPERATIONS', showPrix: showPrix, demandes: list };
   },
 
   approve(s, p) {
-    if (s.role !== 'ADMIN') fail_('Réservé au Gérant.');
+    assertRole_(s, ['OPERATIONS', 'ADMIN'], 'Réservé à la cellule opération et au Gérant.');
     const d = Db_.find('Demandes_Achat', function (x) { return x.demande_id === p.demande_id; });
     if (!d) fail_('Demande introuvable.');
     if (d.statut !== 'EN_ATTENTE_APPROBATION') fail_('Cette demande a déjà été traitée.');
@@ -246,7 +283,7 @@ const DemandesAchat_ = {
   },
 
   reject(s, p) {
-    if (s.role !== 'ADMIN') fail_('Réservé au Gérant.');
+    assertRole_(s, ['OPERATIONS', 'ADMIN'], 'Réservé à la cellule opération et au Gérant.');
     const d = Db_.find('Demandes_Achat', function (x) { return x.demande_id === p.demande_id; });
     if (!d) fail_('Demande introuvable.');
     if (d.statut !== 'EN_ATTENTE_APPROBATION') fail_('Cette demande a déjà été traitée.');
@@ -278,7 +315,7 @@ const Receptions_ = {
           lignes: recLignes.filter(function (l) { return l.reception_id === r.reception_id; }).map(function (l) { return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite }); }),
           bon_anomalie: ano ? Object.assign({}, ano, { lignes: anoLignes.filter(function (l) { return l.bon_id === ano.bon_id; }).map(function (l) { return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite }); }) }) : null });
       });
-    return { opsView: opsView, pending: pending, receptions: receptions };
+    return { opsView: opsView, pending: pending, receptions: receptions, attendus: attendus_(siteIds, siteName, prods) };
   },
 
   save(s, p) {

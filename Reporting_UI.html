@@ -1,5 +1,5 @@
 <div id="rp-root">
-  <div class="mb-5"><h1 class="display text-2xl">Reporting</h1><p class="hint">Export des mouvements de stock, filtrable par site, famille de produits et période.</p></div>
+  <div class="mb-5"><h1 class="display text-2xl">Reporting</h1><p class="hint">Export des mouvements de stock et des réceptions par site, filtrable par site, famille de produits et période.</p></div>
   <div class="panel p-5">
     <div class="grid md:grid-cols-4 gap-4 mb-4">
       <div><label class="label" for="rp-site">Site</label><select class="input" id="rp-site"></select></div>
@@ -7,7 +7,7 @@
       <div><label class="label" for="rp-start">Du</label><input class="input" id="rp-start" type="date"></div>
       <div><label class="label" for="rp-end">Au</label><input class="input" id="rp-end" type="date"></div>
     </div>
-    <button class="btn btn-primary" id="rp-go">Télécharger le CSV</button>
+    <div class="flex flex-wrap gap-2"><button class="btn btn-primary" id="rp-xl">Télécharger Excel (mouvements et réceptions)</button><button class="btn" id="rp-go">Télécharger le CSV (mouvements)</button></div>
     <p class="hint mt-2" id="rp-status"></p>
   </div>
 </div>
@@ -22,7 +22,30 @@
     const iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
     document.getElementById('rp-start').value = iso(first); document.getElementById('rp-end').value = todayIso();
     document.getElementById('rp-go').onclick = go;
+    document.getElementById('rp-xl').onclick = goExcel;
   };
+
+  // Excel : deux onglets sur les mêmes filtres, mis en forme (en-têtes en gras, largeurs ajustées, montants en devise)
+  function goExcel(ev) {
+    uiGuard(ev.target, async function () {
+      const status = document.getElementById('rp-status');
+      status.textContent = 'Préparation du fichier…';
+      const f = { site_id: document.getElementById('rp-site').value, categorie_id: document.getElementById('rp-cat').value, start: document.getElementById('rp-start').value, end: document.getElementById('rp-end').value };
+      const X = await api('reporting.exportData', f);
+      if (!X.mouvements.length && !X.receptions.length) { status.textContent = 'Aucun mouvement ni réception pour ces filtres.'; return; }
+      const P = X.showPrix, sub = X.site + ' · du ' + dateFr(X.start) + ' au ' + dateFr(X.end);
+      const somme = function (a, k) { return Math.round(a.reduce(function (t, x) { return t + Number(x[k] || 0); }, 0) * 100) / 100; };
+      const mv = { nom: 'Mouvements de stock', titre: 'Mouvements de stock', sousTitre: sub,
+        cols: [{ h: 'Date', t: 'date' }, { h: 'Lieu' }, { h: 'Code' }, { h: 'Produit', t: 'gras' }, { h: 'Famille' }, { h: 'Unité' }, { h: 'Type de mouvement' }, { h: 'Quantité', t: 'qty' }].concat(P ? [{ h: 'Prix unitaire', t: 'money' }, { h: 'Montant', t: 'money' }] : []).concat([{ h: 'Repas' }]),
+        rows: X.mouvements.map(function (m) { return [m.date, m.lieu, m.code, m.produit, m.famille, m.unite, m.type, m.quantite].concat(P ? [m.pu, m.montant] : []).concat([m.repas]); }) };
+      if (P) mv.totaux = [['', '', '', 'TOTAL', '', '', '', '', '', somme(X.mouvements, 'montant'), '']];
+      const rc = { nom: 'Réceptions par site', titre: 'Réceptions par site', sousTitre: sub,
+        cols: [{ h: 'Date', t: 'date' }, { h: 'Site', t: 'gras' }, { h: 'Bon de livraison' }, { h: 'Réceptionné par' }, { h: 'Statut' }, { h: 'Code' }, { h: 'Produit' }, { h: 'Unité' }, { h: 'Livré', t: 'qty' }, { h: 'Reçu', t: 'qty' }, { h: 'Conforme', t: 'qty' }, { h: 'Écart', t: 'qty' }, { h: 'Motif de l\'écart' }],
+        rows: X.receptions.map(function (r) { return [r.date, r.site, r.bl, r.receptionnaire, r.statut, r.code, r.produit, r.unite, r.livre, r.recu, r.conforme, r.ecart, r.motif]; }) };
+      xlsxDownload({ fichier: 'MOUVEMENTS-' + f.start + '_' + f.end, feuilles: [mv, rc] });
+      status.textContent = X.mouvements.length + ' mouvement(s) et ' + X.receptions.length + ' ligne(s) de réception exportés.';
+    });
+  }
 
   function go(ev) {
     uiGuard(ev.target, async function () {

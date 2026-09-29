@@ -36,11 +36,12 @@
   function viewAchats() {
     $a('ach-panel').innerHTML = '<div class="flex flex-wrap items-end justify-between gap-3 mb-4"><div class="w-full sm:w-80"><label class="label" for="ach-q">Rechercher</label>' +
       '<input class="input" id="ach-q" placeholder="Fournisseur, n° de document, site" value="' + esc(q) + '"></div>' +
-      (canEdit ? '<button class="btn btn-primary" id="ach-new">Nouvel achat</button>' : '') + '</div>' +
+      '<div class="flex flex-wrap gap-2"><button class="btn" id="ach-xl">Exporter Excel</button>' + (canEdit ? '<button class="btn btn-primary" id="ach-new">Nouvel achat</button>' : '') + '</div></div>' +
       '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Date</th><th>Fournisseur</th><th>N° document</th><th>Destination</th><th class="text-right">Total</th>' +
       (D.showFinance ? '<th>Règlement</th>' : '') + '<th></th></tr></thead><tbody id="ach-body"></tbody></table></div><p class="hint mt-2">Les 300 achats les plus récents.</p>';
     $a('ach-q').oninput = function (e) { q = e.target.value; achatRows(); };
     if (canEdit) $a('ach-new').onclick = newAchat;
+    $a('ach-xl').onclick = function () { xlsxDownload(xlAchats()); };
     achatRows();
   }
   function achatRows() {
@@ -53,6 +54,20 @@
         '<td class="text-right"><button class="btn btn-sm" data-a="' + esc(a.achat_id) + '">Détail</button></td></tr>';
     }).join('') : '<tr><td colspan="7" class="text-center py-10 hint">' + (D.achats.length ? 'Aucun achat ne correspond à la recherche.' : 'Aucun achat enregistré. Ajoutez d\'abord un fournisseur, puis saisissez votre premier achat.') + '</td></tr>';
     document.querySelectorAll('#ach-body [data-a]').forEach(function (b) { b.onclick = function () { detail(b.dataset.a); }; });
+  }
+
+  // Journal des achats (Excel) : une ligne par achat ; règlement, payé et reste seulement pour ceux qui voient les finances
+  function xlAchats() {
+    const F = D.showFinance, label = { COMPTANT: 'Comptant', PAYE: 'Payé', A_TERME: 'À terme', PARTIEL: 'Paiement partiel', ANNULE: 'Annulé' };
+    const cols = [{ h: 'Date', t: 'date' }, { h: 'Fournisseur', t: 'gras' }, { h: 'N° document' }, { h: 'Destination' }, { h: 'Total', t: 'money' }]
+      .concat(F ? [{ h: 'Règlement' }, { h: 'Payé', t: 'money' }, { h: 'Reste à payer', t: 'money' }, { h: 'Échéance', t: 'date' }] : []);
+    const rows = D.achats.map(function (a) {
+      return [String(a.date).slice(0, 10), fName(a.fournisseur_id), a.num_document, a.type_achat === 'CENTRAL' ? 'Magasin Central' : 'Achat local — ' + sName(a.site_id), Number(a.total)]
+        .concat(F ? [label[a.statut_reglement] || a.statut_reglement, a.paye, a.reste, a.echeance ? String(a.echeance).slice(0, 10) : ''] : []);
+    });
+    const tot = new Array(cols.length).fill(''); tot[1] = 'TOTAL'; tot[4] = D.achats.reduce(function (t, a) { return t + (a.statut_reglement === 'ANNULE' ? 0 : Number(a.total)); }, 0);
+    if (F) { tot[6] = D.achats.reduce(function (t, a) { return t + (a.paye || 0); }, 0); tot[7] = D.achats.reduce(function (t, a) { return t + (a.reste || 0); }, 0); }
+    return { fichier: 'JOURNAL-ACHATS-' + todayIso(), feuilles: [{ nom: 'Achats', titre: 'Journal des achats fournisseurs', sousTitre: 'Édité le ' + dateFr(todayIso()) + ' · les achats annulés ne sont pas comptés dans les totaux', cols: cols, rows: rows, totaux: [tot] }] };
   }
 
   // ───────────── Nouvel achat ─────────────
@@ -71,10 +86,7 @@
         uiFld('N° du document fournisseur', 'a_doc', '', { hint: 'Facture ou BL.' }) + '</div>' +
         '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th style="width:8rem">Quantité</th><th style="width:9rem">Prix unitaire</th><th class="text-right" style="width:9rem">Montant</th><th></th></tr></thead><tbody id="ln-body"></tbody></table></div>' +
         '<div class="flex items-center justify-between mt-2"><button type="button" class="btn btn-sm" id="ln-add">Ajouter une ligne</button><div class="display text-lg">Total : <span id="ln-total">0,00</span></div></div>' +
-        (D.showFinance ? '<div class="panel p-4 mt-5"><h3 class="display mb-3">Règlement</h3><div class="grid md:grid-cols-3 gap-4">' +
-          uiSel('Situation', 'p_type', [['COMPTANT', 'Payé comptant'], ['A_TERME', 'À terme'], ['PARTIEL', 'Paiement partiel']], 'COMPTANT') +
-          uiSel('Mode de paiement', 'p_mode', PAY.map(function (m) { return [m, m]; }), 'Espèces', { cls: 'p-pay' }) + uiFld('N° de pièce', 'p_piece', '', { cls: 'p-pay', hint: 'Chèque ou virement.' }) +
-          uiFld('Montant payé', 'p_paye', '', { type: 'number', cls: 'p-part hidden' }) + uiFld('Échéance du solde', 'p_ech', '', { type: 'date', cls: 'p-ech hidden' }) + '</div></div>' : '') +
+        '<p class="hint mt-4">Aucun paiement n\'est saisi ici : l\'achat est enregistré à terme, l\'échéance se déduit du délai de paiement du fournisseur, et le service DAF enregistre ensuite le règlement.</p>' +
         '</form>',
       footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-primary" id="a-save">Enregistrer l\'achat</button>' });
     p.querySelector('[data-c2]').onclick = closeModal;
@@ -107,18 +119,6 @@
 
     function syncType() { const loc = g('a_type').value === 'LOCAL'; g('a_site').closest('div').classList.toggle('hidden', !loc); }
     g('a_type').onchange = syncType; syncType();
-    function syncEch() { const f = four(g('a_four').value), d = g('a_date').value; if (D.showFinance && f && f.delai_paiement_j !== '' && d && !g('p_ech').value) g('p_ech').value = addDays(d, Number(f.delai_paiement_j)); }
-    if (D.showFinance) {
-      const syncPay = function () {
-        const t = g('p_type').value;
-        p.querySelectorAll('.p-pay').forEach(function (e) { e.classList.toggle('hidden', t === 'A_TERME'); });
-        p.querySelectorAll('.p-part').forEach(function (e) { e.classList.toggle('hidden', t !== 'PARTIEL'); });
-        p.querySelectorAll('.p-ech').forEach(function (e) { e.classList.toggle('hidden', t === 'COMPTANT'); });
-        syncEch();
-      };
-      g('p_type').onchange = syncPay; g('a_four').onchange = function () { g('p_ech').value = ''; syncEch(); }; syncPay();
-    }
-
     g('a-save').onclick = function (ev) {
       uiGuard(ev.target, async function () {
         const lignes = [];
@@ -131,7 +131,6 @@
           lignes.push({ produit_id: pr.produit_id, quantite: qv, prix_achat_reel: uv });
         }
         const payload = { date: g('a_date').value, type_achat: g('a_type').value, site_id: g('a_site').value, fournisseur_id: g('a_four').value, num_document: g('a_doc').value, lignes: lignes };
-        if (D.showFinance) payload.paiement = { type: g('p_type').value, mode_paiement: g('p_mode').value, num_piece: g('p_piece').value, montant_paye: g('p_paye').value, echeance: g('p_ech').value };
         const r = await api('achats.save', payload);
         closeModal(); toast('Achat enregistré : ' + money(r.total) + '. Les produits sont entrés en stock.'); await reload();
       });
@@ -144,7 +143,7 @@
     if (!r) return;
     const a = r.achat, prod = {};
     D.produits.forEach(function (x) { prod[x.produit_id] = x; });
-    const canPay = D.showFinance && canEdit && a.statut_reglement !== 'ANNULE' && a.reste > 0;
+    const canPay = D.canPay && a.statut_reglement !== 'ANNULE' && a.reste > 0; // seul le DAF enregistre un paiement
     const p = openModal({ title: 'Achat du ' + dateFr(a.date), wide: true,
       body: '<div class="grid md:grid-cols-4 gap-3 text-sm py-2"><div><div class="hint">Fournisseur</div><b>' + esc(fName(a.fournisseur_id)) + '</b></div><div><div class="hint">N° document</div><b>' + esc(a.num_document || '—') + '</b></div>' +
         '<div><div class="hint">Destination</div><b>' + (a.type_achat === 'CENTRAL' ? 'Magasin Central' : esc(sName(a.site_id))) + '</b></div><div><div class="hint">Total</div><b>' + money(a.total) + '</b> ' + (D.showFinance ? badge(a.statut_reglement) : '') + '</div></div>' +
@@ -158,7 +157,7 @@
       footer: (APP.ctx.user.role === 'ADMIN' && a.statut_reglement !== 'ANNULE' ? '<button class="btn btn-danger mr-auto" id="a-cancel">Annuler cet achat</button>' : '') + '<button class="btn btn-primary" data-c2>Fermer</button>' + printBtn('a-print') });
     p.querySelector('[data-c2]').onclick = closeModal;
     onPrint(p, 'a-print', function () {
-      return { titre: 'Fiche d\'achat', date: a.date, statut: D.showFinance && STAT[a.statut_reglement] ? STAT[a.statut_reglement][0] : '',
+      return { titre: 'Facture d\'achat', numero: a.num_document, fichier: docFileName('FACT', a.num_document || a.achat_id), date: a.date, statut: D.showFinance && STAT[a.statut_reglement] ? STAT[a.statut_reglement][0] : '',
         meta: [['Fournisseur', fName(a.fournisseur_id)], ['N° document fournisseur', a.num_document], ['Destination', a.type_achat === 'CENTRAL' ? 'Magasin Central' : 'Achat local — ' + sName(a.site_id)]],
         cols: [{ h: 'Désignation' }, { h: 'Quantité', r: true }, { h: 'Prix unitaire', r: true }, { h: 'Montant', r: true }],
         rows: r.lignes.map(function (l) { const pr = prod[l.produit_id]; return [pr ? pr.designation : l.produit_id, l.quantite + ' ' + (pr ? pr.unite : ''), money(l.prix_achat_reel), money(l.montant)]; }),
@@ -218,7 +217,7 @@
       '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Échéance</th><th>Fournisseur</th><th>N° document</th><th class="text-right">Total</th><th class="text-right">Reste à payer</th><th></th></tr></thead><tbody>' +
       (due.length ? due.map(function (a) {
         return '<tr><td class="whitespace-nowrap"' + (a.echeance && a.echeance < t ? ' style="color:var(--danger);font-weight:600"' : '') + '>' + (a.echeance ? dateFr(a.echeance) : '—') + '</td><td class="font-semibold">' + esc(fName(a.fournisseur_id)) + '</td><td>' + esc(a.num_document) +
-          '</td><td class="text-right">' + money(a.total) + '</td><td class="text-right">' + money(a.reste) + '</td><td class="text-right"><button class="btn btn-sm" data-a="' + esc(a.achat_id) + '">' + (canEdit ? 'Régler' : 'Détail') + '</button></td></tr>';
+          '</td><td class="text-right">' + money(a.total) + '</td><td class="text-right">' + money(a.reste) + '</td><td class="text-right"><button class="btn btn-sm" data-a="' + esc(a.achat_id) + '">' + (D.canPay ? 'Régler' : 'Détail') + '</button></td></tr>';
       }).join('') : '<tr><td colspan="6" class="text-center py-10 hint">Aucune dette en cours.</td></tr>') + '</tbody></table></div>';
     document.querySelectorAll('#ach-panel [data-a]').forEach(function (b) { b.onclick = function () { detail(b.dataset.a); }; });
   }

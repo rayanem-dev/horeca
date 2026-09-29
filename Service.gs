@@ -3,12 +3,29 @@
  * Convention : toute fonction se terminant par « _ » est privée (non appelable depuis le navigateur).
  */
 
+// Codes internes conservés (ils sont enregistrés dans la base) : ADMIN = Gérant, OPERATIONS = Cellule Opération,
+// ACHAT = Acheteur, DAF = Service Financier, INTENDANT = Intendant de site.
 const ROLES_ = {
-  ADMIN: 'Administrateur / Gérant',
-  OPERATIONS: 'Cellule Opérations (Siège)',
-  ACHAT: 'Service Achat & Magasin Central',
+  ADMIN: 'Gérant',
+  OPERATIONS: 'Cellule Opération (Siège)',
+  ACHAT: 'Acheteur (Achat & Magasin Central)',
+  DAF: 'DAF — Service Financier',
   INTENDANT: 'Intendant (site)'
 };
+
+// Contrôle de rôle pour les étapes du circuit de validation et des paiements (le module ne suffit pas :
+// deux profils peuvent voir le même écran sans avoir le droit d'y agir).
+function hasRole_(s, roles) { return roles.indexOf(s.role) >= 0; }
+function assertRole_(s, roles, msg) { if (!hasRole_(s, roles)) fail_(msg); }
+// Numéro de document par année : BC-2026-001, BL-2026-042… (la séquence repart à 001 chaque année)
+function numeroAnnuel_(prefix, rows) {
+  const pre = prefix + '-' + today_().slice(0, 4) + '-';
+  return pre + pad_(nextSeq_(rows, 'numero', pre), 3);
+}
+function addDaysIso_(iso, n) {
+  const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + Number(n || 0));
+  return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
 
 class UserError_ extends Error {}
 function fail_(msg) { throw new UserError_(msg); }
@@ -275,33 +292,49 @@ const Config_ = {
 };
 
 // ─────────────── Badges du menu (compteurs « à traiter ») ───────────────
-// Un seul appel léger, calculé selon les droits du visiteur ; jamais de garde de module ici,
+// Un seul appel léger, calculé selon les droits ET le rôle du visiteur ; jamais de garde de module ici,
 // chaque compteur se garde lui-même avec Auth_.can_ — comme auth.context.
+// Chaque profil ne voit que ce qui attend SON action : validation pour la cellule opération, approbation pour le Gérant,
+// envoi / réception / expédition pour l'acheteur, échéances pour le DAF, livraisons à réceptionner pour l'intendant.
 const Notifications_ = {
   counts(s) {
     const out = {};
-    if (Auth_.can_(s, 'OPS_COMMANDES', 'view')) out.OPS_COMMANDES = this.commandesATraiter_();
-    if (Auth_.can_(s, 'DEMANDES_ACHAT', 'view')) out.DEMANDES_ACHAT = Db_.all('Demandes_Achat').filter(function (d) { return d.statut === 'EN_ATTENTE_APPROBATION'; }).length;
-    if (Auth_.can_(s, 'BONS_COMMANDE', 'view') && Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view')) {
-      try { // demandes approuvées pas encore reprises dans un bon ; silencieux tant que la migration v4 n'est pas faite
-        const ids = {}; BonsCommande_.pending_().forEach(function (l) { ids[l.demande_id] = true; });
-        const partiels = Db_.all('Bons_Commande').filter(function (b) { return b.statut === 'PARTIEL'; }).length; // livraisons incomplètes à suivre
-        out.BONS_COMMANDE = Object.keys(ids).length + partiels;
-      } catch (e) { /* onglets absents : pas de pastille */ }
-    }
+    if (Auth_.can_(s, 'OPS_COMMANDES', 'view')) out.OPS_COMMANDES = this.commandesATraiter_(s.role);
+    if (Auth_.can_(s, 'DEMANDES_ACHAT', 'view') && hasRole_(s, ['OPERATIONS', 'ADMIN'])) out.DEMANDES_ACHAT = Db_.all('Demandes_Achat').filter(function (d) { return d.statut === 'EN_ATTENTE_APPROBATION'; }).length;
     if (Auth_.can_(s, 'OPS_INVENTAIRES', 'view')) out.OPS_INVENTAIRES = Db_.all('Inventaires').filter(function (i) { return i.statut === 'SOUMIS'; }).length;
     if (Auth_.can_(s, 'PORTAIL_RECEPTIONS', 'view')) {
       const siteIds = Auth_.visibleSites_(s).map(function (x) { return x.site_id; });
       out.PORTAIL_RECEPTIONS = Db_.all('Livraisons').filter(function (b) { return b.statut === 'EN_TRANSIT' && siteIds.indexOf(b.site_id) >= 0; }).length;
     }
+    if (Auth_.can_(s, 'BONS_COMMANDE', 'view') && Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view')) {
+      try { out.BONS_COMMANDE = this.bonsATraiter_(s); } catch (e) { /* onglets absents : pas de pastille */ }
+    }
+    if (Auth_.can_(s, 'PAIEMENTS', 'view') && Auth_.can_(s, 'VOIR_FINANCES', 'view')) {
+      try { out.PAIEMENTS = Paiements_.echeancesDepassees_(); } catch (e) { /* module pas encore migré */ }
+    }
     return out;
   },
 
-  // Commandes qui attendent une décision d'Opérations : nouvelles (EN_ATTENTE), ou déjà « En cours »
-  // dont le stock manquant vient d'arriver au Magasin Central — celles-là sont faciles à oublier.
-  commandesATraiter_() {
-    const cmds = Db_.all('Commandes');
-    let n = cmds.filter(function (c) { return c.statut === 'EN_ATTENTE'; }).length;
+  // Bons de commande qui attendent une action du profil connecté
+  bonsATraiter_(s) {
+    const bcs = Db_.all('Bons_Commande'), n = function (st) { return bcs.filter(function (b) { return b.statut === st; }).length; };
+    let total = 0;
+    if (hasRole_(s, ['OPERATIONS', 'ADMIN'])) total += n('A_VALIDER');
+    if (s.role === 'ADMIN') total += n('ATTENTE_GERANT');
+    if (hasRole_(s, ['ACHAT', 'ADMIN'])) {
+      total += n('VALIDE') + n('PARTIEL') + bcs.filter(function (b) { return b.statut === 'BROUILLON' && b.motif_rejet; }).length; // renvoyés à corriger
+      const ids = {}; BonsCommande_.pending_().forEach(function (l) { ids[l.demande_id] = true; });
+      total += Object.keys(ids).length;
+    }
+    return total;
+  },
+
+  // Commandes de sites en attente d'une décision : à valider (cellule opération) ou à expédier (acheteur).
+  // Les commandes « En cours » dont le stock manquant vient d'arriver au Magasin Central comptent aussi : elles sont faciles à oublier.
+  commandesATraiter_(role) {
+    const cmds = Db_.all('Commandes'), acheteur = role === 'ACHAT';
+    let n = cmds.filter(function (c) { return acheteur ? c.statut === 'VALIDEE' : c.statut === 'EN_ATTENTE'; }).length;
+    if (role === 'DAF') return 0;
     const enCours = cmds.filter(function (c) { return c.statut === 'EN_COURS'; });
     if (!enCours.length) return n;
     const bal = Stock_.balance('CENTRAL', '');

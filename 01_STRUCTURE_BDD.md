@@ -508,12 +508,12 @@ Fournisseur habituel par famille ou par produit (le produit l'emporte sur la fam
 | actif |  |
 
 ## Bons_Commande  _(module 2)_
-Bon de commande fournisseur. Statuts : BROUILLON → COMMANDE → PARTIEL → RECU ; ou ANNULE (avant toute livraison), CLOS (reliquat abandonné). `famille_id` n'est renseigné que pour un bon regroupé par famille sans fournisseur.
+Bon de commande fournisseur. Statuts : BROUILLON → A_VALIDER (soumis à la cellule opération) → VALIDE, ou ATTENTE_GERANT si le montant dépasse le seuil (Parametres.seuil_approbation_gerant) puis VALIDE après approbation du Gérant → COMMANDE → PARTIEL → RECU ; ou ANNULE (avant toute livraison), CLOS (reliquat abandonné). Numéros : BC-AAAA-NNN. Les colonnes soumis_par… rejete_par tracent le circuit de validation (qui, quand, quel motif de renvoi). `famille_id` n'est renseigné que pour un bon regroupé par famille sans fournisseur.
 
 | Colonne | Clé |
 |---|---|
 | bc_id | PK |
-| numero | BC-000001 |
+| numero | BC-AAAA-NNN (ex. BC-2026-001) |
 | date |  |
 | fournisseur_id | → Fournisseurs |
 | famille_id | → Categories |
@@ -523,6 +523,16 @@ Bon de commande fournisseur. Statuts : BROUILLON → COMMANDE → PARTIEL → RE
 | achat_id | → Achats (créé à la réception) |
 | created_by | → Users |
 | updated_at |  |
+| soumis_par | → Users (acheteur) |
+| date_soumission |  |
+| valide_ops_par | → Users (cellule opération) |
+| date_valide_ops |  |
+| montant_valide | montant au moment de la validation |
+| gerant_requis | vrai si montant > seuil |
+| approuve_gerant_par | → Users (Gérant) |
+| date_approbation_gerant |  |
+| motif_rejet | dernier motif de renvoi |
+| rejete_par | → Users |
 
 ## Bons_Commande_Lignes  _(module 2)_
 Lignes d'un bon. `qte_recue` est le cumul reçu sur toutes les livraisons (reste = quantite − qte_recue).
@@ -560,3 +570,14 @@ Une ligne par livraison reçue sur un bon (un bon peut être livré en plusieurs
 | achat_id | → Achats |
 | num_document | facture / BL fournisseur |
 | total |  |
+
+## Évolutions v5 (colonnes ajoutées à des onglets existants)
+| Onglet | Colonne | Rôle |
+|---|---|---|
+| Catalogue_Produits | `seuil_alerte` | Stock central sous lequel le produit est proposé automatiquement dans « À commander » |
+| Catalogue_Produits | `qte_reappro` | Lot minimum commandé quand le seuil est franchi |
+| Reglements | `saisi_par` | → Users : le DAF qui a enregistré le paiement |
+| Parametres | ligne `seuil_approbation_gerant` | Seuil (DA) au-delà duquel le Gérant doit approuver un bon de commande |
+| Demandes_Achat | numéros `BD-AAAA-NNN` | Bon de demande ; créées directement au statut APPROUVEE (validation d'office par la cellule opération) |
+| Livraisons | numéros `BL-AAAA-NNN` | |
+

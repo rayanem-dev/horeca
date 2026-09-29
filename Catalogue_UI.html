@@ -27,7 +27,7 @@
     canEdit = o.canEdit;
     D = await api('catalogue.list');
     $c('cat-f').innerHTML = '<option value="">Toutes les familles</option>' + D.categories.map(function (c) { return '<option value="' + esc(c.categorie_id) + '">' + esc(c.libelle) + '</option>'; }).join('');
-    $c('cat-head').innerHTML = '<tr><th>Code</th><th>Désignation</th><th>Famille</th><th>Unité</th><th>Conditionnement</th><th class="text-right">Grammage (g)</th>' +
+    $c('cat-head').innerHTML = '<tr><th>Code</th><th>Désignation</th><th>Famille</th><th>Unité</th><th>Conditionnement</th><th class="text-right">Grammage (g)</th><th class="text-right">Seuil d\'alerte</th>' +
       (D.showPrix ? '<th class="text-right">Prix réf.</th>' : '') + '<th>Statut</th><th></th></tr>';
     ['cat-q', 'cat-f', 'cat-off'].forEach(function (id) { $c(id).oninput = rows; $c(id).onchange = rows; });
     if (canEdit) { const b = $c('cat-new'); b.classList.remove('hidden'); b.onclick = function () { modal(null); }; }
@@ -39,11 +39,11 @@
     const list = D.produits.filter(function (p) {
       return (off || on(p.actif)) && (!f || p.categorie_id === f) && (!q || (String(p.code) + ' ' + String(p.designation)).toLowerCase().indexOf(q) >= 0);
     }).sort(function (a, b) { return String(a.code) < String(b.code) ? -1 : 1; });
-    const cols = D.showPrix ? 9 : 8;
+    const cols = D.showPrix ? 10 : 9;
     $c('cat-body').innerHTML = list.length ? list.map(function (p) {
       return '<tr><td class="whitespace-nowrap">' + esc(p.code) + '</td><td class="font-semibold">' + esc(p.designation) + '</td><td>' + esc(catName(p.categorie_id)) +
         (p.conservation ? '<br><span class="hint">' + esc(p.conservation) + '</span>' : '') + '</td><td>' + esc(p.unite) + '</td><td>' + esc(p.conditionnement) + '</td>' +
-        '<td class="text-right">' + esc(p.grammage_ref_g) + '</td>' + (D.showPrix ? '<td class="text-right">' + (p.prix_reference === '' ? '' : money(p.prix_reference)) + '</td>' : '') +
+        '<td class="text-right">' + esc(p.grammage_ref_g) + '</td><td class="text-right">' + esc(p.seuil_alerte) + '</td>' + (D.showPrix ? '<td class="text-right">' + (p.prix_reference === '' ? '' : money(p.prix_reference)) + '</td>' : '') +
         '<td>' + (on(p.actif) ? '<span class="badge">Actif</span>' : '<span class="badge badge-off">Inactif</span>') + '</td>' +
         '<td class="text-right">' + (canEdit ? '<button class="btn btn-sm" data-p="' + esc(p.produit_id) + '">Modifier</button>' : '') + '</td></tr>';
     }).join('') : '<tr><td colspan="' + cols + '" class="text-center py-10 hint">' +
@@ -63,6 +63,8 @@
         uiSel('Unité de gestion', 'c_uni', D.unites.map(function (u) { return [u.code, u.libelle + ' (' + u.code + ')']; }), x.unite) +
         uiFld('Conditionnement', 'c_cond', x.conditionnement, { hint: 'Ex. 5 l, 4/4, 1/6.' }) +
         uiFld('Grammage de référence (g par repas)', 'c_gram', x.grammage_ref_g, { type: 'number', hint: 'Sert à contrôler les commandes par rapport au contrat.' }) +
+        uiFld('Seuil d\'alerte du stock central', 'c_seuil', x.seuil_alerte, { type: 'number', hint: 'Sous ce stock, le produit est proposé automatiquement dans « À commander ». Laissez vide pour ne pas l\'alerter.' }) +
+        uiFld('Quantité de réapprovisionnement', 'c_reappro', x.qte_reappro, { type: 'number', hint: 'Lot minimum commandé quand le seuil est franchi (sinon : la quantité qui manque).' }) +
         (D.showPrix ? uiFld('Prix de référence', 'c_prix', x.prix_reference, { type: 'number', hint: 'Pré-remplit le prix lors d\'un achat.' }) : '') +
         '<div class="md:col-span-2">' + uiChk('c_actif', 'Produit actif (proposé dans les commandes et achats)', on(x.actif)) + '</div></form>',
       footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-primary" id="c-save">Enregistrer</button>' });
@@ -71,7 +73,7 @@
       uiGuard(ev.target, async function () {
         const v = function (id) { return p.querySelector('#' + id).value; };
         await api('catalogue.save', { produit_id: x.produit_id, designation: v('c_des'), categorie_id: v('c_cat'), sous_categorie: v('c_sub'), conservation: v('c_cons'),
-          unite: v('c_uni'), conditionnement: v('c_cond'), grammage_ref_g: v('c_gram'), prix_reference: D.showPrix ? v('c_prix') : '', actif: p.querySelector('#c_actif').checked });
+          unite: v('c_uni'), conditionnement: v('c_cond'), grammage_ref_g: v('c_gram'), seuil_alerte: v('c_seuil'), qte_reappro: v('c_reappro'), prix_reference: D.showPrix ? v('c_prix') : '', actif: p.querySelector('#c_actif').checked });
         closeModal(); toast('Produit enregistré.'); D = await api('catalogue.list'); rows();
       });
     };

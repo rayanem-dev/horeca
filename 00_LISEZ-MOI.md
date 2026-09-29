@@ -9,6 +9,7 @@
 | `Achats.gs` | Services `Catalogue_`, `Fournisseurs_`, `Achats_` (Module 2) |
 | `Logistique.gs` | `Stock_` (solde calculé), `Commandes_`, `Receptions_` (Modules 3 et 4 : commandes → expédition → réception) |
 | `BonsCommande.gs` | `BonsCommande_` : bons de commande fournisseurs générés depuis les demandes d'achat approuvées (règles fournisseur, regroupement multi-sites, édition, réception → achat) |
+| `Finance.gs` | `Paiements_` : synthèse financière du DAF (factures, dettes, paiements, engagements de dépenses, valorisation du stock) |
 | `Exploitation.gs` | `Sorties_`, `Effectifs_`, `PRJ_` (Module 4 : sorties par repas, registre des effectifs, jauge PRJ en direct) |
 | `Inventaires.gs` | `Inventaires_` (comptage par famille, validation Opérations), `Cessions_` (transfert inter-sites) — Module 3 |
 | `Rapports.gs` | `Attachements_` (journalier en direct, mensuel par méthode inventaire), `Dashboard_` (KPI multi-sites, export CSV) — Module 5 |
@@ -28,6 +29,8 @@
 | `PRJ_UI.html` | Module 4 : jauge PRJ du jour (barre visuelle, écart à l'objectif) |
 | `Inventaires_UI.html` | Module 3 : inventaires — vue intendant (compter/soumettre) et vue Opérations (valider/rejeter), partagée entre `PORTAIL_INVENTAIRES` et `OPS_INVENTAIRES` |
 | `Cessions_UI.html` | Module 3 : cessions inter-sites (Opérations uniquement) |
+| `Paiements_UI.html` | Finances et paiements (DAF) : synthèse, factures et dettes, règlements, engagements, export Excel |
+| `Export_UI.html` | Moteurs de génération des **PDF A4** et des **classeurs Excel (.xlsx)**, sans librairie externe ; noms de fichiers standardisés |
 | `BonsCommande_UI.html` | Module 2 : bons de commande — à commander, bons éditables, règles fournisseur, réception |
 | `DemandesAchat_UI.html` | Module 3 : demandes d'achat (pénurie au Magasin Central) — approbation Gérant, visibilité Opérations/Achat |
 | `Attachements_UI.html` | Module 5 : attachement journalier (direct) et mensuel (génération/validation/commentaire) |
@@ -48,53 +51,86 @@ Deux codes de module peuvent pointer vers le même fichier de vue (ex. `PORTAIL_
 5. Déployer > Nouveau déploiement > Application Web : exécuter en tant que **moi**, accès **tout le monde**. Après chaque modification du code, créez une nouvelle version du déploiement.
 6. Oubli du mot de passe admin : exécutez `resetAdminPassword()`.
 
-## Mise à jour v4 : bons de commande fournisseurs
+## Mise à jour v5 : règles de gestion, DAF, PDF nommés et Excel
 
-Une demande d'achat approuvée par le Gérant n'est plus une simple liste : le Service Achat la transforme
-en **bons de commande**.
+### Rôles (les codes internes n'ont pas changé)
+| Rôle métier | Code en base | Fait quoi |
+|---|---|---|
+| **Gérant** | `ADMIN` | Approuve un bon de commande dont le montant dépasse le seuil ; configure l'application. **Ne paie pas.** |
+| **Cellule Opération** | `OPERATIONS` | Valide les commandes des sites et les bons de commande soumis par l'acheteur |
+| **Acheteur** | `ACHAT` | Génère (un clic) et soumet les bons, les envoie au fournisseur, réceptionne la marchandise et l'expédie vers les sites. **Aucun paiement.** |
+| **DAF** (nouveau) | `DAF` | Visibilité financière globale ; **seul** habilité à enregistrer un paiement fournisseur |
+| **Intendant** | `INTENDANT` | Commande, réceptionne sur son site, voit la marchandise qui lui est destinée |
 
-- **Regroupement multi-sites** : toutes les demandes approuvées (Alger, Oran…) sont additionnées par produit.
-- **Un bon par fournisseur** : chaque produit va chez son fournisseur habituel selon les **règles**
-  (onglet « Règles fournisseur ») — une règle par famille, avec des exceptions par produit. Une règle produit
-  l'emporte sur celle de sa famille. Sans règle, le bon est regroupé **par famille** (viandes, entretien…) et
-  vous choisissez le fournisseur dans le bon.
-- **Modifiable** : un bon en brouillon accepte l'ajout, la modification et la suppression de lignes, le
-  changement de fournisseur et de prix (proposés : dernier prix payé à ce fournisseur, sinon prix de référence).
-  On peut aussi créer un bon manuel.
-- **Cycle de vie** : Brouillon → Commandé (rouvrable) → Partiellement reçu → Reçu, ou Annulé / Clos.
-  « Réceptionner » saisit les quantités et prix réels de la livraison et crée l'**achat du Magasin Central**
-  (entrée en stock, règlement) : Opérations peut alors compléter la commande.
-- **Rien n'est commandé deux fois** : chaque ligne de demande n'est reprise que dans un seul bon. Retirer une
-  ligne, supprimer un brouillon ou annuler un bon remet les demandes concernées dans « À commander ».
-- Une pastille au menu indique le nombre de demandes approuvées qui attendent d'être commandées.
-- **Livraison incomplète** : le bon passe à « Partiellement reçu » et reste ouvert, avec le **reste à recevoir** par
-  ligne. « Réceptionner la suite » enregistre la livraison suivante (chaque livraison = un achat distinct, avec son
-  n° de facture) jusqu'à ce que tout soit reçu. Si le fournisseur ne livrera jamais le reste, « Clôturer le reliquat »
-  ferme le bon (statut Clos) ; le reliquat abandonné n'est alors plus suivi. Un bon partiellement reçu ne s'annule pas.
-  La pastille du menu compte aussi les bons partiels qui attendent leur suite.
+Ces règles sont vérifiées **côté serveur** (pas seulement masquées à l'écran) : un compte qui n'a pas le rôle reçoit un refus, même s'il voit l'écran.
 
-Mise à jour d'une installation existante :
-1. Remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Logistique.gs`, `Auth.gs`, `Bdd.gs` et toutes les vues `_UI.html` (l'impression touche la plupart d'entre elles).
-2. Ajoutez les nouveaux fichiers `BonsCommande.gs` et `BonsCommande_UI.html`.
-3. Exécutez `migrateV4` dans l'éditeur Apps Script (crée les 5 onglets et le module, donne le droit aux comptes Achat ;
-   sans effet si relancée). Pour un autre profil (ex. Opérations), accordez le module « Bons de commande » dans
-   Configuration → Utilisateurs et droits ; le droit « Voir les prix d'achat » est requis.
-4. Nouvelle version du déploiement.
+### Circuit d'un bon de commande
+```
+Acheteur ──► BROUILLON ──soumet──► À VALIDER ──Cellule opération valide──┬─ montant ≤ seuil ──────────► VALIDÉ
+                 ▲                     │                                 └─ montant > seuil ─► ATTENTE GÉRANT ──Gérant approuve──► VALIDÉ
+                 └─────── renvoyé avec motif (cellule opération ou Gérant) ──────────┘
+Acheteur ──► envoie au fournisseur : COMMANDÉ ──► réceptionne : PARTIEL ──► REÇU   (ou CLOS = reliquat abandonné, ou ANNULÉ)
+```
+- **Seuil** : paramètre « Seuil d'approbation du Gérant » dans **Configuration → Finance** (1 000 000 DA par défaut). Un montant *égal* au seuil n'a pas besoin du Gérant ; seul un montant *strictement supérieur* l'exige.
+- Un bon soumis n'est plus modifiable : l'acheteur doit le **rappeler en brouillon**, ce qui annule les validations déjà obtenues.
+- **Rien ne part chez le fournisseur** avant le statut VALIDÉ (le bouton « Envoyer au fournisseur » n'existe pas avant, et le serveur refuse l'action).
+- **Génération rapide** (onglet « À commander ») : en un clic, les demandes de stock manquant des sites (quantités additionnées) **et** les produits sous leur **seuil d'alerte** sont regroupés par fournisseur (règles famille / produit) avec les quantités par défaut. « Générer et soumettre » envoie directement les bons complets à la cellule opération. Le seuil d'alerte et le lot de réapprovisionnement se règlent dans le **Catalogue produits** ; un produit déjà en commande n'est pas recommandé deux fois.
+- Les **demandes d'achat** créées à l'expédition d'une commande sont **validées d'office** par la cellule opération : le Gérant n'intervient plus qu'au niveau du bon de commande, au-delà du seuil.
+- **Suivi** : pastilles du menu propres à chaque profil (à valider, à approuver, à envoyer / réceptionner, échéances dépassées). Les **intendants** voient, dans « Réceptions », la marchandise attendue pour **leur** site et où en est la commande.
+- L'acheteur **expédie vers les sites** depuis « Traitement des commandes » (« À expédier aux sites ») ; la cellule opération reste seule à valider les commandes des sites.
 
-### Impression / PDF des documents
+### Paiements : uniquement le DAF
+- L'achat créé par une réception (ou saisi à la main) est enregistré **« à terme »** ; l'échéance se déduit du délai de paiement du fournisseur. Plus aucun champ de règlement dans les écrans Achat.
+- Le module **Finances et paiements** (DAF) regroupe : synthèse (achats, dettes, échéances dépassées, engagements, valeur du stock), factures et dettes (bouton **Régler**), paiements effectués (reçus PDF), engagements de dépenses (bons non livrés).
+- Même le Gérant est refusé s'il tente d'enregistrer un paiement ; créez un compte au rôle DAF.
 
-Un bouton **Imprimer / PDF** figure sur : bon de commande fournisseur, commande (fiche), **bon de livraison**
-(depuis la commande et depuis « Réceptions »), **bon de réception**, **bon d'anomalie**, bon de cession, demande
-d'achat, fiche d'inventaire (et **fiche de comptage vierge** à remplir à la main), fiche d'achat, état du stock du
-Magasin Central, attachements journalier et mensuel. Chaque document reprend le logo et les mentions légales de
-l'entreprise (Configuration → Entreprise), un tableau, les totaux et des cases de signature.
-Le bouton ouvre la fenêtre d'impression du navigateur : choisissez une imprimante, ou **« Enregistrer au format PDF »**
-comme destination pour obtenir un fichier. Rien n'est stocké côté serveur.
+### PDF : vrais fichiers A4, noms standardisés
+Le bouton **Télécharger PDF** génère un fichier PDF A4 (marges, en-tête entreprise + logo, tableau qui se répète sur plusieurs pages, totaux, cases de signature, pied de page avec RC / NIF / AI et pagination) et le télécharge sous son nom :
+| Document | Nom du fichier |
+|---|---|
+| Bon de commande | `BC-2026-001.pdf` |
+| Bon de livraison | `BL-2026-042.pdf` (réception : `BL-2026-042-RECEPTION.pdf`) |
+| Bon de demande (demande d'achat) | `BD-2026-001.pdf` |
+| Bon de reconstitution du stock (liste « À commander ») | `BR-2026-09-29-1435.pdf` (date et heure d'édition) |
+| Facture fournisseur / reçu de règlement | `FACT-<n° de facture>.pdf` / `FACT-<n° de facture>-RECU.pdf` |
+| Autres | `CMD-…` commande, `CES-…` cession, `ANO-…` anomalie, `INV-…` / `CPT-…` inventaire / comptage, `ATT-…` attachement, `STOCK-<date>.pdf` |
+
+Les nouveaux numéros suivent le format **`BC-2026-001`**, **`BL-2026-001`**, **`BD-2026-001`** (séquence qui repart à 001 chaque année). Les anciens numéros (`BC-000001`…) restent valables. L'ancienne impression par le navigateur a été remplacée.
 Un intendant n'a jamais accès aux prix d'achat : ses bons de livraison ne montrent que les prix facturés au site.
-Correctif lié : une commande « En cours » n'est plus clôturée dès la réception de sa première livraison.
 
-`Vider les données de test` efface désormais aussi les demandes d'achat et les bons de commande (les règles
-fournisseur, elles, sont de la configuration et sont conservées).
+### Exports Excel (.xlsx)
+Fichiers mis en forme : en-têtes en gras, largeur des colonnes ajustée, volets et filtres, montants alignés à droite au format **`# ##0,00 DA`**, dates au format `jj/mm/aaaa`.
+| Écran | Bouton | Contenu |
+|---|---|---|
+| Stock du Magasin Central | Exporter Excel | `STOCK-<date>.xlsx` : Magasin Central (quantités, **seuils d'alerte**, état, valeur), **stock par site**, synthèse avec la **valeur globale** |
+| Bons de commande | Exporter Excel | `JOURNAL-COMMANDES-ACHAT-<date>.xlsx` : journal des bons (statut, validations, montants) + détail des lignes |
+| Achats fournisseurs | Exporter Excel | `JOURNAL-ACHATS-<date>.xlsx` |
+| Finances et paiements | Exporter Excel | `FINANCES-<date>.xlsx` : synthèse, dettes, paiements, engagements, par fournisseur, valorisation du stock |
+| Reporting | Télécharger Excel | `MOUVEMENTS-<du>_<au>.xlsx` : **mouvements de stock** et **réceptions par site** (mêmes filtres site / famille / période) |
+
+### Mise à jour d'une installation existante (après la v4)
+1. Remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Logistique.gs`, `Achats.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs`, `BonsCommande.gs` et **toutes** les vues `_UI.html`.
+2. Ajoutez les nouveaux fichiers `Finance.gs`, `Paiements_UI.html` et `Export_UI.html`.
+3. Exécutez `migrateV5` dans l'éditeur Apps Script (une seule fois ; sans effet si relancée) : ajoute les colonnes, le paramètre du seuil, le module « Finances et paiements », met à jour les modèles de droits et **relève** les droits des comptes Opération / Achat / DAF existants (aucun droit n'est retiré).
+4. Créez les comptes **DAF** (Configuration → Utilisateurs et droits → rôle DAF → « Appliquer le modèle du rôle »).
+5. Nouvelle version du déploiement.
+
+`Vider les données de test` efface aussi les demandes d'achat et les bons de commande (les règles fournisseur, elles, sont de la configuration et sont conservées).
+
+## Mise à jour v4 : bons de commande fournisseurs (historique)
+
+Cette section décrit la première version des bons de commande ; le circuit de validation, les rôles et l'impression ont depuis évolué (voir la v5 ci-dessus).
+
+- **Regroupement multi-sites** : toutes les demandes des sites (Alger, Oran…) sont additionnées par produit.
+- **Un bon par fournisseur** : chaque produit va chez son fournisseur habituel selon les **règles**
+  (onglet « Règles fournisseur ») : une règle par famille, avec des exceptions par produit. Une règle produit
+  l'emporte sur celle de sa famille. Sans règle, le bon est regroupé **par famille** et l'acheteur choisit le fournisseur dans le bon.
+- **Modifiable** : un bon en brouillon accepte l'ajout, la modification et la suppression de lignes, le changement de fournisseur et de prix
+  (proposés : dernier prix payé à ce fournisseur, sinon prix de référence). On peut aussi créer un bon manuel.
+- **Rien n'est commandé deux fois** : chaque ligne de demande n'est reprise que dans un seul bon. Retirer une ligne, supprimer un brouillon ou annuler un bon remet les demandes concernées dans « À commander ».
+- **Livraison incomplète** : le bon passe à « Partiellement reçu » et reste ouvert, avec le **reste à recevoir** par ligne. « Réceptionner la suite » enregistre la livraison suivante (chaque livraison = un achat distinct, avec son n° de facture). Si le fournisseur ne livrera jamais le reste, « Clôturer le reliquat » ferme le bon (statut Clos).
+- Migration : `migrateV4` (5 onglets et le module « Bons de commande »).
+- Correctif : une commande « En cours » n'est plus clôturée dès la réception de sa première livraison.
 
 ## Mise à jour v2 → v3 : demandes d'achat (expédition partielle)
 
