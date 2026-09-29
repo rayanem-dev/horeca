@@ -47,7 +47,8 @@ const Catalogue_ = {
     if (all.some(function (x) { return x.produit_id !== p.produit_id && x.categorie_id === cat.categorie_id && String(x.designation).toLowerCase() === des.toLowerCase(); }))
       fail_('Ce produit existe déjà dans cette catégorie.');
     const rec = { designation: des, categorie_id: cat.categorie_id, sous_categorie: str_(p.sous_categorie), conservation: str_(p.conservation),
-      unite: p.unite, conditionnement: str_(p.conditionnement), grammage_ref_g: num_(p.grammage_ref_g, 'Le grammage'), actif: p.actif !== false };
+      unite: p.unite, conditionnement: str_(p.conditionnement), grammage_ref_g: num_(p.grammage_ref_g, 'Le grammage'), actif: p.actif !== false,
+      seuil_alerte: num_(p.seuil_alerte, 'Le seuil d\'alerte'), qte_reappro: num_(p.qte_reappro, 'La quantité de réapprovisionnement') };
     if (Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view')) rec.prix_reference = num_(p.prix_reference, 'Le prix de référence'); // sans ce droit, le prix n'est ni lu ni modifié
     if (p.produit_id) {
       if (!Db_.update('Catalogue_Produits', 'produit_id', p.produit_id, rec)) fail_('Produit introuvable.');
@@ -63,22 +64,42 @@ const Catalogue_ = {
   }
 };
 
-// ─────────────── Stock du Magasin Central (consultation) ───────────────
-// L'expédition elle-même (dispatching) se fait depuis « Traitement des commandes » (OPS_COMMANDES)
-// une fois la commande validée — ce service n'est qu'une vue de consultation du stock central.
+// ─────────────── Stock du Magasin Central (consultation et export) ───────────────
+// L'expédition vers un site se fait depuis « Traitement des commandes » ; ce service ne fait que lire.
 const Magasin_ = {
+  // État d'un produit par rapport à son seuil d'alerte
+  etat_(q, seuil) {
+    if (!(Number(seuil) > 0)) return q <= 0 ? '' : 'OK';
+    if (q <= 0) return 'RUPTURE';
+    return q < Number(seuil) ? 'SOUS_SEUIL' : 'OK';
+  },
+  // Lignes d'un lieu (Magasin Central ou un site) : tous les produits ayant du stock ou un seuil d'alerte
+  lignes_(pos, prods, cats, showPrix) {
+    return prods.filter(function (p) { return toBool_(p.actif); }).map(function (p) {
+      const x = pos[p.produit_id] || { q: 0, pu: null }, q = round2_(x.q), cost = x.pu != null ? x.pu : Number(p.prix_reference || 0), seuil = p.seuil_alerte === '' ? '' : Number(p.seuil_alerte);
+      return { produit_id: p.produit_id, code: p.code, designation: p.designation, categorie: cats[p.categorie_id] || p.categorie_id, unite: p.unite,
+        quantite: q, seuil_alerte: seuil, etat: Magasin_.etat_(q, seuil), pu: showPrix ? round2_(cost) : '', valeur: showPrix ? round2_(q * cost) : '' };
+    }).filter(function (l) { return Math.abs(l.quantite) > 0.001 || Number(l.seuil_alerte) > 0; }).sort(function (a, b) { return a.code < b.code ? -1 : 1; });
+  },
   stock(s) {
-    const showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view');
-    const bal = Stock_.balance('CENTRAL', '');
+    const showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view'), pos = Stock_.positions();
     const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = c.libelle; });
-    const produits = Db_.all('Catalogue_Produits').filter(function (p) { return toBool_(p.actif) && Math.abs(bal[p.produit_id] || 0) > 0.001; })
-      .map(function (p) {
-        const q = round2_(bal[p.produit_id] || 0);
-        const pu = Stock_.avgCost('CENTRAL', '', p.produit_id), cost = pu != null ? pu : Number(p.prix_reference || 0);
-        return { produit_id: p.produit_id, code: p.code, designation: p.designation, categorie: cats[p.categorie_id] || p.categorie_id,
-          unite: p.unite, quantite: q, valeur: showPrix ? round2_(q * cost) : '' };
-      }).sort(function (a, b) { return a.code < b.code ? -1 : 1; });
-    return { showPrix: showPrix, produits: produits, valeur_totale: showPrix ? round2_(produits.reduce(function (t, p) { return t + p.valeur; }, 0)) : '' };
+    const produits = this.lignes_(pos['CENTRAL|'] || {}, Db_.all('Catalogue_Produits'), cats, showPrix);
+    return { showPrix: showPrix, produits: produits, alertes: produits.filter(function (p) { return p.etat === 'RUPTURE' || p.etat === 'SOUS_SEUIL'; }).length,
+      valeur_totale: showPrix ? round2_(produits.reduce(function (t, p) { return t + p.valeur; }, 0)) : '' };
+  },
+  // Données de l'export Excel : Magasin Central + chaque site visible, avec valeur globale
+  exportData(s) {
+    const showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view'), pos = Stock_.positions(), prods = Db_.all('Catalogue_Produits');
+    const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = c.libelle; });
+    const central = this.lignes_(pos['CENTRAL|'] || {}, prods, cats, showPrix), self = this;
+    const sites = Auth_.visibleSites_(s).filter(function (x) { return toBool_(x.actif); }).map(function (site) {
+      const lignes = self.lignes_(pos['SITE|' + site.site_id] || {}, prods, cats, showPrix);
+      return { site_id: site.site_id, nom: site.nom, produits: lignes, valeur: showPrix ? round2_(lignes.reduce(function (t, l) { return t + l.valeur; }, 0)) : '' };
+    });
+    const vc = showPrix ? round2_(central.reduce(function (t, l) { return t + l.valeur; }, 0)) : '';
+    return { showPrix: showPrix, date: today_(), central: central, valeur_central: vc, sites: sites,
+      valeur_globale: showPrix ? round2_(vc + sites.reduce(function (t, x) { return t + x.valeur; }, 0)) : '' };
   }
 };
 
@@ -127,6 +148,7 @@ const Achats_ = {
       .map(function (a) { return self.enrich_(s, a, regs, finance); });
     return {
       showFinance: finance,
+      canPay: s.role === 'DAF', // seul le service financier enregistre un paiement
       achats: achats,
       fournisseurs: Db_.all('Fournisseurs'),
       produits: Db_.all('Catalogue_Produits').filter(function (p) { return toBool_(p.actif); })
@@ -183,29 +205,14 @@ const Achats_ = {
     const total = round2_(lignes.reduce(function (t, l) { return t + l.montant; }, 0));
     if (!(total > 0)) fail_('Le total de l\'achat doit être supérieur à 0.');
 
-    // Règlement : réservé à ceux qui ont le droit « voir règlements » ; sinon l'achat est enregistré à terme sans échéance fixée
-    const hasFinance = Auth_.can_(s, 'VOIR_FINANCES', 'view');
-    const pay = hasFinance ? (p.paiement || {}) : {};
-    const ptype = hasFinance && ['COMPTANT', 'PARTIEL'].indexOf(pay.type) >= 0 ? pay.type : 'A_TERME';
-    let paid = 0, mode = '', ech = '';
-    if (hasFinance) {
-      mode = str_(pay.mode_paiement);
-      if (ptype !== 'A_TERME') {
-        if (PAY_MODES_.indexOf(mode) < 0) fail_('Choisissez le mode de paiement.');
-        paid = ptype === 'COMPTANT' ? total : round2_(pos_(pay.montant_paye, 'Le montant payé'));
-        if (ptype === 'PARTIEL' && paid >= total) fail_('Pour un paiement partiel, le montant payé doit être inférieur au total.');
-      }
-      ech = str_(pay.echeance);
-      if (ptype !== 'COMPTANT' && !isDate_(ech)) fail_('Indiquez la date d\'échéance du solde.');
-    }
-
+    // Aucun paiement à la saisie : l'Achat et les Opérations ne gèrent aucun règlement. L'achat est enregistré « à terme »,
+    // l'échéance se déduit du délai de paiement du fournisseur, et seul le DAF enregistre ensuite les règlements.
+    const delai = four.delai_paiement_j !== '' && four.delai_paiement_j != null ? Number(four.delai_paiement_j) : 0;
     const id = newId_('ACH'), central = type === 'CENTRAL';
-    const regs = [];
-    if (paid > 0) regs.push({ reglement_id: newId_('REG'), achat_id: id, date: p.date, montant: paid, mode_paiement: mode, num_piece: str_(pay.num_piece), statut: 'PAYE' });
-    if (paid < total) regs.push({ reglement_id: newId_('REG'), achat_id: id, date: p.date, montant: round2_(total - paid), echeance: ech, statut: 'PREVU' });
+    const regs = [{ reglement_id: newId_('REG'), achat_id: id, date: p.date, montant: total, echeance: addDaysIso_(p.date, delai), statut: 'PREVU' }];
 
     Db_.insert('Achats', { achat_id: id, date: p.date, fournisseur_id: four.fournisseur_id, num_document: numDoc, type_achat: type, site_id: siteId,
-      total: total, statut_reglement: ptype === 'COMPTANT' ? 'COMPTANT' : statutReglement_(total, paid), created_by: s.user_id });
+      total: total, statut_reglement: 'A_TERME', created_by: s.user_id });
     Db_.insertMany('Achats_Lignes', lignes.map(function (l) { return Object.assign({ ligne_id: newId_('AL'), achat_id: id }, l); }));
     Db_.insertMany('Mouvements_Stock', lignes.map(function (l) {
       return { mvt_id: newId_('MVT'), date: p.date, lieu_type: central ? 'CENTRAL' : 'SITE', site_id: siteId, produit_id: l.produit_id,
@@ -217,13 +224,14 @@ const Achats_ = {
   },
 
   addReglement(s, p) {
+    assertRole_(s, ['DAF'], 'Seul le service DAF peut enregistrer un paiement.');
     const a = this.get_(s, p.achat_id);
     if (a.statut_reglement === 'ANNULE') fail_('Cet achat est annulé.');
     if (!isDate_(p.date)) fail_('La date du règlement est invalide.');
     if (PAY_MODES_.indexOf(str_(p.mode_paiement)) < 0) fail_('Choisissez le mode de paiement.');
     const regs = Db_.all('Reglements'), reste = round2_(Number(a.total) - this.paid_(regs, a.achat_id)), m = round2_(pos_(p.montant, 'Le montant'));
     if (m > reste + 0.005) fail_('Le montant dépasse le reste à payer (' + reste + ').');
-    Db_.insert('Reglements', { reglement_id: newId_('REG'), achat_id: a.achat_id, date: p.date, montant: m, mode_paiement: str_(p.mode_paiement), num_piece: str_(p.num_piece), statut: 'PAYE' });
+    Db_.insert('Reglements', { reglement_id: newId_('REG'), achat_id: a.achat_id, date: p.date, montant: m, mode_paiement: str_(p.mode_paiement), num_piece: str_(p.num_piece), statut: 'PAYE', saisi_par: s.user_id });
     const newReste = round2_(reste - m);
     Db_.update('Achats', 'achat_id', a.achat_id, { statut_reglement: statutReglement_(Number(a.total), Number(a.total) - newReste) });
     if (newReste <= 0.005) Db_.replace('Reglements', function (o) { return o.achat_id === a.achat_id && o.statut === 'PREVU'; }, []);

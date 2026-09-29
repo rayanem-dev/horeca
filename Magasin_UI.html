@@ -1,32 +1,77 @@
 <div id="mg-root">
-  <div class="mb-5">
-    <h1 class="display text-2xl">Stock du Magasin Central</h1>
-    <p class="hint">Quantités actuellement disponibles au Magasin Central, tous produits ayant du stock. Pour expédier vers un site, utilisez <b>Traitement des commandes</b> une fois la commande validée.</p>
+  <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+    <div>
+      <h1 class="display text-2xl">Stock du Magasin Central</h1>
+      <p class="hint">Quantités disponibles au Magasin Central, avec leur seuil d'alerte. Pour expédier vers un site, utilisez <b>Traitement des commandes</b> une fois la commande validée.</p>
+    </div>
+    <div class="flex flex-wrap gap-2" id="mg-actions"></div>
   </div>
   <div id="mg-panel"></div>
 </div>
 
 <script>
 (function () {
+  let D = null;
+  const ETAT = { RUPTURE: ['Rupture', 'danger'], SOUS_SEUIL: ['Sous le seuil', 'warn'], OK: ['Correct', ''], '': ['—', ''] };
+  const etat = function (k) {
+    const e = ETAT[k] || ETAT[''];
+    return '<span class="badge' + (e[1] === 'danger' ? '' : '') + '"' + (e[1] === 'danger' ? ' style="background:#f3d5cd;color:#8a2a17"' : e[1] === 'warn' ? ' style="background:#f6e7c8;color:#7a5410"' : '') + '>' + e[0] + '</span>';
+  };
+
   window.moduleInit = async function () {
-    const D = await api('magasin.stock');
+    D = await api('magasin.stock');
     const root = document.getElementById('mg-panel');
+    document.getElementById('mg-actions').innerHTML = printBtn('mg-print') + '<button class="btn" id="mg-xl">Exporter Excel</button>';
+    document.getElementById('mg-xl').onclick = exporter;
     if (!D.produits.length) {
-      root.innerHTML = '<div class="panel p-8 text-center hint">Aucun produit en stock au Magasin Central pour le moment.<br>Enregistrez un achat depuis « Achats fournisseurs » pour l\'alimenter.</div>';
+      root.innerHTML = '<div class="panel p-8 text-center hint">Aucun produit en stock au Magasin Central pour le moment.<br>Enregistrez un achat depuis « Achats fournisseurs » ou réceptionnez un bon de commande pour l\'alimenter.</div>';
       return;
     }
-    root.innerHTML = '<div class="flex justify-end mb-3">' + printBtn('mg-print') + '</div>' + (D.showPrix ? '<div class="panel p-4 mb-4 flex items-center justify-between"><span class="hint">Valeur totale du stock central</span><span class="display text-xl">' + money(D.valeur_totale) + '</span></div>' : '') +
-      '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Code</th><th>Produit</th><th>Famille</th><th class="text-right">Quantité</th>' + (D.showPrix ? '<th class="text-right">Valeur</th>' : '') + '</tr></thead><tbody>' +
+    root.innerHTML = '<div class="grid sm:grid-cols-2 gap-4 mb-4">' +
+      (D.showPrix ? '<div class="panel p-4 flex items-center justify-between"><span class="hint">Valeur totale du stock central</span><span class="display text-xl">' + money(D.valeur_totale) + '</span></div>' : '') +
+      '<div class="panel p-4 flex items-center justify-between"><span class="hint">Produits sous leur seuil d\'alerte</span><span class="display text-xl"' + (D.alertes ? ' style="color:var(--danger)"' : '') + '>' + D.alertes + '</span></div></div>' +
+      '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Code</th><th>Produit</th><th>Famille</th><th class="text-right">Quantité</th><th class="text-right">Seuil d\'alerte</th><th>État</th>' + (D.showPrix ? '<th class="text-right">Valeur</th>' : '') + '</tr></thead><tbody>' +
       D.produits.map(function (p) {
         return '<tr><td class="whitespace-nowrap">' + esc(p.code) + '</td><td class="font-semibold">' + esc(p.designation) + '</td><td>' + esc(p.categorie) + '</td>' +
-          '<td class="text-right">' + esc(p.quantite) + ' ' + esc(p.unite) + '</td>' + (D.showPrix ? '<td class="text-right">' + money(p.valeur) + '</td>' : '') + '</tr>';
+          '<td class="text-right">' + esc(p.quantite) + ' ' + esc(p.unite) + '</td><td class="text-right">' + (p.seuil_alerte === '' ? '<span class="hint">—</span>' : esc(p.seuil_alerte) + ' ' + esc(p.unite)) + '</td><td>' + etat(p.etat) + '</td>' +
+          (D.showPrix ? '<td class="text-right">' + money(p.valeur) + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table></div>';
-    onPrint(root, 'mg-print', function () {
-      return { titre: 'État du stock — Magasin Central', date: todayIso(),
-        cols: [{ h: 'Code' }, { h: 'Produit' }, { h: 'Famille' }, { h: 'Quantité', r: true }].concat(D.showPrix ? [{ h: 'Valeur', r: true }] : []),
-        rows: D.produits.map(function (p) { return [p.code, p.designation, p.categorie, p.quantite + ' ' + p.unite].concat(D.showPrix ? [money(p.valeur)] : []); }),
+    onPrint(document.getElementById('mg-actions'), 'mg-print', function () {
+      return { titre: 'État du stock — Magasin Central', fichier: 'STOCK-' + todayIso(), date: todayIso(),
+        meta: [['Produits', String(D.produits.length)], ['Sous le seuil d\'alerte', String(D.alertes)]].concat(D.showPrix ? [['Valeur du stock', money(D.valeur_totale)]] : []),
+        cols: [{ h: 'Code' }, { h: 'Produit' }, { h: 'Famille' }, { h: 'Quantité', r: true }, { h: 'Seuil', r: true }, { h: 'État' }].concat(D.showPrix ? [{ h: 'Valeur', r: true }] : []),
+        rows: D.produits.map(function (p) { return [p.code, p.designation, p.categorie, p.quantite + ' ' + p.unite, p.seuil_alerte === '' ? '—' : p.seuil_alerte + ' ' + p.unite, ETAT[p.etat][0]].concat(D.showPrix ? [money(p.valeur)] : []); }),
         totaux: D.showPrix ? [['Valeur totale du stock', money(D.valeur_totale)]] : [], signatures: ['Magasinier', 'Responsable Achat'] };
     });
   };
+
+  // Export Excel : Magasin Central + stock de chaque site + synthèse avec la valeur globale
+  async function exporter(ev) {
+    const b = ev.target; b.disabled = true;
+    try {
+      const X = await api('magasin.export'), P = X.showPrix;
+      const cols = function (avecSeuil) {
+        return [{ h: 'Code' }, { h: 'Produit', t: 'gras' }, { h: 'Famille' }, { h: 'Unité' }, { h: 'Quantité', t: 'qty' }].concat(avecSeuil ? [{ h: 'Seuil d\'alerte', t: 'qty' }, { h: 'État' }] : [])
+          .concat(P ? [{ h: 'Coût unitaire moyen', t: 'money' }, { h: 'Valeur', t: 'money' }] : []);
+      };
+      const ligne = function (l, avecSeuil) {
+        return [l.code, l.designation, l.categorie, l.unite, l.quantite].concat(avecSeuil ? [l.seuil_alerte, ETAT[l.etat][0]] : []).concat(P ? [l.pu, l.valeur] : []);
+      };
+      // Ligne de total : libellé sous « Produit » (ou « Site »), montant dans la dernière colonne (Valeur)
+      const total = function (n, pos, txt, v) { const r = new Array(n).fill(''); r[pos] = txt; r[n - 1] = v; return r; };
+      const sites = [];
+      X.sites.forEach(function (s) { s.produits.forEach(function (l) { sites.push([s.nom].concat(ligne(l, false))); }); });
+      const sc = cols(false); sc.unshift({ h: 'Site' });
+      const feuilles = [
+        { nom: 'Magasin Central', titre: 'État du stock : Magasin Central', sousTitre: 'Édité le ' + dateFr(X.date) + (P ? ' · valeur du Magasin Central : ' + money(X.valeur_central) : ''), cols: cols(true),
+          rows: X.central.map(function (l) { return ligne(l, true); }), totaux: P ? [total(cols(true).length, 1, 'TOTAL', X.valeur_central)] : [] },
+        { nom: 'Stock par site', titre: 'Stock par site', sousTitre: 'Édité le ' + dateFr(X.date), cols: sc, rows: sites, totaux: P ? [total(sc.length, 0, 'TOTAL SITES', X.sites.reduce(function (t, s) { return t + s.valeur; }, 0))] : [] }];
+      if (P) feuilles.push({ nom: 'Synthèse', titre: 'Valorisation du stock', sousTitre: 'Édité le ' + dateFr(X.date),
+        cols: [{ h: 'Emplacement', t: 'gras' }, { h: 'Références en stock', t: 'int' }, { h: 'Valeur', t: 'money' }],
+        rows: [['Magasin Central', X.central.filter(function (l) { return l.quantite > 0; }).length, X.valeur_central]].concat(X.sites.map(function (s) { return [s.nom, s.produits.filter(function (l) { return l.quantite > 0; }).length, s.valeur]; })),
+        totaux: [['VALEUR GLOBALE DU STOCK', '', X.valeur_globale]] });
+      xlsxDownload({ fichier: 'STOCK-' + X.date, feuilles: feuilles });
+    } catch (e) { toast(e.message, 'error'); } finally { b.disabled = false; }
+  }
 })();
 </script>

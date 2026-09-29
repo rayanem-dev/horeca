@@ -10,6 +10,11 @@
 <script>
 (function () {
   let D = null, canEdit = false, ops = false, tab = 'attente';
+  // Rôles : la cellule opération valide les commandes des sites ; l'acheteur (comme la cellule opération) expédie vers les sites ; le DAF consulte.
+  const role = function () { return APP.ctx.user.role; };
+  const peutValider = function () { return canEdit && (role() === 'OPERATIONS' || role() === 'ADMIN'); };
+  const peutExpedier = function () { return canEdit && (role() === 'OPERATIONS' || role() === 'ACHAT' || role() === 'ADMIN'); };
+  const aExpedier = function (c) { return c.statut === 'VALIDEE' || c.statut === 'EN_COURS'; };
   const $c = function (id) { return document.getElementById(id); };
   const STAT = { EN_ATTENTE: ['En attente', ''], VALIDEE: ['Validée', ''], EN_COURS: ['En cours (achat en attente)', 'warn'], REJETEE: ['Rejetée', 'off'], DISPATCHEE: ['Expédiée', ''], CLOTUREE: ['Clôturée', ''] };
   function badge(st) { const b = STAT[st] || ['', '']; const style = b[1] === 'warn' ? ' style="background:#f6e7c8;color:#7a5410"' : ''; return '<span class="badge' + (b[1] === 'off' ? ' badge-off' : '') + '"' + style + '>' + esc(b[0]) + '</span>'; }
@@ -24,7 +29,7 @@
     if (!ops && canEdit && D.sites.length) { nb.classList.remove('hidden'); nb.onclick = newCommande; } else nb.classList.add('hidden');
     if (ops) {
       $c('cmd-tabs').classList.remove('hidden');
-      $c('cmd-tabs').innerHTML = [['attente', 'À traiter'], ['historique', 'Historique']]
+      $c('cmd-tabs').innerHTML = [['attente', role() === 'ACHAT' ? 'À expédier aux sites' : 'À traiter'], ['historique', 'Historique']]
         .map(function (t) { return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
       document.querySelectorAll('#cmd-tabs [data-t]').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); }; });
     } else $c('cmd-tabs').classList.add('hidden');
@@ -33,14 +38,15 @@
 
   function list() {
     let rows = D.commandes;
-    if (ops) rows = rows.filter(function (c) { return tab === 'attente' ? c.statut === 'EN_ATTENTE' : c.statut !== 'EN_ATTENTE'; });
+    const aTraiterC = function (c) { return role() === 'ACHAT' ? aExpedier(c) : c.statut === 'EN_ATTENTE'; };
+    if (ops) rows = rows.filter(function (c) { return tab === 'attente' ? aTraiterC(c) : !aTraiterC(c); });
     const cols = ops ? 6 : 5;
     $c('cmd-panel').innerHTML = '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>N°</th><th>Date</th>' + (ops ? '<th>Site</th>' : '') + '<th>Demandeur</th><th>Statut</th><th></th></tr></thead><tbody id="cmd-body"></tbody></table></div>';
     $c('cmd-body').innerHTML = rows.length ? rows.map(function (c) {
       return '<tr><td class="whitespace-nowrap">' + esc(c.numero) + '</td><td>' + dateFr(c.date) + '</td>' + (ops ? '<td>' + esc(c.site_nom) + '</td>' : '') +
         '<td>' + esc(c.demandeur_nom) + '</td><td>' + badge(c.statut) + '</td><td class="text-right"><button class="btn btn-sm" data-c="' + esc(c.commande_id) + '">' +
-        (ops && c.statut === 'EN_ATTENTE' ? 'Traiter' : ops && (c.statut === 'VALIDEE' || c.statut === 'EN_COURS') ? 'Expédier' : 'Détail') + '</button></td></tr>';
-    }).join('') : '<tr><td colspan="' + cols + '" class="text-center py-10 hint">' + (ops ? 'Aucune commande à traiter.' : 'Aucune commande. Créez la première.') + '</td></tr>';
+        (ops && peutValider() && c.statut === 'EN_ATTENTE' ? 'Traiter' : ops && peutExpedier() && aExpedier(c) ? 'Expédier' : 'Détail') + '</button></td></tr>';
+    }).join('') : '<tr><td colspan="' + cols + '" class="text-center py-10 hint">' + (ops ? (role() === 'ACHAT' ? 'Aucune commande à expédier.' : 'Aucune commande à traiter.') : 'Aucune commande. Créez la première.') + '</td></tr>';
     document.querySelectorAll('#cmd-body [data-c]').forEach(function (b) { b.onclick = function () { detail(D.commandes.find(function (c) { return c.commande_id === b.dataset.c; })); }; });
   }
 
@@ -85,7 +91,7 @@
   // Fiche de commande imprimable (quantités demandées et validées)
   function docCommande(c) {
     const validated = c.statut !== 'EN_ATTENTE';
-    return { titre: 'Commande', numero: c.numero, date: c.date, statut: (STAT[c.statut] || [c.statut])[0],
+    return { titre: 'Commande', numero: c.numero, fichier: docFileName('CMD', c.numero), date: c.date, statut: (STAT[c.statut] || [c.statut])[0],
       meta: [['Site', c.site_nom], ['Demandeur', c.demandeur_nom], ['Validée par', c.valide_par_nom]],
       cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Demandé', r: true }].concat(validated ? [{ h: 'Validé', r: true }, { h: 'Motif de l\'écart' }] : []),
       rows: c.lignes.map(function (l) {
@@ -96,9 +102,9 @@
   }
 
   function detail(c) {
-    const canValidate = ops && canEdit && c.statut === 'EN_ATTENTE';
-    const canDispatch = ops && canEdit && (c.statut === 'VALIDEE' || c.statut === 'EN_COURS');
-    const canRevert = ops && canEdit && c.statut === 'VALIDEE';
+    const canValidate = ops && peutValider() && c.statut === 'EN_ATTENTE';
+    const canDispatch = ops && peutExpedier() && aExpedier(c);
+    const canRevert = ops && peutValider() && c.statut === 'VALIDEE';
     const showValidated = c.statut !== 'EN_ATTENTE';
     const activeDemande = (c.demandes || []).find(function (d) { return d.statut === 'EN_ATTENTE_APPROBATION' || d.statut === 'APPROUVEE'; });
     const p = openModal({ title: 'Commande ' + c.numero, wide: true,

@@ -45,7 +45,7 @@
     onPrint($a('at-panel'), 'at-print', function () {
       const site = d.sites.find(function (x) { return x.site_id === d.site_id; }) || {}, tot = function (v) { return money(v.denrees + v.boissons + v.pde); };
       const mv = function (lib, v) { return [lib, money(v.denrees), money(v.boissons), money(v.pde), tot(v)]; };
-      return { titre: 'Attachement journalier', date: d.date, meta: [['Site', site.nom], ['PRJ du jour', d.prj == null ? '—' : money(d.prj)], ['Objectif PRJ', money(d.objectif_prj)], ['Homme/jour', String(d.homme_jour)]],
+      return { titre: 'Attachement journalier', fichier: 'ATT-' + docSlug(site.nom) + '-' + d.date, date: d.date, meta: [['Site', site.nom], ['PRJ du jour', d.prj == null ? '—' : money(d.prj)], ['Objectif PRJ', money(d.objectif_prj)], ['Homme/jour', String(d.homme_jour)]],
         tables: [{ titre: 'Mouvements de stock du jour', cols: [{ h: 'Mouvement' }, { h: 'Denrées', r: true }, { h: 'Boissons', r: true }, { h: 'Prod. dépensables', r: true }, { h: 'Total', r: true }],
             rows: [mv('Entrées (réceptions, achats locaux, cessions reçues)', d.entrees), mv('Sorties de consommation', d.sorties), mv('Cessions sorties', d.cessions_sortantes)] },
           { titre: 'Effectifs du jour', cols: [{ h: 'Repas' }, { h: 'Prévus', r: true }, { h: 'Servis', r: true }], rows: d.effectifs.map(function (e) { return [e.repas_type, String(e.prevus), String(e.servis)]; }) }],
@@ -99,7 +99,7 @@
     p.querySelector('[data-c2]').onclick = closeModal;
     onPrint(p, 'm-print', function () {
       const v = function (x) { return x === '' || x == null ? '—' : money(x); };
-      return { titre: 'Attachement mensuel', numero: a.mois, statut: a.statut === 'VALIDE' ? 'Validé' : 'Brouillon', meta: [['Site', a.site_nom], ['Mois', a.mois]],
+      return { titre: 'Attachement mensuel', numero: a.mois, fichier: 'ATT-' + docSlug(a.site_nom) + '-' + a.mois, statut: a.statut === 'VALIDE' ? 'Validé' : 'Brouillon', meta: [['Site', a.site_nom], ['Mois', a.mois]],
         cols: [{ h: 'Désignation' }, { h: 'Valeur', r: true }],
         rows: [['Stock initial (inventaire)', v(a.inventaire_initial)], ['Stock final (inventaire)', v(a.inventaire_final)], ['Consommation réelle', v(a.conso_reelle)], ['Homme/mois', String(a.homme_mois)],
           ['PRJ mensuel', v(a.prj_mensuel)], ['PRJ du mois précédent', v(a.prj_mois_precedent)], ['Food cost (ratio)', a.food_cost_ratio === '' || a.food_cost_ratio == null ? '—' : String(a.food_cost_ratio)]],

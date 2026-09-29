@@ -174,28 +174,65 @@ const Dashboard_ = {
       conformite_receptions_pct: conformite, receptions_total: recs.length, stock_total: stockTotal, dettes_total: dettes };
   },
 
-  exportCsv(s, p) {
+  // Mouvements de stock filtrés (période, site, famille), en respectant l'isolation par site
+  mouvements_(s, p) {
     const start = isDate_(p.start) ? p.start : today_(), end = isDate_(p.end) ? p.end : today_();
     if (end < start) fail_('La date de fin doit être postérieure à la date de début.');
     const siteId = str_(p.site_id); if (siteId) Auth_.assertSite_(s, siteId);
     const catId = str_(p.categorie_id);
     const siteNames = {}; Db_.all('Sites').forEach(function (x) { siteNames[x.site_id] = x.nom; });
     const prods = {}; Db_.all('Catalogue_Produits').forEach(function (x) { prods[x.produit_id] = x; });
+    const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = c.libelle; });
     const visIds = Auth_.visibleSites_(s).map(function (x) { return x.site_id; });
     const rows = Db_.all('Mouvements_Stock').filter(function (m) {
       const d = String(m.date).slice(0, 10); if (d < start || d > end) return false;
       if (m.lieu_type === 'SITE' && visIds.indexOf(m.site_id) < 0) return false; // l'export respecte l'isolation par site
+      if (m.lieu_type === 'CENTRAL' && s.sites) return false;                     // le Magasin Central n'est jamais visible d'un intendant
       if (siteId && m.site_id !== siteId) return false;
       const pr = prods[m.produit_id]; if (catId && (!pr || pr.categorie_id !== catId)) return false;
       return true;
     });
+    return { start: start, end: end, siteNames: siteNames, prods: prods, cats: cats, visIds: visIds, siteId: siteId, catId: catId, rows: rows };
+  },
+
+  exportCsv(s, p) {
+    const c = this.mouvements_(s, p);
     const lines = [['Date', 'Lieu', 'Site', 'Produit', 'Type', 'Quantité', 'Prix unitaire', 'Montant', 'Repas'].join(';')];
-    rows.forEach(function (m) {
-      const pr = prods[m.produit_id];
-      lines.push([String(m.date).slice(0, 10), m.lieu_type, m.lieu_type === 'SITE' ? (siteNames[m.site_id] || m.site_id) : 'Magasin Central',
+    c.rows.forEach(function (m) {
+      const pr = c.prods[m.produit_id];
+      lines.push([String(m.date).slice(0, 10), m.lieu_type, m.lieu_type === 'SITE' ? (c.siteNames[m.site_id] || m.site_id) : 'Magasin Central',
         pr ? pr.designation : m.produit_id, m.type_mvt, m.quantite, m.prix_unitaire, m.montant, m.repas_type || ''].map(csvEsc_).join(';'));
     });
-    audit_(s, 'EXPORT', 'Mouvements_Stock', '', { start: start, end: end, lignes: rows.length });
-    return { csv: lines.join('\n'), count: rows.length };
+    audit_(s, 'EXPORT', 'Mouvements_Stock', '', { start: c.start, end: c.end, lignes: c.rows.length });
+    return { csv: lines.join('\n'), count: c.rows.length };
+  },
+
+  // Données de l'export Excel : mouvements de stock ET réceptions par site, sur la même période et les mêmes filtres
+  exportData(s, p) {
+    const c = this.mouvements_(s, p), showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view');
+    const TYPES = { ACHAT: 'Achat (Magasin Central)', ACHAT_LOCAL: 'Achat local', ANNULATION_ACHAT: 'Annulation d\'achat', SORTIE_DISPATCH: 'Expédition vers un site', RECEPTION: 'Réception sur site',
+      SORTIE_CONSO: 'Consommation (sortie par repas)', CESSION_SORTIE: 'Cession sortante', CESSION_ENTREE: 'Cession entrante', AJUSTEMENT_INVENTAIRE: 'Ajustement d\'inventaire' };
+    const mouvements = c.rows.map(function (m) {
+      const pr = c.prods[m.produit_id] || {};
+      return { date: String(m.date).slice(0, 10), lieu: m.lieu_type === 'SITE' ? (c.siteNames[m.site_id] || m.site_id) : 'Magasin Central', code: pr.code || '', produit: pr.designation || m.produit_id,
+        famille: c.cats[pr.categorie_id] || '', unite: pr.unite || '', type: TYPES[m.type_mvt] || m.type_mvt, quantite: Number(m.quantite),
+        pu: showPrix ? Number(m.prix_unitaire || 0) : '', montant: showPrix ? Number(m.montant || 0) : '', repas: m.repas_type || '' };
+    }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    const bls = {}; Db_.all('Livraisons').forEach(function (b) { bls[b.bl_id] = b; });
+    const users = Db_.all('Users'), lignesRec = Db_.all('Receptions_Lignes'), receptions = [];
+    Db_.all('Receptions').filter(function (r) {
+      const d = String(r.date).slice(0, 10);
+      return d >= c.start && d <= c.end && c.visIds.indexOf(r.site_id) >= 0 && (!c.siteId || r.site_id === c.siteId);
+    }).forEach(function (r) {
+      lignesRec.filter(function (l) { return l.reception_id === r.reception_id; }).forEach(function (l) {
+        const pr = c.prods[l.produit_id] || {}; if (c.catId && pr.categorie_id !== c.catId) return;
+        receptions.push({ date: String(r.date).slice(0, 10), site: c.siteNames[r.site_id] || r.site_id, bl: (bls[r.bl_id] || {}).numero || '', receptionnaire: userName_(users, r.receptionnaire_id),
+          statut: r.statut === 'CONFORME' ? 'Conforme' : 'Écart signalé', code: pr.code || '', produit: pr.designation || l.produit_id, unite: pr.unite || '',
+          livre: Number(l.qte_livree), recu: Number(l.qte_recue), conforme: Number(l.qte_conforme), ecart: round2_(Number(l.qte_livree) - Number(l.qte_conforme)), motif: l.anomalie || '' });
+      });
+    });
+    receptions.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    audit_(s, 'EXPORT', 'Mouvements_Stock', '', { start: c.start, end: c.end, format: 'xlsx', mouvements: mouvements.length, receptions: receptions.length });
+    return { start: c.start, end: c.end, site: c.siteId ? (c.siteNames[c.siteId] || c.siteId) : 'Tous les sites', showPrix: showPrix, mouvements: mouvements, receptions: receptions };
   }
 };

@@ -22,6 +22,13 @@
           '<span class="flex gap-2"><button class="btn btn-sm" data-blp="' + esc(b.bl_id) + '">Imprimer le BL</button>' + (canEdit ? '<button class="btn btn-primary btn-sm" data-bl="' + esc(b.bl_id) + '">Réceptionner</button>' : '') + '</span></div>';
       }).join('') + '</div>' : '<p class="hint mb-8">Aucune livraison en attente.</p>';
     }
+    // Marchandise commandée au fournisseur pour ces sites : l'intendant sait ce qui arrive et où en est la validation
+    const att = D.attendus || [];
+    if (att.length) {
+      html += '<h2 class="display text-lg mb-1">Marchandise attendue</h2><p class="hint mb-3">Produits manquants commandés au fournisseur pour ' + (ops ? 'les sites' : 'votre site') + '. Vous serez averti dès l\'expédition depuis le Magasin Central.</p>' +
+        '<div class="panel overflow-x-auto mb-8"><table class="tbl"><thead><tr>' + (ops ? '<th>Site</th>' : '') + '<th>Produit</th><th class="text-right">Quantité</th><th>Où en est la commande</th><th>Bon</th></tr></thead><tbody>' +
+        att.map(function (a) { return '<tr>' + (ops ? '<td>' + esc(a.site_nom) + '</td>' : '') + '<td>' + esc(a.designation) + '</td><td class="text-right whitespace-nowrap">' + esc(a.quantite) + ' ' + esc(a.unite) + '</td><td>' + esc(a.etape) + '</td><td>' + esc(a.bc_numero) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
     html += '<h2 class="display text-lg mb-3">Historique</h2>';
     html += D.receptions.length ? '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Date</th>' + (ops ? '<th>Site</th>' : '') + '<th>Reçu par</th><th>Statut</th><th></th></tr></thead><tbody>' +
       D.receptions.map(function (r) {
@@ -38,7 +45,7 @@
 
   // Bon de réception : ce qui a été livré, reçu et jugé conforme, avec les écarts
   function docReception(r) {
-    return { titre: 'Bon de réception', numero: r.reception_id, date: r.date, statut: r.statut === 'CONFORME' ? 'Conforme' : 'Écart signalé',
+    return { titre: 'Bon de réception', fichier: docFileName('BL', r.bl_numero || r.reception_id) + '-RECEPTION', date: r.date, statut: r.statut === 'CONFORME' ? 'Conforme' : 'Écart signalé',
       meta: [['Site', r.site_nom], ['Bon de livraison', r.bl_numero], ['Réceptionné par', r.receptionnaire_nom]],
       cols: [{ h: 'Désignation' }, { h: 'Livré', r: true }, { h: 'Reçu', r: true }, { h: 'Conforme', r: true }, { h: 'Écart', r: true }, { h: 'Motif' }],
       rows: r.lignes.map(function (l) { const u = ' ' + (l.unite || ''); return [l.designation || l.produit_id, l.qte_livree + u, l.qte_recue + u, l.qte_conforme + u, String(Math.round((Number(l.qte_livree) - Number(l.qte_conforme)) * 100) / 100), l.anomalie || '']; }),
@@ -47,7 +54,7 @@
   // Bon d'anomalie : les quantités non conformes, valorisées au prix facturé au site
   function docAnomalie(r) {
     const a = r.bon_anomalie;
-    return { titre: 'Bon d\'anomalie', numero: a.numero, date: a.date, statut: a.statut === 'OUVERT' ? 'Ouvert' : a.statut,
+    return { titre: 'Bon d\'anomalie', numero: a.numero, fichier: docFileName('ANO', a.numero), date: a.date, statut: a.statut === 'OUVERT' ? 'Ouvert' : a.statut,
       meta: [['Site', r.site_nom], ['Bon de livraison', r.bl_numero], ['Motif', a.motif]],
       cols: [{ h: 'Désignation' }, { h: 'Quantité', r: true }, { h: 'Prix unitaire', r: true }, { h: 'Montant', r: true }],
       rows: a.lignes.map(function (l) { return [l.designation || l.produit_id, l.quantite + ' ' + (l.unite || ''), money(l.pu), money(l.montant)]; }),

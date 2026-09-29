@@ -66,7 +66,7 @@
         const pb = p.querySelector('#v-print'); pb.classList.remove('hidden');
         pb.onclick = function () { // fiche vierge : colonne « Quantité comptée » à remplir à la main
           const site = D.sites.find(function (x) { return x.site_id === siteId; }) || {}, cat = D.categories.find(function (x) { return x.categorie_id === catId; }) || {};
-          printDoc({ titre: 'Fiche de comptage', date: p.querySelector('#v_date').value, meta: [['Site', site.nom], ['Famille', cat.libelle]],
+          printDoc({ titre: 'Fiche de comptage', fichier: 'CPT-' + docSlug(site.nom) + '-' + docSlug(cat.libelle) + '-' + p.querySelector('#v_date').value, date: p.querySelector('#v_date').value, meta: [['Site', site.nom], ['Famille', cat.libelle]],
             cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Stock théorique', r: true }, { h: 'Quantité comptée', r: true }],
             rows: r.produits.map(function (x) { return [x.code || '', x.designation, x.qte_theorique + ' ' + x.unite, '']; }),
             signatures: ['Compté par — nom et signature', 'Contrôlé par — nom et signature'] });
@@ -96,7 +96,7 @@
       footer: (canValidate ? '<button class="btn btn-danger mr-auto" id="i-reject">Rejeter</button><button class="btn btn-primary" id="i-approve">Valider et ajuster le stock</button>' : '') + '<button class="btn" data-c2>Fermer</button>' + printBtn('i-print') });
     p.querySelector('[data-c2]').onclick = closeModal;
     onPrint(p, 'i-print', function () {
-      return { titre: 'Fiche d\'inventaire', numero: '', date: c.date, statut: (STAT[c.statut] || [c.statut])[0],
+      return { titre: 'Fiche d\'inventaire', numero: '', fichier: 'INV-' + docSlug(c.site_nom) + '-' + docSlug(c.categorie_nom) + '-' + String(c.date).slice(0, 10), date: c.date, statut: (STAT[c.statut] || [c.statut])[0],
         meta: [['Site', c.site_nom], ['Famille', c.categorie_nom], ['Valeur des écarts', money(c.total)], ['Validé par', c.valide_par_nom]],
         cols: [{ h: 'Désignation' }, { h: 'Théorique', r: true }, { h: 'Compté', r: true }, { h: 'Écart', r: true }],
         rows: c.lignes.map(function (l) { const pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; }) || {}, u = ' ' + (pr.unite || ''); return [pr.designation || l.produit_id, l.qte_theorique + u, l.qte_comptee + u, (Number(l.ecart) > 0 ? '+' : '') + l.ecart]; }),

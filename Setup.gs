@@ -16,11 +16,11 @@ const SCHEMA_ = {
   "Audit_Log": 'log_id,ts,user_id,action,entite,entite_id,detail',
   "Categories": 'categorie_id,code,libelle,groupe_cout,ordre,actif',
   "Unites": 'code,libelle',
-  "Catalogue_Produits": 'produit_id,code,designation,categorie_id,sous_categorie,conservation,unite,conditionnement,grammage_ref_g,prix_reference,actif',
+  "Catalogue_Produits": 'produit_id,code,designation,categorie_id,sous_categorie,conservation,unite,conditionnement,grammage_ref_g,prix_reference,actif,seuil_alerte,qte_reappro',
   "Fournisseurs": 'fournisseur_id,nom,contact,telephone,adresse,delai_paiement_j,actif',
   "Achats": 'achat_id,date,fournisseur_id,num_document,type_achat,site_id,total,statut_reglement,created_by',
   "Achats_Lignes": 'ligne_id,achat_id,produit_id,quantite,prix_achat_reel,montant',
-  "Reglements": 'reglement_id,achat_id,date,montant,mode_paiement,num_piece,echeance,statut',
+  "Reglements": 'reglement_id,achat_id,date,montant,mode_paiement,num_piece,echeance,statut,saisi_par',
   "Mouvements_Stock": 'mvt_id,date,lieu_type,site_id,produit_id,type_mvt,quantite,prix_unitaire,montant,repas_type,doc_type,doc_id',
   "Commandes": 'commande_id,numero,site_id,date,statut,demandeur_id,valide_par,date_validation,commentaire',
   "Commandes_Lignes": 'ligne_id,commande_id,produit_id,qte_demandee,qte_validee,stock_site,motif_ajustement',
@@ -29,7 +29,7 @@ const SCHEMA_ = {
   "Demandes_Achat": 'demande_id,numero,commande_id,site_id,date,statut,approuve_par,date_approbation,motif_rejet',
   "Demandes_Achat_Lignes": 'ligne_id,demande_id,produit_id,quantite',
   "Regles_Fournisseur": 'regle_id,portee,cible_id,fournisseur_id,actif',
-  "Bons_Commande": 'bc_id,numero,date,fournisseur_id,famille_id,statut,commentaire,date_envoi,achat_id,created_by,updated_at',
+  "Bons_Commande": 'bc_id,numero,date,fournisseur_id,famille_id,statut,commentaire,date_envoi,achat_id,created_by,updated_at,soumis_par,date_soumission,valide_ops_par,date_valide_ops,montant_valide,gerant_requis,approuve_gerant_par,date_approbation_gerant,motif_rejet,rejete_par',
   "Bons_Commande_Lignes": 'ligne_id,bc_id,produit_id,quantite,prix_unitaire,qte_recue',
   "Bons_Commande_Sources": 'source_id,bc_id,demande_id,ligne_demande_id,produit_id,site_id,quantite',
   "Bons_Commande_Receptions": 'rec_id,bc_id,date,achat_id,num_document,total',
@@ -59,6 +59,7 @@ const MODULES_ = [
   ['ACHATS', 'Achats fournisseurs', 'module', 'Magasin central', 31, false],
   ['MAGASIN', 'Stock & dispatching', 'module', 'Magasin central', 32, false],
   ['BONS_COMMANDE', 'Bons de commande', 'module', 'Magasin central', 33, false],
+  ['PAIEMENTS', 'Finances & paiements', 'module', 'Finance', 35, false],
   ['OPS_COMMANDES', 'Traitement des commandes', 'module', 'Opérations', 40, false],
   ['OPS_RECEPTIONS', 'Réceptions & litiges', 'module', 'Opérations', 41, false],
   ['OPS_CESSIONS', 'Cessions inter-sites', 'module', 'Opérations', 42, false],
@@ -78,9 +79,17 @@ const MODULES_ = [
 ];
 
 // Modèles proposés (modifiables ensuite dans l'onglet Roles_Defaut ou par utilisateur)
+// Cellule Opération : valide les commandes des sites et les bons de commande (produits absents du stock).
+// Acheteur : génère et suit les bons de commande, réceptionne et expédie vers les sites ; aucun paiement (pas de VOIR_FINANCES).
+// DAF : visibilité financière globale, seul à enregistrer les paiements (module PAIEMENTS).
 const ROLE_DEFAULTS_ = {
-  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES'], view: ['DASHBOARD', 'CATALOGUE', 'ATTACHEMENTS', 'REPORTING', 'DEMANDES_ACHAT'] },
-  ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE'], view: ['DASHBOARD', 'OPS_COMMANDES', 'REPORTING', 'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'DEMANDES_ACHAT'] },
+  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE'],
+    view: ['DASHBOARD', 'CATALOGUE', 'ATTACHEMENTS', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT'] },
+  ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'OPS_COMMANDES'],
+    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS'] },
+  DAF: { edit: ['PAIEMENTS'],
+    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'ATTACHEMENTS', 'REPORTING',
+      'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'EXPORT_DONNEES'] },
   INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES'], view: ['PORTAIL_PRJ', 'ATTACHEMENTS'] }
 };
 
@@ -110,6 +119,7 @@ function setup() {
     { cle: 'taux_majoration_defaut', valeur: 0, type: 'number', groupe: 'Finance', libelle: 'Taux de majoration par défaut (%)' },
     { cle: 'objectif_prj_defaut', valeur: 0, type: 'number', groupe: 'Finance', libelle: 'Objectif PRJ par défaut (par homme/jour)' },
     { cle: 'alerte_prj_pct', valeur: 90, type: 'number', groupe: 'Finance', libelle: 'Seuil d\'alerte PRJ (% de l\'objectif)' },
+    { cle: 'seuil_approbation_gerant', valeur: 1000000, type: 'number', groupe: 'Finance', libelle: 'Seuil d\'approbation du Gérant pour un bon de commande (DA) : au-delà, le Gérant doit valider' },
     { cle: 'mdp_longueur_min', valeur: 8, type: 'number', groupe: 'Sécurité', libelle: 'Longueur minimale des mots de passe' }
   ]);
   seedIfEmpty_('Modules', MODULES_.map(function (m) {
@@ -196,6 +206,47 @@ function migrateV4() {
     }
   });
   Logger.log('Migration v4 terminée : bons de commande (5 onglets, module, droits des comptes Achat).');
+}
+
+/**
+ * migrateV5() — à exécuter UNE fois sur une base déjà en service (après migrateV4) : circuit de validation des bons de
+ * commande, rôle DAF, paiements réservés au DAF, seuil d'alerte des produits. N'efface aucune donnée ; sans effet si rejouée.
+ *  - colonnes ajoutées : Catalogue_Produits (seuil_alerte, qte_reappro), Reglements (saisi_par), Bons_Commande (circuit de validation)
+ *  - paramètre seuil_approbation_gerant (1 000 000 DA par défaut), module « Finances & paiements »
+ *  - modèles de droits Opération / Acheteur / DAF mis à jour, et droits des comptes existants relevés (jamais retirés)
+ */
+function migrateV5() {
+  addColumnsIfMissing_('Catalogue_Produits', ['seuil_alerte', 'qte_reappro']);
+  addColumnsIfMissing_('Reglements', ['saisi_par']);
+  addColumnsIfMissing_('Bons_Commande', ['soumis_par', 'date_soumission', 'valide_ops_par', 'date_valide_ops', 'montant_valide', 'gerant_requis',
+    'approuve_gerant_par', 'date_approbation_gerant', 'motif_rejet', 'rejete_par']);
+  if (!Db_.find('Parametres', function (x) { return x.cle === 'seuil_approbation_gerant'; })) {
+    Db_.insert('Parametres', { cle: 'seuil_approbation_gerant', valeur: 1000000, type: 'number', groupe: 'Finance',
+      libelle: 'Seuil d\'approbation du Gérant pour un bon de commande (DA) : au-delà, le Gérant doit valider' });
+  }
+  if (!Db_.find('Modules', function (m) { return m.code === 'PAIEMENTS'; })) {
+    Db_.insert('Modules', { code: 'PAIEMENTS', libelle: 'Finances & paiements', type: 'module', groupe: 'Finance', ordre: 35, admin_only: false, actif: true });
+  }
+  const roles = ['OPERATIONS', 'ACHAT', 'DAF'], rd = [];
+  roles.forEach(function (role) {
+    const d = ROLE_DEFAULTS_[role];
+    d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
+    d.view.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: false }); });
+  });
+  Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
+  Db_.all('Users').filter(function (u) { return roles.indexOf(u.role) >= 0; }).forEach(function (u) {
+    const d = ROLE_DEFAULTS_[u.role];
+    d.edit.forEach(function (c) { ensurePerm_(u.user_id, c, true); });
+    d.view.forEach(function (c) { ensurePerm_(u.user_id, c, false); });
+  });
+  Logger.log('Migration v5 terminée : circuit de validation, rôle DAF, seuil de ' + param_('seuil_approbation_gerant', 1000000) + ' DA, droits mis à jour.');
+}
+
+// Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige
+function ensurePerm_(userId, code, edit) {
+  const cur = Db_.find('Permissions', function (p) { return p.user_id === userId && p.module_code === code; });
+  if (!cur) { Db_.insert('Permissions', { perm_id: newId_('PRM'), user_id: userId, module_code: code, can_view: true, can_edit: !!edit }); return; }
+  if (!toBool_(cur.can_view) || (edit && !toBool_(cur.can_edit))) Db_.update('Permissions', 'perm_id', cur.perm_id, { can_view: true, can_edit: edit ? true : toBool_(cur.can_edit) });
 }
 
 function createSheetIfMissing_(name, colsStr) {
