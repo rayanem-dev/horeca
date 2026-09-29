@@ -217,7 +217,7 @@ const DemandesAchat_ = {
     const sites = {}; Db_.all('Sites').forEach(function (x) { sites[x.site_id] = x.nom; });
     const commandes = {}; Db_.all('Commandes').forEach(function (x) { commandes[x.commande_id] = x.numero; });
     const users = Db_.all('Users');
-    const lignes = Db_.all('Demandes_Achat_Lignes'), couverture = BonsCommande_.couverture_();
+    const lignes = Db_.all('Demandes_Achat_Lignes'), couverture = typeof BonsCommande_ !== 'undefined' ? BonsCommande_.couverture_() : {}; // tolère un projet où BonsCommande.gs n'est pas encore ajouté
     const estimateLigne_ = function (l) {
       if (!showPrix) return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite, valeur_estimee: '' });
       const pr = prods[l.produit_id] || {};
