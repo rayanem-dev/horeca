@@ -1,0 +1,190 @@
+/**
+ * Setup.gs — Initialisation de la base. À exécuter UNE fois depuis l'éditeur : setup()
+ * Crée les onglets (schéma complet, modules 1 à 5), les données de départ et le compte « admin ».
+ */
+const SCHEMA_ = {
+  "Entreprise": 'ent_id,raison_sociale,adresse,telephone,fax,mobile,email,identifiant_fiscal,rc,article_imposition,devise,logo_file_id,entete_document,updated_at',
+  "Parametres": 'cle,valeur,type,groupe,libelle',
+  "Sites": 'site_id,code,nom,adresse,client_nom,contrat_id,objectif_prj,taux_majoration,actif,created_at',
+  "Contrats": 'contrat_id,client_nom,libelle,date_debut,date_fin,mode_facturation,actif',
+  "Personnel_Site": 'personnel_id,site_id,nom,prenom,fonction,est_signataire,actif',
+  "Users": 'user_id,login,nom,prenom,email,role,password_hash,salt,actif,must_change_pw,last_login,created_at,created_by',
+  "User_Sites": 'id,user_id,site_id',
+  "Modules": 'code,libelle,type,groupe,ordre,admin_only,actif',
+  "Permissions": 'perm_id,user_id,module_code,can_view,can_edit',
+  "Roles_Defaut": 'id,role,module_code,can_view,can_edit',
+  "Audit_Log": 'log_id,ts,user_id,action,entite,entite_id,detail',
+  "Categories": 'categorie_id,code,libelle,groupe_cout,ordre,actif',
+  "Unites": 'code,libelle',
+  "Catalogue_Produits": 'produit_id,code,designation,categorie_id,sous_categorie,conservation,unite,conditionnement,grammage_ref_g,prix_reference,actif',
+  "Fournisseurs": 'fournisseur_id,nom,contact,telephone,adresse,delai_paiement_j,actif',
+  "Achats": 'achat_id,date,fournisseur_id,num_document,type_achat,site_id,total,statut_reglement,created_by',
+  "Achats_Lignes": 'ligne_id,achat_id,produit_id,quantite,prix_achat_reel,montant',
+  "Reglements": 'reglement_id,achat_id,date,montant,mode_paiement,num_piece,echeance,statut',
+  "Mouvements_Stock": 'mvt_id,date,lieu_type,site_id,produit_id,type_mvt,quantite,prix_unitaire,montant,repas_type,doc_type,doc_id',
+  "Commandes": 'commande_id,numero,site_id,date,statut,demandeur_id,valide_par,date_validation,commentaire',
+  "Commandes_Lignes": 'ligne_id,commande_id,produit_id,qte_demandee,qte_validee,stock_site,motif_ajustement',
+  "Livraisons": 'bl_id,numero,date,site_id,commande_id,taux_majoration,total_achat,total_majore,statut',
+  "Livraisons_Lignes": 'ligne_id,bl_id,produit_id,quantite,pu_achat,pu_majore,montant',
+  "Demandes_Achat": 'demande_id,numero,commande_id,site_id,date,statut,approuve_par,date_approbation,motif_rejet',
+  "Demandes_Achat_Lignes": 'ligne_id,demande_id,produit_id,quantite',
+  "Receptions": 'reception_id,bl_id,site_id,date,receptionnaire_id,statut,commentaire',
+  "Receptions_Lignes": 'ligne_id,reception_id,produit_id,qte_livree,qte_recue,qte_conforme,anomalie',
+  "Bons_Anomalies": 'bon_id,type,numero,date,site_id,reception_id,motif,statut,total',
+  "Bons_Anomalies_Lignes": 'ligne_id,bon_id,produit_id,quantite,pu,montant',
+  "Cessions": 'cession_id,numero,date,site_source_id,site_dest_id,statut,total',
+  "Cessions_Lignes": 'ligne_id,cession_id,produit_id,quantite,pu,montant',
+  "Inventaires": 'inventaire_id,date,site_id,categorie_id,statut,valide_par,total',
+  "Inventaires_Lignes": 'ligne_id,inventaire_id,produit_id,qte_theorique,qte_comptee,ecart,pu',
+  "Types_Repas": 'code,libelle,coeff_hj,ordre,actif',
+  "Effectifs_Journaliers": 'eff_id,date,site_id,repas_type,prevus,prepares,servis,factures,saisi_par,updated_at',
+  "PRJ_Journalier": 'prj_id,date,site_id,conso_denrees,conso_boissons,conso_pde,homme_jour,prj,objectif_prj,ecart',
+  "Attachements_Jour": 'att_id,date,site_id,homme_jour,montant_denrees,montant_boissons,montant_pde,montant_total,prj,statut',
+  "Attachements_Mois": 'att_id,mois,site_id,inventaire_initial,inventaire_final,conso_reelle,homme_mois,prj_mensuel,prj_mois_precedent,food_cost_ratio,statut,valide_par,commentaire_intendant,decision_dop'
+};
+
+// Colonnes forcées en texte (évite 0550… → 550…, ou un hash « 12e45… » lu comme nombre)
+const TEXT_COLS_ = /^(telephone|code|login|numero|num_.*|salt|password_hash|cle)$/;
+
+// [code, libellé, type, groupe, ordre, admin_only]
+const MODULES_ = [
+  ['DASHBOARD', 'Tableau de bord', 'module', 'Pilotage', 10, false],
+  ['CONFIG', 'Configuration', 'module', 'Administration', 20, true],
+  ['CATALOGUE', 'Catalogue produits', 'module', 'Magasin central', 30, false],
+  ['ACHATS', 'Achats fournisseurs', 'module', 'Magasin central', 31, false],
+  ['MAGASIN', 'Stock & dispatching', 'module', 'Magasin central', 32, false],
+  ['OPS_COMMANDES', 'Traitement des commandes', 'module', 'Opérations', 40, false],
+  ['OPS_RECEPTIONS', 'Réceptions & litiges', 'module', 'Opérations', 41, false],
+  ['OPS_CESSIONS', 'Cessions inter-sites', 'module', 'Opérations', 42, false],
+  ['DEMANDES_ACHAT', 'Demandes d\'achat', 'module', 'Opérations', 44, false],
+  ['OPS_INVENTAIRES', 'Inventaires physiques', 'module', 'Opérations', 43, false],
+  ['PORTAIL_COMMANDES', 'Mes commandes', 'module', 'Mon site', 50, false],
+  ['PORTAIL_RECEPTIONS', 'Réceptions', 'module', 'Mon site', 51, false],
+  ['PORTAIL_SORTIES', 'Sorties par repas', 'module', 'Mon site', 52, false],
+  ['PORTAIL_EFFECTIFS', 'Effectifs', 'module', 'Mon site', 53, false],
+  ['PORTAIL_INVENTAIRES', 'Inventaires', 'module', 'Mon site', 54, false],
+  ['PORTAIL_PRJ', 'Jauge PRJ', 'module', 'Mon site', 55, false],
+  ['ATTACHEMENTS', 'Attachements', 'module', 'Reporting', 60, false],
+  ['REPORTING', 'Reporting', 'module', 'Reporting', 61, false],
+  ['VOIR_PRIX_ACHAT', 'Voir les prix d\'achat fournisseurs', 'droit', 'Droits spécifiques', 90, false],
+  ['VOIR_FINANCES', 'Voir règlements et dettes', 'droit', 'Droits spécifiques', 91, false],
+  ['EXPORT_DONNEES', 'Exporter les reportings', 'droit', 'Droits spécifiques', 92, false]
+];
+
+// Modèles proposés (modifiables ensuite dans l'onglet Roles_Defaut ou par utilisateur)
+const ROLE_DEFAULTS_ = {
+  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES'], view: ['DASHBOARD', 'CATALOGUE', 'ATTACHEMENTS', 'REPORTING', 'DEMANDES_ACHAT'] },
+  ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN'], view: ['DASHBOARD', 'OPS_COMMANDES', 'REPORTING', 'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'DEMANDES_ACHAT'] },
+  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES'], view: ['PORTAIL_PRJ', 'ATTACHEMENTS'] }
+};
+
+function setup() {
+  const ss = Db_.ss_();
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('PEPPER')) props.setProperty('PEPPER', Utilities.getUuid() + Utilities.getUuid());
+
+  Object.keys(SCHEMA_).forEach(function (name) {
+    const cols = SCHEMA_[name].split(',');
+    const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setBackground('#1f2a22').setFontColor('#ffffff');
+      sh.setFrozenRows(1);
+      cols.forEach(function (c, i) {
+        if (TEXT_COLS_.test(c)) sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
+      });
+    }
+  });
+  ['Sheet1', 'Feuille 1'].forEach(function (n) {
+    const s = ss.getSheetByName(n);
+    if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
+  });
+
+  seedIfEmpty_('Entreprise', [{ ent_id: 'ENT', raison_sociale: 'Ma société', devise: 'DZD', updated_at: now_() }]);
+  seedIfEmpty_('Parametres', [
+    { cle: 'taux_majoration_defaut', valeur: 0, type: 'number', groupe: 'Finance', libelle: 'Taux de majoration par défaut (%)' },
+    { cle: 'objectif_prj_defaut', valeur: 0, type: 'number', groupe: 'Finance', libelle: 'Objectif PRJ par défaut (par homme/jour)' },
+    { cle: 'alerte_prj_pct', valeur: 90, type: 'number', groupe: 'Finance', libelle: 'Seuil d\'alerte PRJ (% de l\'objectif)' },
+    { cle: 'mdp_longueur_min', valeur: 8, type: 'number', groupe: 'Sécurité', libelle: 'Longueur minimale des mots de passe' }
+  ]);
+  seedIfEmpty_('Modules', MODULES_.map(function (m) {
+    return { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true };
+  }));
+  const rd = [];
+  Object.keys(ROLE_DEFAULTS_).forEach(function (role) {
+    const d = ROLE_DEFAULTS_[role];
+    d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
+    d.view.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: false }); });
+  });
+  seedIfEmpty_('Roles_Defaut', rd);
+  seedIfEmpty_('Categories', [
+    { categorie_id: 'VP', code: 'VP', libelle: 'Viandes & Poissons', groupe_cout: 'DENREES', ordre: 1, actif: true },
+    { categorie_id: 'FL', code: 'FL', libelle: 'Fruits & Légumes', groupe_cout: 'DENREES', ordre: 2, actif: true },
+    { categorie_id: 'AG', code: 'AG', libelle: 'Alimentation générale', groupe_cout: 'DENREES', ordre: 3, actif: true },
+    { categorie_id: 'BOF', code: 'BOF', libelle: 'BOF (beurre, œufs, fromages)', groupe_cout: 'DENREES', ordre: 4, actif: true },
+    { categorie_id: 'BOI', code: 'BOI', libelle: 'Boissons', groupe_cout: 'BOISSONS', ordre: 5, actif: true },
+    { categorie_id: 'PDE', code: 'PDE', libelle: 'Produits dépensables & entretien', groupe_cout: 'PDE', ordre: 6, actif: true }
+  ]);
+  seedIfEmpty_('Unites', [['KG', 'Kilogramme'], ['G', 'Gramme'], ['L', 'Litre'], ['U', 'Unité'], ['BTE', 'Boîte'], ['PQT', 'Paquet'], ['CRT', 'Carton']]
+    .map(function (u) { return { code: u[0], libelle: u[1] }; }));
+  seedIfEmpty_('Types_Repas', [['PDJ', 'Petit-déjeuner'], ['DEJ', 'Déjeuner'], ['DIN', 'Dîner (+ repas emporté)'], ['GOU', 'Goûter'],
+    ['FTOUR', 'F\'tour'], ['CC', 'Casse-croûte'], ['SHOUR', 'S\'hour'], ['AUT', 'Autres']]
+    .map(function (t, i) { return { code: t[0], libelle: t[1], coeff_hj: 1, ordre: i + 1, actif: true }; }));
+
+  if (!Db_.all('Users').length) {
+    const pw = genPassword_(), salt = Utilities.getUuid();
+    Db_.insert('Users', { user_id: newId_('USR'), login: 'admin', nom: 'Gérant', prenom: '', role: 'ADMIN', salt: salt,
+      password_hash: Auth_.hash_(pw, salt), actif: true, must_change_pw: true, created_at: now_() });
+    Logger.log('COMPTE ADMIN — identifiant : admin | mot de passe temporaire : ' + pw + ' (à changer à la première connexion)');
+  }
+  Logger.log('Base initialisée : ' + Object.keys(SCHEMA_).length + ' onglets.');
+}
+
+/** Régénère le mot de passe du compte « admin » (en cas d'oubli). Résultat dans le journal d'exécution. */
+function resetAdminPassword() {
+  const u = Db_.find('Users', function (x) { return x.login === 'admin'; });
+  if (!u) throw new Error('Compte admin introuvable : exécutez setup().');
+  const pw = genPassword_(), salt = Utilities.getUuid();
+  Db_.update('Users', 'user_id', u.user_id, { salt: salt, password_hash: Auth_.hash_(pw, salt), must_change_pw: true, actif: true });
+  Auth_.revoke_(u.user_id, true);
+  Logger.log('Nouveau mot de passe temporaire admin : ' + pw);
+}
+
+function seedIfEmpty_(name, rows) { if (!Db_.all(name).length) Db_.insertMany(name, rows); }
+
+/**
+ * migrateV2() — à exécuter UNE fois depuis l'éditeur sur une base déjà créée par setup(),
+ * pour ajouter sans risque les nouvelles colonnes apparues depuis (mentions légales de
+ * l'entreprise). N'efface et ne déplace aucune donnée existante ; sans effet si déjà exécutée.
+ */
+function migrateV2() {
+  addColumnsIfMissing_('Entreprise', ['fax', 'mobile', 'rc', 'article_imposition']);
+  createSheetIfMissing_('Demandes_Achat', SCHEMA_['Demandes_Achat']);
+  createSheetIfMissing_('Demandes_Achat_Lignes', SCHEMA_['Demandes_Achat_Lignes']);
+  if (!Db_.find('Modules', function (m) { return m.code === 'DEMANDES_ACHAT'; })) {
+    Db_.insert('Modules', { code: 'DEMANDES_ACHAT', libelle: 'Demandes d\'achat', type: 'module', groupe: 'Opérations', ordre: 44, actif: true });
+  }
+  Db_.all('Users').filter(function (u) { return u.role === 'OPERATIONS' || u.role === 'ACHAT'; }).forEach(function (u) {
+    if (!Db_.find('Permissions', function (p) { return p.user_id === u.user_id && p.module_code === 'DEMANDES_ACHAT'; })) {
+      Db_.insert('Permissions', { perm_id: newId_('PRM'), user_id: u.user_id, module_code: 'DEMANDES_ACHAT', can_view: true, can_edit: false });
+    }
+  });
+  Logger.log('Migration v2 terminée : mentions légales, module Demandes d\'achat, et droits de visibilité accordés aux comptes Opérations/Achat existants.');
+}
+
+function createSheetIfMissing_(name, colsStr) {
+  const ss = Db_.ss_();
+  if (ss.getSheetByName(name)) return;
+  const sh = ss.insertSheet(name), cols = colsStr.split(',');
+  sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setBackground('#1f2a22').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+}
+
+function addColumnsIfMissing_(sheetName, cols) {
+  const sh = Db_.sheet_(sheetName);
+  const lastCol = Math.max(sh.getLastColumn(), 1);
+  const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0];
+  const missing = cols.filter(function (c) { return headers.indexOf(c) < 0; });
+  if (!missing.length) return;
+  sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing])
+    .setFontWeight('bold').setBackground('#1f2a22').setFontColor('#ffffff');
+}

@@ -1,0 +1,39 @@
+<div id="db-root">
+  <div class="mb-5"><h1 class="display text-2xl">Tableau de bord</h1><p class="hint">Vue consolidée multi-sites sur la période choisie.</p></div>
+  <div class="panel p-4 mb-5 flex flex-wrap items-end gap-3">
+    <div><label class="label" for="db-start">Du</label><input class="input" id="db-start" type="date"></div>
+    <div><label class="label" for="db-end">Au</label><input class="input" id="db-end" type="date"></div>
+    <button class="btn btn-sm" id="db-go">Actualiser</button>
+  </div>
+  <div id="db-body"></div>
+</div>
+
+<script>
+(function () {
+  window.moduleInit = async function () {
+    const now = new Date(), first = new Date(now.getFullYear(), now.getMonth(), 1);
+    const iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    document.getElementById('db-start').value = iso(first); document.getElementById('db-end').value = todayIso();
+    document.getElementById('db-go').onclick = load;
+    await load();
+  };
+
+  async function load() {
+    const D = await api('dashboard.summary', { start: document.getElementById('db-start').value, end: document.getElementById('db-end').value });
+    const color = function (prj, obj) { if (prj == null || !obj) return 'inherit'; return prj > obj ? 'var(--danger)' : 'var(--sage)'; };
+    document.getElementById('db-body').innerHTML =
+      '<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">' +
+        '<div class="panel p-4"><div class="hint">PRJ moyen</div><div class="display text-xl" style="color:' + color(D.prj_moyen, D.objectif_moyen) + '">' + (D.prj_moyen == null ? '—' : money(D.prj_moyen)) + '</div><div class="hint">Objectif moyen : ' + (D.objectif_moyen == null ? '—' : money(D.objectif_moyen)) + '</div></div>' +
+        '<div class="panel p-4"><div class="hint">Conformité des réceptions</div><div class="display text-xl">' + (D.conformite_receptions_pct == null ? '—' : D.conformite_receptions_pct + ' %') + '</div><div class="hint">' + D.receptions_total + ' réception(s)</div></div>' +
+        '<div class="panel p-4"><div class="hint">Stock consolidé (valeur)</div><div class="display text-xl">' + money(D.stock_total) + '</div><div class="hint">Magasin Central + sites</div></div>' +
+        '<div class="panel p-4"><div class="hint">Dettes fournisseurs</div><div class="display text-xl">' + (D.dettes_total == null ? 'Non visible' : money(D.dettes_total)) + '</div></div>' +
+      '</div>' +
+      '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Site</th><th class="text-right">Homme/jour</th><th class="text-right">PRJ</th><th class="text-right">Objectif</th><th class="text-right">Écart effectifs (servis − prévus)</th></tr></thead><tbody>' +
+      (D.sites.length ? D.sites.map(function (s) {
+        return '<tr><td class="font-semibold">' + esc(s.nom) + '</td><td class="text-right">' + s.homme_jour + '</td>' +
+          '<td class="text-right" style="color:' + color(s.prj, s.objectif_prj) + '">' + (s.prj == null ? '—' : money(s.prj)) + '</td><td class="text-right">' + money(s.objectif_prj) + '</td>' +
+          '<td class="text-right">' + (s.ecart_effectifs > 0 ? '+' : '') + s.ecart_effectifs + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="text-center py-10 hint">Aucun site actif.</td></tr>') + '</tbody></table></div>';
+  }
+})();
+</script>

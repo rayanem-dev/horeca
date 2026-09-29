@@ -1,0 +1,100 @@
+<div id="at-root">
+  <div class="mb-5"><h1 class="display text-2xl">Attachements</h1><p class="hint">Récapitulatif journalier en direct, et attachement mensuel officiel (méthode inventaire) pour la facturation.</p></div>
+  <div id="at-tabs" role="tablist" class="flex flex-wrap border-b mb-5" style="border-color:var(--line)"></div>
+  <div id="at-panel"></div>
+</div>
+
+<script>
+(function () {
+  let D = null, canEdit = false, tab = 'jour', dayData = null;
+  const $a = function (id) { return document.getElementById(id); };
+  const STAT = { BROUILLON: ['Brouillon', ''], VALIDE: ['Validé', ''] };
+  function badge(st) { const b = STAT[st] || ['', '']; return '<span class="badge">' + esc(b[0]) + '</span>'; }
+
+  window.moduleInit = async function (o) { canEdit = o.canEdit; D = await api('attachements.bootstrap'); await render(); };
+
+  async function render() {
+    $a('at-tabs').innerHTML = [['jour', 'Jour'], ['mois', 'Mois']].map(function (t) { return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
+    document.querySelectorAll('#at-tabs [data-t]').forEach(function (b) { b.onclick = async function () { tab = b.dataset.t; await render(); }; });
+    if (tab === 'jour') await renderJour(); else renderMois();
+  }
+
+  // ───────────── Jour ─────────────
+  async function renderJour(p) {
+    dayData = await api('attachements.daily', p || {});
+    const d = dayData, box = d.sites.length > 1
+      ? '<div><label class="label" for="at-site">Site</label><select class="input" id="at-site">' + d.sites.map(function (x) { return '<option value="' + esc(x.site_id) + '"' + (x.site_id === d.site_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></div>' : '';
+    $a('at-panel').innerHTML = '<div class="panel p-4 mb-5 flex flex-wrap items-end gap-3">' + box +
+      '<div><label class="label" for="at-date">Date</label><input class="input" id="at-date" type="date" value="' + d.date + '"></div></div>' +
+      '<div class="grid sm:grid-cols-3 gap-4 mb-5">' +
+        '<div class="panel p-4"><div class="hint">PRJ du jour</div><div class="display text-xl">' + (d.prj == null ? '—' : money(d.prj)) + '</div><div class="hint">Objectif : ' + money(d.objectif_prj) + '</div></div>' +
+        '<div class="panel p-4"><div class="hint">Homme/jour</div><div class="display text-xl">' + d.homme_jour + '</div></div>' +
+        '<div class="panel p-4"><div class="hint">Sorties (denrées + boissons)</div><div class="display text-xl">' + money(d.sorties.denrees + d.sorties.boissons) + '</div></div>' +
+      '</div>' +
+      '<div class="grid md:grid-cols-2 gap-5">' +
+        '<div class="panel p-5"><h3 class="display text-lg mb-3">Mouvements de stock du jour</h3><table class="tbl"><tbody>' +
+          row_('Entrées (réceptions, achats locaux, cessions reçues)', d.entrees) + row_('Sorties de consommation', d.sorties) + row_('Cessions sorties', d.cessions_sortantes) +
+        '</tbody></table></div>' +
+        '<div class="panel p-5"><h3 class="display text-lg mb-3">Effectifs du jour</h3>' +
+        (d.effectifs.length ? '<table class="tbl"><thead><tr><th>Repas</th><th class="text-right">Prévus</th><th class="text-right">Servis</th></tr></thead><tbody>' +
+          d.effectifs.map(function (e) { return '<tr><td>' + esc(e.repas_type) + '</td><td class="text-right">' + esc(e.prevus) + '</td><td class="text-right">' + esc(e.servis) + '</td></tr>'; }).join('') + '</tbody></table>'
+          : '<p class="hint">Aucun effectif saisi pour cette date.</p>') + '</div>' +
+      '</div>';
+    if (d.sites.length > 1) $a('at-site').onchange = function (e) { renderJour({ site_id: e.target.value, date: $a('at-date').value }); };
+    $a('at-date').onchange = function (e) { renderJour({ site_id: d.site_id, date: e.target.value }); };
+  }
+  function row_(label, v) { return '<tr><td>' + label + '</td><td class="text-right">' + money(v.denrees + v.boissons + v.pde) + '</td></tr>'; }
+
+  // ───────────── Mois ─────────────
+  function renderMois() {
+    $a('at-panel').innerHTML = (canEdit ? '<div class="flex justify-end mb-4"><button class="btn btn-primary" id="m-new">Générer un attachement mensuel</button></div>' : '') +
+      '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Mois</th><th>Site</th><th class="text-right">Conso. réelle</th><th class="text-right">PRJ mensuel</th><th>Statut</th><th></th></tr></thead><tbody id="m-body"></tbody></table></div>';
+    if (canEdit) $a('m-new').onclick = newMonth;
+    $a('m-body').innerHTML = D.attachements.length ? D.attachements.map(function (a) {
+      return '<tr><td>' + esc(a.mois) + '</td><td>' + esc(a.site_nom) + '</td><td class="text-right">' + money(a.conso_reelle) + '</td><td class="text-right">' + (a.prj_mensuel === '' ? '—' : money(a.prj_mensuel)) + '</td><td>' + badge(a.statut) + '</td>' +
+        '<td class="text-right"><button class="btn btn-sm" data-a="' + esc(a.att_id) + '">Détail</button></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="text-center py-10 hint">Aucun attachement mensuel généré.</td></tr>';
+    document.querySelectorAll('#m-body [data-a]').forEach(function (b) { b.onclick = function () { detailMonth(D.attachements.find(function (a) { return a.att_id === b.dataset.a; })); }; });
+  }
+
+  function newMonth() {
+    const now = new Date(), defMois = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    const p = openModal({ title: 'Générer un attachement mensuel',
+      body: '<form class="grid gap-4 py-2" novalidate>' + uiSel('Site', 'g_site', D.sites.map(function (s) { return [s.site_id, s.nom]; }), D.sites[0] ? D.sites[0].site_id : '') +
+        uiFld('Mois', 'g_mois', defMois, { type: 'month' }) +
+        '<p class="hint">Régénérer un mois déjà existant (encore au statut Brouillon) recalcule et remplace ses chiffres.</p></form>',
+      footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-primary" id="g-save">Générer</button>' });
+    p.querySelector('[data-c2]').onclick = closeModal;
+    p.querySelector('#g-save').onclick = function (ev) {
+      uiGuard(ev.target, async function () {
+        await api('attachements.generateMonth', { site_id: p.querySelector('#g_site').value, mois: p.querySelector('#g_mois').value });
+        closeModal(); toast('Attachement mensuel généré.'); D = await api('attachements.bootstrap'); renderMois();
+      });
+    };
+  }
+
+  function detailMonth(a) {
+    const canValidate = canEdit && a.statut === 'BROUILLON';
+    const canComment = a.statut === 'BROUILLON';
+    const p = openModal({ title: 'Attachement ' + esc(a.mois) + ' — ' + esc(a.site_nom), wide: true,
+      body: '<div class="grid sm:grid-cols-2 gap-4 py-2 text-sm">' +
+        '<div><div class="hint">Stock initial</div><b>' + money(a.inventaire_initial) + '</b></div><div><div class="hint">Stock final</div><b>' + money(a.inventaire_final) + '</b></div>' +
+        '<div><div class="hint">Consommation réelle</div><b>' + money(a.conso_reelle) + '</b></div><div><div class="hint">Homme/mois</div><b>' + a.homme_mois + '</b></div>' +
+        '<div><div class="hint">PRJ mensuel</div><b>' + (a.prj_mensuel === '' ? '—' : money(a.prj_mensuel)) + '</b></div>' +
+        '<div><div class="hint">PRJ mois précédent</div><b>' + (a.prj_mois_precedent === '' ? '—' : money(a.prj_mois_precedent)) + '</b></div></div>' +
+        (a.decision_dop ? '<p class="mt-3"><span class="hint">Décision :</span> ' + esc(a.decision_dop) + '</p>' : '') +
+        (canComment ? '<div class="mt-4"><label class="label" for="c-com">Commentaire (intendant)</label><textarea class="input" id="c-com" rows="3">' + esc(a.commentaire_intendant) + '</textarea>' +
+          '<div class="text-right mt-2"><button class="btn btn-sm" id="c-save">Enregistrer le commentaire</button></div></div>'
+          : a.commentaire_intendant ? '<p class="mt-3"><span class="hint">Commentaire intendant :</span> ' + esc(a.commentaire_intendant) + '</p>' : ''),
+      footer: (canValidate ? uiFld('Décision', 'v-dec', '', { ph: 'Note de validation (facultatif)' }) + '<button class="btn btn-primary" id="v-approve">Valider (définitif)</button>' : '') + '<button class="btn" data-c2>Fermer</button>' });
+    p.querySelector('[data-c2]').onclick = closeModal;
+    const cs = p.querySelector('#c-save');
+    if (cs) cs.onclick = function (ev) { uiGuard(ev.target, async function () { await api('attachements.commentMonth', { att_id: a.att_id, commentaire: p.querySelector('#c-com').value }); toast('Commentaire enregistré.'); closeModal(); D = await api('attachements.bootstrap'); renderMois(); }); };
+    const va = p.querySelector('#v-approve');
+    if (va) va.onclick = async function () {
+      if (!(await ask('Valider définitivement cet attachement ? Il ne pourra plus être régénéré.', 'Valider'))) return;
+      uiGuard(va, async function () { await api('attachements.validateMonth', { att_id: a.att_id, decision_dop: p.querySelector('#v-dec').value }); closeModal(); toast('Attachement validé.'); D = await api('attachements.bootstrap'); renderMois(); });
+    };
+  }
+})();
+</script>

@@ -1,0 +1,41 @@
+<div id="rp-root">
+  <div class="mb-5"><h1 class="display text-2xl">Reporting</h1><p class="hint">Export des mouvements de stock, filtrable par site, famille de produits et période.</p></div>
+  <div class="panel p-5">
+    <div class="grid md:grid-cols-4 gap-4 mb-4">
+      <div><label class="label" for="rp-site">Site</label><select class="input" id="rp-site"></select></div>
+      <div><label class="label" for="rp-cat">Famille</label><select class="input" id="rp-cat"></select></div>
+      <div><label class="label" for="rp-start">Du</label><input class="input" id="rp-start" type="date"></div>
+      <div><label class="label" for="rp-end">Au</label><input class="input" id="rp-end" type="date"></div>
+    </div>
+    <button class="btn btn-primary" id="rp-go">Télécharger le CSV</button>
+    <p class="hint mt-2" id="rp-status"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  window.moduleInit = async function () {
+    const D = await api('reporting.bootstrap');
+    document.getElementById('rp-site').innerHTML = '<option value="">Tous les sites</option>' + D.sites.map(function (s) { return '<option value="' + esc(s.site_id) + '">' + esc(s.nom) + '</option>'; }).join('');
+    document.getElementById('rp-cat').innerHTML = '<option value="">Toutes les familles</option>' + D.categories.map(function (c) { return '<option value="' + esc(c.categorie_id) + '">' + esc(c.libelle) + '</option>'; }).join('');
+    const now = new Date(), first = new Date(now.getFullYear(), now.getMonth(), 1);
+    const iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    document.getElementById('rp-start').value = iso(first); document.getElementById('rp-end').value = todayIso();
+    document.getElementById('rp-go').onclick = go;
+  };
+
+  function go(ev) {
+    uiGuard(ev.target, async function () {
+      const status = document.getElementById('rp-status');
+      status.textContent = 'Préparation du fichier…';
+      const r = await api('reporting.export', { site_id: document.getElementById('rp-site').value, categorie_id: document.getElementById('rp-cat').value, start: document.getElementById('rp-start').value, end: document.getElementById('rp-end').value });
+      if (!r.count) { status.textContent = 'Aucun mouvement pour ces filtres.'; return; }
+      const blob = new Blob(['\ufeff' + r.csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'mouvements_' + document.getElementById('rp-start').value + '_' + document.getElementById('rp-end').value + '.csv';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      status.textContent = r.count + ' ligne(s) exportée(s).';
+    });
+  }
+})();
+</script>

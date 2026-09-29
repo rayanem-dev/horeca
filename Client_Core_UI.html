@@ -1,0 +1,164 @@
+<script>
+/* Noyau client : session, appels serveur, menu dynamique, chargement des modules. */
+const APP = { token: null, ctx: null, current: null };
+try { APP.token = sessionStorage.getItem('hm_tk'); } catch (e) {}
+function saveToken_() { try { if (APP.token) sessionStorage.setItem('hm_tk', APP.token); else sessionStorage.removeItem('hm_tk'); } catch (e) {} }
+
+const $ = function (s, r) { return (r || document).querySelector(s); };
+const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+function run_(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(new Error((e && e.message) || 'Erreur réseau')); });
+    r[fn].apply(r, args);
+  });
+}
+
+// Appel d'une action serveur ; renvoie les données ou lève une erreur lisible
+async function api(action, payload) {
+  const r = await run_('apiCall', APP.token, action, payload || {});
+  return unwrap_(r);
+}
+function unwrap_(r) {
+  if (r.ok) return r.data;
+  if (r.code === 'SESSION' || r.code === 'MUST_CHANGE') { showLogin(r.error); }
+  throw new Error(r.error || 'Erreur');
+}
+
+function toast(msg, kind) {
+  const t = document.createElement('div');
+  t.className = 'panel px-4 py-3 text-sm shadow-lg';
+  t.style.borderLeft = '4px solid ' + (kind === 'error' ? 'var(--danger)' : 'var(--sage)');
+  t.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(function () { t.remove(); }, kind === 'error' ? 7000 : 3500);
+}
+
+// ── Fenêtre modale ──
+function openModal(o) {
+  const p = $('#modal-panel');
+  p.style.maxWidth = o.wide ? '56rem' : '32rem';
+  p.innerHTML = '<div class="px-6 pt-5 pb-3 flex items-start justify-between gap-4"><h2 id="modal-title" class="display text-xl">' + esc(o.title) + '</h2>' +
+    '<button type="button" data-close class="btn btn-sm" aria-label="Fermer">Fermer</button></div>' +
+    '<div class="px-6 pb-2" data-body>' + o.body + '</div>' +
+    '<div class="px-6 py-4 flex flex-wrap gap-2 justify-end border-t" style="border-color:var(--line)" data-foot>' + (o.footer || '') + '</div>';
+  p.querySelector('[data-close]').onclick = closeModal;
+  $('#modal').classList.remove('hidden');
+  const f = p.querySelector('input,select,textarea'); if (f) f.focus();
+  return p;
+}
+function closeModal() { $('#modal').classList.add('hidden'); $('#modal-panel').innerHTML = ''; }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+function ask(message, okLabel) {
+  return new Promise(function (resolve) {
+    const p = openModal({ title: 'Confirmation', body: '<p class="py-2">' + esc(message) + '</p>',
+      footer: '<button type="button" class="btn" data-no>Annuler</button><button type="button" class="btn btn-primary" data-yes>' + esc(okLabel || 'Confirmer') + '</button>' });
+    p.querySelector('[data-no]').onclick = function () { closeModal(); resolve(false); };
+    p.querySelector('[data-close]').onclick = function () { closeModal(); resolve(false); };
+    p.querySelector('[data-yes]').onclick = function () { closeModal(); resolve(true); };
+  });
+}
+
+// ── Affichage login / application ──
+function showLogin(msg) {
+  APP.token = null; APP.ctx = null; saveToken_();
+  $('#view-app').classList.add('hidden'); $('#view-login').classList.remove('hidden'); closeModal();
+  window.resetLoginView && window.resetLoginView(msg);
+}
+async function doLogout() {
+  const t = APP.token; showLogin('');
+  try { await run_('apiLogout', t); } catch (e) {}
+}
+$('#btn-logout').onclick = doLogout;
+$('#btn-burger').onclick = function () { $('#sidebar').classList.toggle('hidden'); $('#sidebar').classList.toggle('fixed'); $('#sidebar').classList.toggle('inset-y-0'); $('#sidebar').classList.toggle('z-30'); };
+
+// Droit affiché côté navigateur : simple confort d'affichage, le serveur revérifie toujours
+function can(code) { return !!APP.ctx && APP.ctx.modules.some(function (m) { return m.code === code; }); }
+
+function enterApp(ctx) {
+  APP.ctx = ctx;
+  $('#view-login').classList.add('hidden'); $('#view-app').classList.remove('hidden');
+  $('#brand-name').textContent = ctx.entreprise.raison_sociale || 'Mon entreprise';
+  const lg = $('#brand-logo');
+  if (ctx.logo) { lg.src = ctx.logo; lg.classList.remove('hidden'); } else { lg.classList.add('hidden'); }
+  $('#user-name').textContent = ((ctx.user.prenom || '') + ' ' + ctx.user.nom).trim();
+  $('#user-role').textContent = ctx.user.role_label;
+  renderMenu();
+  const mods = ctx.modules.filter(function (m) { return m.type === 'module'; });
+  const first = mods.find(function (m) { return m.code === 'CONFIG'; }) || mods[0];
+  if (first) openModule(first.code);
+  else $('#content').innerHTML = '<p class="py-20 text-center text-stone-500">Aucun module ne vous est ouvert pour le moment. Contactez le Gérant.</p>';
+}
+
+function renderMenu() {
+  const groups = [], byGroup = {};
+  APP.ctx.modules.filter(function (m) { return m.type === 'module'; }).forEach(function (m) {
+    if (!byGroup[m.groupe]) { byGroup[m.groupe] = []; groups.push(m.groupe); }
+    byGroup[m.groupe].push(m);
+  });
+  $('#menu').innerHTML = groups.map(function (g) {
+    return '<div><div class="px-3 pb-1 text-xs" style="color:#8ea093">' + esc(g) + '</div>' +
+      byGroup[g].map(function (m) { return '<button class="nav-item" data-mod="' + esc(m.code) + '">' + esc(m.libelle) + '</button>'; }).join('') + '</div>';
+  }).join('');
+  document.querySelectorAll('#menu [data-mod]').forEach(function (b) { b.onclick = function () { openModule(b.dataset.mod); }; });
+  refreshBadges();
+}
+
+// Petits compteurs « à traiter » à côté du menu — jamais bloquant : une erreur ici reste silencieuse.
+async function refreshBadges() {
+  let counts;
+  try { counts = await api('notifications.counts'); } catch (e) { return; }
+  document.querySelectorAll('#menu [data-mod]').forEach(function (b) {
+    const existing = b.querySelector('.nav-badge'); if (existing) existing.remove();
+    const n = counts[b.dataset.mod];
+    if (n) { const sp = document.createElement('span'); sp.className = 'nav-badge'; sp.textContent = n; sp.setAttribute('aria-label', n + ' en attente'); b.appendChild(sp); }
+  });
+}
+
+async function openModule(code) {
+  const host = $('#content');
+  host.innerHTML = '<p class="py-20 text-center text-stone-500">Chargement…</p>';
+  document.querySelectorAll('#menu [data-mod]').forEach(function (b) { if (b.dataset.mod === code) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const m = APP.ctx.modules.find(function (x) { return x.code === code; });
+  $('#mobile-title').textContent = m ? m.libelle : '';
+  if (window.innerWidth < 1024) { $('#sidebar').classList.add('hidden'); $('#sidebar').classList.remove('fixed', 'inset-y-0', 'z-30'); }
+  try {
+    const r = unwrap_(await run_('apiView', APP.token, code));
+    APP.current = code;
+    window.moduleInit = null;
+    host.innerHTML = r.html;
+    host.querySelectorAll('script').forEach(function (old) { // les scripts injectés doivent être recréés pour s'exécuter
+      const n = document.createElement('script'); n.textContent = old.textContent; old.replaceWith(n);
+    });
+    if (window.moduleInit) await window.moduleInit({ canEdit: r.can_edit });
+    refreshBadges();
+  } catch (e) { host.innerHTML = '<p class="py-20 text-center" style="color:var(--danger)">' + esc(e.message) + '</p>'; }
+}
+
+// ── Helpers de formulaire partagés par les modules ──
+function uiFld(label, id, val, o) {
+  o = o || {};
+  return '<div class="' + (o.cls || '') + '"><label class="label" for="' + id + '">' + esc(label) + '</label><input class="input" id="' + id + '" type="' + (o.type || 'text') + '" value="' + esc(val) + '"' +
+    (o.type === 'number' ? ' min="0" step="any"' : '') + (o.list ? ' list="' + o.list + '"' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '>' + (o.hint ? '<p class="hint">' + esc(o.hint) + '</p>' : '') + '</div>';
+}
+function uiSel(label, id, opts, val, o) { // opts : [[valeur, libellé], …]
+  o = o || {};
+  return '<div class="' + (o.cls || '') + '"><label class="label" for="' + id + '">' + esc(label) + '</label><select class="input" id="' + id + '">' +
+    opts.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(val) ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('') + '</select></div>';
+}
+function uiChk(id, label, on) { return '<label class="flex items-center gap-2"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '> <span>' + esc(label) + '</span></label>'; }
+async function uiGuard(btn, fn) { if (btn) btn.disabled = true; try { await fn(); } catch (e) { toast(e.message, 'error'); } finally { if (btn) btn.disabled = false; } }
+function money(n) { return Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + ((APP.ctx && APP.ctx.entreprise.devise) || ''); }
+function dateFr(iso) { return iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : ''; }
+function todayIso() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function addDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+// Reprise de session au rechargement de la page
+(async function boot() {
+  if (!APP.token) return;
+  try { enterApp(await api('auth.context')); } catch (e) { showLogin(''); }
+})();
+</script>
