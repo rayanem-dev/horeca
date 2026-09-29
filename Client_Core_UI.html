@@ -118,8 +118,11 @@ async function refreshBadges() {
   });
 }
 
+// Chaque ouverture reçoit un numéro : si l'utilisateur clique sur un autre écran pendant qu'un premier charge encore,
+// la réponse tardive du premier est ignorée. Sans cela elle écrivait dans une page déjà remplacée
+// (« Cannot set properties of null ») et affichait cette erreur à la place du bon écran.
 async function openModule(code) {
-  const host = $('#content');
+  const seq = APP.nav = (APP.nav || 0) + 1, host = $('#content');
   host.innerHTML = '<p class="py-20 text-center text-stone-500">Chargement…</p>';
   document.querySelectorAll('#menu [data-mod]').forEach(function (b) { if (b.dataset.mod === code) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const m = APP.ctx.modules.find(function (x) { return x.code === code; });
@@ -127,6 +130,7 @@ async function openModule(code) {
   if (window.innerWidth < 1024) { $('#sidebar').classList.add('hidden'); $('#sidebar').classList.remove('fixed', 'inset-y-0', 'z-30'); }
   try {
     const r = unwrap_(await run_('apiView', APP.token, code));
+    if (seq !== APP.nav) return; // un autre écran a été demandé entre-temps
     APP.current = code;
     window.moduleInit = null;
     host.innerHTML = r.html;
@@ -134,8 +138,11 @@ async function openModule(code) {
       const n = document.createElement('script'); n.textContent = old.textContent; old.replaceWith(n);
     });
     if (window.moduleInit) await window.moduleInit({ canEdit: r.can_edit });
-    refreshBadges();
-  } catch (e) { host.innerHTML = '<p class="py-20 text-center" style="color:var(--danger)">' + esc(e.message) + '</p>'; }
+    if (seq === APP.nav) refreshBadges();
+  } catch (e) {
+    if (seq !== APP.nav) return; // erreur d'un écran déjà remplacé : sans intérêt pour l'utilisateur
+    host.innerHTML = '<p class="py-20 text-center" style="color:var(--danger)">' + esc(e.message) + '</p>';
+  }
 }
 
 // ── Helpers de formulaire partagés par les modules ──
