@@ -495,3 +495,68 @@ Attachement mensuel (équivalent de la feuille A13)
 | valide_par | → Users |
 | commentaire_intendant |  |
 | decision_dop |  |
+
+## Regles_Fournisseur  _(module 2, configuration)_
+Fournisseur habituel par famille ou par produit (le produit l'emporte sur la famille). Conservée par « Vider les données de test ».
+
+| Colonne | Clé |
+|---|---|
+| regle_id | PK |
+| portee | FAMILLE ou PRODUIT |
+| cible_id | → Categories ou Catalogue_Produits |
+| fournisseur_id | → Fournisseurs |
+| actif |  |
+
+## Bons_Commande  _(module 2)_
+Bon de commande fournisseur. Statuts : BROUILLON → COMMANDE → PARTIEL → RECU ; ou ANNULE (avant toute livraison), CLOS (reliquat abandonné). `famille_id` n'est renseigné que pour un bon regroupé par famille sans fournisseur.
+
+| Colonne | Clé |
+|---|---|
+| bc_id | PK |
+| numero | BC-000001 |
+| date |  |
+| fournisseur_id | → Fournisseurs |
+| famille_id | → Categories |
+| statut |  |
+| commentaire |  |
+| date_envoi |  |
+| achat_id | → Achats (créé à la réception) |
+| created_by | → Users |
+| updated_at |  |
+
+## Bons_Commande_Lignes  _(module 2)_
+Lignes d'un bon. `qte_recue` est le cumul reçu sur toutes les livraisons (reste = quantite − qte_recue).
+
+| Colonne | Clé |
+|---|---|
+| ligne_id | PK |
+| bc_id | → Bons_Commande |
+| produit_id | → Catalogue_Produits |
+| quantite |  |
+| prix_unitaire |  |
+| qte_recue |  |
+
+## Bons_Commande_Sources  _(module 2)_
+Traçabilité : quelle ligne de demande d'achat (donc quel site) est reprise dans quel bon. Une ligne de demande n'apparaît qu'une fois ; supprimer la source la remet « à commander ».
+
+| Colonne | Clé |
+|---|---|
+| source_id | PK |
+| bc_id | → Bons_Commande |
+| demande_id | → Demandes_Achat |
+| ligne_demande_id | → Demandes_Achat_Lignes |
+| produit_id | → Catalogue_Produits |
+| site_id | → Sites |
+| quantite |  |
+
+## Bons_Commande_Receptions  _(module 2)_
+Une ligne par livraison reçue sur un bon (un bon peut être livré en plusieurs fois). Chaque livraison crée un achat du Magasin Central.
+
+| Colonne | Clé |
+|---|---|
+| rec_id | PK |
+| bc_id | → Bons_Commande |
+| date |  |
+| achat_id | → Achats |
+| num_document | facture / BL fournisseur |
+| total |  |

@@ -23,7 +23,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   PORTAIL_SORTIES: 'Sorties_UI', PORTAIL_EFFECTIFS: 'Effectifs_UI', PORTAIL_PRJ: 'PRJ_UI',
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
-  DEMANDES_ACHAT: 'DemandesAchat_UI' };
+  DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -65,6 +65,18 @@ const ACTIONS_ = {
   'achats.cancel':        { admin: true, module: 'ACHATS', level: 'edit', fn: function (s, p) { return Achats_.cancel(s, p); } },
   'fournisseurs.save':    { module: 'ACHATS', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Fournisseurs_.save(s, p); } },
   'magasin.stock':        { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.stock(s); } },
+
+  // Bons de commande : prix fournisseurs partout, donc VOIR_PRIX_ACHAT exigé (comme le module Achats)
+  'bonsCommande.bootstrap': { module: 'BONS_COMMANDE', level: 'view', droit: 'VOIR_PRIX_ACHAT', fn: function (s) { return BonsCommande_.bootstrap(s); } },
+  'bonsCommande.generate':  { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.generate(s, p); } },
+  'bonsCommande.save':      { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.save(s, p); } },
+  'bonsCommande.remove':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.remove(s, p); } },
+  'bonsCommande.send':      { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.send(s, p); } },
+  'bonsCommande.reopen':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.reopen(s, p); } },
+  'bonsCommande.cancel':    { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.cancel(s, p); } },
+  'bonsCommande.close':     { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.close(s, p); } },
+  'bonsCommande.receive':   { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.receive(s, p); } },
+  'bonsCommande.saveRegle': { module: 'BONS_COMMANDE', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return BonsCommande_.saveRegle(s, p); } },
 
   // Commandes / Réceptions : bootstrap sans garde de module (accessible aux deux menus qui y mènent) ;
   // le service vérifie lui-même PORTAIL_* ou OPS_* selon Auth_.can_. Les actions d'écriture, elles, sont bien gardées.

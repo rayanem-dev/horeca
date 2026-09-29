@@ -39,6 +39,21 @@ const Stock_ = {
   }
 };
 
+// Bon de livraison prêt pour l'écran / l'impression. Les prix d'achat (avant majoration) restent réservés
+// à ceux qui ont le droit VOIR_PRIX_ACHAT : un intendant ne reçoit que les prix facturés au site.
+function blPublic_(s, b, blLignes, prods) {
+  const prix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view');
+  const out = { bl_id: b.bl_id, numero: b.numero, date: b.date, site_id: b.site_id, commande_id: b.commande_id, statut: b.statut, total_majore: b.total_majore,
+    lignes: blLignes.filter(function (l) { return l.bl_id === b.bl_id; }).map(function (l) {
+      const pr = prods[l.produit_id] || {};
+      const o = { ligne_id: l.ligne_id, bl_id: l.bl_id, produit_id: l.produit_id, code: pr.code, designation: pr.designation, unite: pr.unite, quantite: l.quantite, pu_majore: l.pu_majore, montant: l.montant };
+      if (prix) o.pu_achat = l.pu_achat;
+      return o;
+    }) };
+  if (prix) { out.total_achat = b.total_achat; out.taux_majoration = b.taux_majoration; }
+  return out;
+}
+
 function userName_(users, id) { const u = users.find(function (x) { return x.user_id === id; }); return u ? ((u.prenom || '') + ' ' + u.nom).trim() : ''; }
 
 // ─────────────── Commandes (expressions de besoin) ───────────────
@@ -53,6 +68,7 @@ const Commandes_ = {
     const users = Db_.all('Users'), lignes = Db_.all('Commandes_Lignes');
     const prods = {}; Db_.all('Catalogue_Produits').forEach(function (x) { prods[x.produit_id] = x; });
     const demandesAll = Db_.all('Demandes_Achat'), demandeLignesAll = Db_.all('Demandes_Achat_Lignes');
+    const livraisonsAll = Db_.all('Livraisons'), blLignesAll = Db_.all('Livraisons_Lignes');
     let commandes = Db_.all('Commandes');
     if (!opsView) commandes = commandes.filter(function (c) { return siteIds.indexOf(c.site_id) >= 0; });
     commandes = commandes.sort(function (a, b) { return String(b.date) < String(a.date) ? -1 : 1; }).slice(0, 200)
@@ -61,6 +77,7 @@ const Commandes_ = {
           site_nom: (sites.find(function (x) { return x.site_id === c.site_id; }) || {}).nom || c.site_id,
           demandeur_nom: userName_(users, c.demandeur_id), valide_par_nom: userName_(users, c.valide_par),
           lignes: lignes.filter(function (l) { return l.commande_id === c.commande_id; }),
+          livraisons: livraisonsAll.filter(function (b) { return b.commande_id === c.commande_id; }).map(function (b) { return blPublic_(s, b, blLignesAll, prods); }),
           demandes: demandesAll.filter(function (d) { return d.commande_id === c.commande_id; }).map(function (d) {
             return Object.assign({}, d, { lignes: demandeLignesAll.filter(function (l) { return l.demande_id === d.demande_id; })
               .map(function (l) { return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite }); }) });
@@ -200,7 +217,7 @@ const DemandesAchat_ = {
     const sites = {}; Db_.all('Sites').forEach(function (x) { sites[x.site_id] = x.nom; });
     const commandes = {}; Db_.all('Commandes').forEach(function (x) { commandes[x.commande_id] = x.numero; });
     const users = Db_.all('Users');
-    const lignes = Db_.all('Demandes_Achat_Lignes');
+    const lignes = Db_.all('Demandes_Achat_Lignes'), couverture = BonsCommande_.couverture_();
     const estimateLigne_ = function (l) {
       if (!showPrix) return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite, valeur_estimee: '' });
       const pr = prods[l.produit_id] || {};
@@ -212,7 +229,7 @@ const DemandesAchat_ = {
       .map(function (d) {
         const lignesD = lignes.filter(function (l) { return l.demande_id === d.demande_id; }).map(estimateLigne_);
         return Object.assign({}, d, { site_nom: sites[d.site_id] || d.site_id, commande_numero: commandes[d.commande_id] || d.commande_id,
-          approuve_par_nom: userName_(users, d.approuve_par), lignes: lignesD,
+          approuve_par_nom: userName_(users, d.approuve_par), lignes: lignesD, bons_commande: (couverture[d.demande_id] || {}).numeros || [],
           valeur_totale_estimee: showPrix ? round2_(lignesD.reduce(function (t, l) { return t + l.valeur_estimee; }, 0)) : '' });
       });
     return { isAdmin: s.role === 'ADMIN', showPrix: showPrix, demandes: list };
@@ -251,16 +268,15 @@ const Receptions_ = {
     const siteName = function (id) { return (sites.find(function (x) { return x.site_id === id; }) || {}).nom || id; };
     const blLignes = Db_.all('Livraisons_Lignes');
     const pending = Db_.all('Livraisons').filter(function (b) { return siteIds.indexOf(b.site_id) >= 0 && b.statut === 'EN_TRANSIT'; })
-      .map(function (b) {
-        return Object.assign({}, b, { site_nom: siteName(b.site_id),
-          lignes: blLignes.filter(function (l) { return l.bl_id === b.bl_id; }).map(function (l) { return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite }); }) });
-      });
-    const users = Db_.all('Users'), recLignes = Db_.all('Receptions_Lignes');
+      .map(function (b) { return Object.assign(blPublic_(s, b, blLignes, prods), { site_nom: siteName(b.site_id) }); });
+    const users = Db_.all('Users'), recLignes = Db_.all('Receptions_Lignes'), bls = Db_.all('Livraisons'), anos = Db_.all('Bons_Anomalies'), anoLignes = Db_.all('Bons_Anomalies_Lignes');
     const receptions = Db_.all('Receptions').filter(function (r) { return siteIds.indexOf(r.site_id) >= 0; })
       .sort(function (a, b) { return String(b.date) < String(a.date) ? -1 : 1; }).slice(0, 100)
       .map(function (r) {
-        return Object.assign({}, r, { site_nom: siteName(r.site_id), receptionnaire_nom: userName_(users, r.receptionnaire_id),
-          lignes: recLignes.filter(function (l) { return l.reception_id === r.reception_id; }).map(function (l) { return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation }); }) });
+        const bl = bls.find(function (x) { return x.bl_id === r.bl_id; }) || {}, ano = anos.find(function (x) { return x.reception_id === r.reception_id; });
+        return Object.assign({}, r, { site_nom: siteName(r.site_id), receptionnaire_nom: userName_(users, r.receptionnaire_id), bl_numero: bl.numero || '',
+          lignes: recLignes.filter(function (l) { return l.reception_id === r.reception_id; }).map(function (l) { return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite }); }),
+          bon_anomalie: ano ? Object.assign({}, ano, { lignes: anoLignes.filter(function (l) { return l.bon_id === ano.bon_id; }).map(function (l) { return Object.assign({}, l, { designation: (prods[l.produit_id] || {}).designation, unite: (prods[l.produit_id] || {}).unite }); }) }) : null });
       });
     return { opsView: opsView, pending: pending, receptions: receptions };
   },
@@ -301,7 +317,11 @@ const Receptions_ = {
       Db_.insertMany('Bons_Anomalies_Lignes', ecarts.map(function (e) { return { ligne_id: newId_('ANL'), bon_id: bonId, produit_id: e.produit_id, quantite: e.quantite, pu: e.pu, montant: e.montant }; }));
     }
     Db_.update('Livraisons', 'bl_id', bl.bl_id, { statut: 'RECEPTIONNEE' });
-    Db_.update('Commandes', 'commande_id', bl.commande_id, { statut: 'CLOTUREE' });
+    // Une commande « En cours » attend encore une suite (achat puis 2e expédition), et une autre livraison peut être en route :
+    // elle ne se clôture que lorsque plus rien n'est attendu.
+    const cmd = Db_.find('Commandes', function (x) { return x.commande_id === bl.commande_id; });
+    const autreEnRoute = Db_.all('Livraisons').some(function (x) { return x.commande_id === bl.commande_id && x.bl_id !== bl.bl_id && x.statut === 'EN_TRANSIT'; });
+    if (cmd && cmd.statut !== 'EN_COURS' && !autreEnRoute) Db_.update('Commandes', 'commande_id', bl.commande_id, { statut: 'CLOTUREE' });
     audit_(s, 'CREATE', 'Receptions', id, { bl: bl.bl_id, ecarts: ecarts.length });
     return { reception_id: id, ecarts: ecarts.length };
   }

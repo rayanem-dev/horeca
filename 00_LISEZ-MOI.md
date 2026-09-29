@@ -8,6 +8,7 @@
 | `Service.gs` | Utilitaires, couche d'accès Sheets `Db_`, service `Config_` (Module 1) |
 | `Achats.gs` | Services `Catalogue_`, `Fournisseurs_`, `Achats_` (Module 2) |
 | `Logistique.gs` | `Stock_` (solde calculé), `Commandes_`, `Receptions_` (Modules 3 et 4 : commandes → expédition → réception) |
+| `BonsCommande.gs` | `BonsCommande_` : bons de commande fournisseurs générés depuis les demandes d'achat approuvées (règles fournisseur, regroupement multi-sites, édition, réception → achat) |
 | `Exploitation.gs` | `Sorties_`, `Effectifs_`, `PRJ_` (Module 4 : sorties par repas, registre des effectifs, jauge PRJ en direct) |
 | `Inventaires.gs` | `Inventaires_` (comptage par famille, validation Opérations), `Cessions_` (transfert inter-sites) — Module 3 |
 | `Rapports.gs` | `Attachements_` (journalier en direct, mensuel par méthode inventaire), `Dashboard_` (KPI multi-sites, export CSV) — Module 5 |
@@ -27,6 +28,7 @@
 | `PRJ_UI.html` | Module 4 : jauge PRJ du jour (barre visuelle, écart à l'objectif) |
 | `Inventaires_UI.html` | Module 3 : inventaires — vue intendant (compter/soumettre) et vue Opérations (valider/rejeter), partagée entre `PORTAIL_INVENTAIRES` et `OPS_INVENTAIRES` |
 | `Cessions_UI.html` | Module 3 : cessions inter-sites (Opérations uniquement) |
+| `BonsCommande_UI.html` | Module 2 : bons de commande — à commander, bons éditables, règles fournisseur, réception |
 | `DemandesAchat_UI.html` | Module 3 : demandes d'achat (pénurie au Magasin Central) — approbation Gérant, visibilité Opérations/Achat |
 | `Attachements_UI.html` | Module 5 : attachement journalier (direct) et mensuel (génération/validation/commentaire) |
 | `Dashboard_UI.html` | Module 5 : tableau de bord consolidé du Gérant (PRJ moyen, conformité, stock, dettes) |
@@ -45,6 +47,54 @@ Deux codes de module peuvent pointer vers le même fichier de vue (ex. `PORTAIL_
 4. Importez `Catalogue_Produits.csv` : sélectionnez l'onglet `Catalogue_Produits` > Fichier > Importer > Importer > « Remplacer la feuille actuelle » (le CSV contient les mêmes en-têtes que l'onglet).
 5. Déployer > Nouveau déploiement > Application Web : exécuter en tant que **moi**, accès **tout le monde**. Après chaque modification du code, créez une nouvelle version du déploiement.
 6. Oubli du mot de passe admin : exécutez `resetAdminPassword()`.
+
+## Mise à jour v4 : bons de commande fournisseurs
+
+Une demande d'achat approuvée par le Gérant n'est plus une simple liste : le Service Achat la transforme
+en **bons de commande**.
+
+- **Regroupement multi-sites** : toutes les demandes approuvées (Alger, Oran…) sont additionnées par produit.
+- **Un bon par fournisseur** : chaque produit va chez son fournisseur habituel selon les **règles**
+  (onglet « Règles fournisseur ») — une règle par famille, avec des exceptions par produit. Une règle produit
+  l'emporte sur celle de sa famille. Sans règle, le bon est regroupé **par famille** (viandes, entretien…) et
+  vous choisissez le fournisseur dans le bon.
+- **Modifiable** : un bon en brouillon accepte l'ajout, la modification et la suppression de lignes, le
+  changement de fournisseur et de prix (proposés : dernier prix payé à ce fournisseur, sinon prix de référence).
+  On peut aussi créer un bon manuel.
+- **Cycle de vie** : Brouillon → Commandé (rouvrable) → Partiellement reçu → Reçu, ou Annulé / Clos.
+  « Réceptionner » saisit les quantités et prix réels de la livraison et crée l'**achat du Magasin Central**
+  (entrée en stock, règlement) : Opérations peut alors compléter la commande.
+- **Rien n'est commandé deux fois** : chaque ligne de demande n'est reprise que dans un seul bon. Retirer une
+  ligne, supprimer un brouillon ou annuler un bon remet les demandes concernées dans « À commander ».
+- Une pastille au menu indique le nombre de demandes approuvées qui attendent d'être commandées.
+- **Livraison incomplète** : le bon passe à « Partiellement reçu » et reste ouvert, avec le **reste à recevoir** par
+  ligne. « Réceptionner la suite » enregistre la livraison suivante (chaque livraison = un achat distinct, avec son
+  n° de facture) jusqu'à ce que tout soit reçu. Si le fournisseur ne livrera jamais le reste, « Clôturer le reliquat »
+  ferme le bon (statut Clos) ; le reliquat abandonné n'est alors plus suivi. Un bon partiellement reçu ne s'annule pas.
+  La pastille du menu compte aussi les bons partiels qui attendent leur suite.
+
+Mise à jour d'une installation existante :
+1. Remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Logistique.gs`, `Auth.gs`, `Bdd.gs` et toutes les vues `_UI.html` (l'impression touche la plupart d'entre elles).
+2. Ajoutez les nouveaux fichiers `BonsCommande.gs` et `BonsCommande_UI.html`.
+3. Exécutez `migrateV4` dans l'éditeur Apps Script (crée les 5 onglets et le module, donne le droit aux comptes Achat ;
+   sans effet si relancée). Pour un autre profil (ex. Opérations), accordez le module « Bons de commande » dans
+   Configuration → Utilisateurs et droits ; le droit « Voir les prix d'achat » est requis.
+4. Nouvelle version du déploiement.
+
+### Impression / PDF des documents
+
+Un bouton **Imprimer / PDF** figure sur : bon de commande fournisseur, commande (fiche), **bon de livraison**
+(depuis la commande et depuis « Réceptions »), **bon de réception**, **bon d'anomalie**, bon de cession, demande
+d'achat, fiche d'inventaire (et **fiche de comptage vierge** à remplir à la main), fiche d'achat, état du stock du
+Magasin Central, attachements journalier et mensuel. Chaque document reprend le logo et les mentions légales de
+l'entreprise (Configuration → Entreprise), un tableau, les totaux et des cases de signature.
+Le bouton ouvre la fenêtre d'impression du navigateur : choisissez une imprimante, ou **« Enregistrer au format PDF »**
+comme destination pour obtenir un fichier. Rien n'est stocké côté serveur.
+Un intendant n'a jamais accès aux prix d'achat : ses bons de livraison ne montrent que les prix facturés au site.
+Correctif lié : une commande « En cours » n'est plus clôturée dès la réception de sa première livraison.
+
+`Vider les données de test` efface désormais aussi les demandes d'achat et les bons de commande (les règles
+fournisseur, elles, sont de la configuration et sont conservées).
 
 ## Mise à jour v2 → v3 : demandes d'achat (expédition partielle)
 

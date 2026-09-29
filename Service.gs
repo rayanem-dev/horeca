@@ -282,6 +282,13 @@ const Notifications_ = {
     const out = {};
     if (Auth_.can_(s, 'OPS_COMMANDES', 'view')) out.OPS_COMMANDES = this.commandesATraiter_();
     if (Auth_.can_(s, 'DEMANDES_ACHAT', 'view')) out.DEMANDES_ACHAT = Db_.all('Demandes_Achat').filter(function (d) { return d.statut === 'EN_ATTENTE_APPROBATION'; }).length;
+    if (Auth_.can_(s, 'BONS_COMMANDE', 'view') && Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view')) {
+      try { // demandes approuvées pas encore reprises dans un bon ; silencieux tant que la migration v4 n'est pas faite
+        const ids = {}; BonsCommande_.pending_().forEach(function (l) { ids[l.demande_id] = true; });
+        const partiels = Db_.all('Bons_Commande').filter(function (b) { return b.statut === 'PARTIEL'; }).length; // livraisons incomplètes à suivre
+        out.BONS_COMMANDE = Object.keys(ids).length + partiels;
+      } catch (e) { /* onglets absents : pas de pastille */ }
+    }
     if (Auth_.can_(s, 'OPS_INVENTAIRES', 'view')) out.OPS_INVENTAIRES = Db_.all('Inventaires').filter(function (i) { return i.statut === 'SOUMIS'; }).length;
     if (Auth_.can_(s, 'PORTAIL_RECEPTIONS', 'view')) {
       const siteIds = Auth_.visibleSites_(s).map(function (x) { return x.site_id; });
