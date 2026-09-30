@@ -45,7 +45,7 @@
             : '<td class="text-right hint">' + n3(l.stock) + '</td><td class="text-right hint">' + n3(l.entrant) + '</td>') +
           '<td class="text-right font-semibold" style="color:' + (rouge ? 'var(--danger)' : 'var(--ok)') + '">' + (rouge ? n3(l.a_commander) + u : 'Couvert') + '</td><td>' + esc(dateFr(l.premier)) + '</td>' + (d.showPrix ? '<td class="text-right">' + (l.cout ? money(l.cout) : '') + '</td>' : '') + '</tr>';
       }).join('') : '<tr><td colspan="9" class="text-center py-10 hint">Aucun menu à venir sur cette période. Planifiez les menus dans « Menus et bons de sortie ».</td></tr>') + '</tbody></table></div>' +
-      (d.tous ? '<p class="hint mt-2">« À acheter » = manque des sites − stock du Magasin Central − bons de commande en cours.' + (B.aAcheterActif ? ' Ces quantités alimentent la liste « À commander » de l\'acheteur.' : ' Pour les proposer automatiquement dans « À commander », mettez « previsionnel_a_commander » à 1 (Configuration → Finance).') + '</p>' : '');
+      (d.tous ? '<p class="hint mt-2">« À acheter » = manque des sites − stock du Magasin Central − bons de commande en cours.' + (B.aAcheterActif ? ' Ces quantités alimentent la liste « À commander » de l\'acheteur.' : ' Cette proposition est désactivée : « previsionnel_a_commander » vaut 0 (Configuration → Finance).') + '</p>' : '');
     const relance = function () { besoins({ site_id: $p('pv-site').value, from: $p('pv-from').value, jours: $p('pv-jours').value }); };
     ['pv-site', 'pv-from', 'pv-jours'].forEach(function (id) { $p(id).onchange = relance; });
     $p('pv-pdf').onclick = function () {

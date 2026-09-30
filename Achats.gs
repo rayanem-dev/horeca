@@ -183,8 +183,28 @@ const Magasin_ = {
     const showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view'), pos = Stock_.positions();
     const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = c.libelle; });
     const produits = this.lignes_(pos['CENTRAL|'] || {}, Db_.all('Catalogue_Produits'), cats, showPrix);
-    return { showPrix: showPrix, produits: produits, alertes: produits.filter(function (p) { return p.etat === 'RUPTURE' || p.etat === 'SOUS_SEUIL'; }).length,
+    return { showPrix: showPrix, peutGlobal: !s.sites, produits: produits, alertes: produits.filter(function (p) { return p.etat === 'RUPTURE' || p.etat === 'SOUS_SEUIL'; }).length,
       valeur_totale: showPrix ? round2_(produits.reduce(function (t, p) { return t + p.valeur; }, 0)) : '' };
+  },
+  // Stock global réel = Magasin Central + chaque site actif, produit par produit (siège uniquement : les comptes de site ne voient que leur stock)
+  global(s) {
+    if (s.sites) fail_('La vue globale du stock est réservée au siège.');
+    const showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view'), pos = Stock_.positions(), self = this, prods = Db_.all('Catalogue_Produits');
+    const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = c.libelle; });
+    const sites = Auth_.visibleSites_(s).filter(function (x) { return toBool_(x.actif); });
+    const lieux = [{ cle: 'CENTRAL|', nom: 'Magasin Central' }].concat(sites.map(function (x) { return { cle: 'SITE|' + x.site_id, nom: x.nom }; }));
+    const par = lieux.map(function (l) { const m = {}; self.lignes_(pos[l.cle] || {}, prods, cats, showPrix).forEach(function (r) { m[r.produit_id] = r; }); return m; });
+    const produits = prods.filter(function (p) { return toBool_(p.actif); }).map(function (p) {
+      const qtes = par.map(function (m) { return m[p.produit_id] ? m[p.produit_id].quantite : 0; });
+      const total = round2_(qtes.reduce(function (t, q) { return t + q; }, 0));
+      const valeur = showPrix ? round2_(par.reduce(function (t, m) { return t + (m[p.produit_id] ? m[p.produit_id].valeur : 0); }, 0)) : '';
+      const seuil = p.seuil_alerte === '' || p.seuil_alerte == null ? '' : Number(p.seuil_alerte);
+      return { produit_id: p.produit_id, code: p.code, designation: p.designation, categorie: cats[p.categorie_id] || p.categorie_id, unite: p.unite,
+        quantites: qtes, total: total, seuil_alerte: seuil, etat: self.etat_(qtes[0], seuil), valeur: valeur };
+    }).filter(function (l) { return l.quantites.some(function (q) { return Math.abs(q) > 0.001; }) || Number(l.seuil_alerte) > 0; }).sort(function (a, b) { return a.code < b.code ? -1 : 1; });
+    const valeurs = par.map(function (m) { return showPrix ? round2_(Object.keys(m).reduce(function (t, k) { return t + m[k].valeur; }, 0)) : ''; });
+    return { showPrix: showPrix, date: today_(), lieux: lieux.map(function (l, i) { return { nom: l.nom, valeur: valeurs[i] }; }), produits: produits,
+      valeur_globale: showPrix ? round2_(valeurs.reduce(function (t, v) { return t + v; }, 0)) : '' };
   },
   // Données de l'export Excel : Magasin Central + chaque site visible, avec valeur globale
   exportData(s) {

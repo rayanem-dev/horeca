@@ -175,7 +175,7 @@ function ensureAttSheets_() {
   [['SAND', 'Sandwich'], ['COL', 'Collation'], ['FERIE', 'Spécial jours fériés (amélioré)']].forEach(function (t) {
     if (!Db_.find('Types_Repas', function (x) { return x.code === t[0]; })) Db_.insert('Types_Repas', { code: t[0], libelle: t[1], coeff_hj: 1, ordre: Db_.all('Types_Repas').length + 1, actif: true });
   });
-  [['horizon_previsionnel_j', 7, 'Horizon des besoins prévisionnels (jours)'], ['previsionnel_a_commander', 0, 'Ajouter les besoins des menus à venir à la liste « À commander » (1 = oui, 0 = non)']].forEach(function (x) {
+  [['horizon_previsionnel_j', 7, 'Horizon des besoins prévisionnels (jours)'], ['previsionnel_a_commander', 1, 'Ajouter les besoins des menus à venir à la liste « À commander » (1 = oui, 0 = non)']].forEach(function (x) {
     if (!Db_.find('Parametres', function (y) { return y.cle === x[0]; })) Db_.insert('Parametres', { cle: x[0], valeur: x[1], type: 'number', groupe: 'Exploitation', libelle: x[2] });
   });
   if (!Db_.find('Parametres', function (x) { return x.cle === 'seuil_ecart_sortie_pct'; })) Db_.insert('Parametres', { cle: 'seuil_ecart_sortie_pct', valeur: 5, type: 'number', groupe: 'Exploitation', libelle: 'Écart toléré entre la sortie de stock et la recette (%) : au-delà, un motif est obligatoire' });

@@ -68,29 +68,35 @@ const TEXT_COLS_ = /^(telephone|code|login|numero|num_.*|salt|password_hash|cle)
 
 // [code, libellé, type, groupe, ordre, admin_only]
 const MODULES_ = [
+  // 1. Pilotage
   ['DASHBOARD', 'Tableau de bord', 'module', 'Pilotage', 10, false],
-  ['CONFIG', 'Configuration', 'module', 'Administration', 20, true],
-  ['CATALOGUE', 'Catalogue produits', 'module', 'Magasin central', 30, false],
-  ['ACHATS', 'Achats fournisseurs', 'module', 'Magasin central', 31, false],
-  ['MAGASIN', 'Stock & dispatching', 'module', 'Magasin central', 32, false],
-  ['BONS_COMMANDE', 'Bons de commande', 'module', 'Magasin central', 33, false],
-  ['PAIEMENTS', 'Finances & paiements', 'module', 'Finance', 35, false],
-  ['OPS_COMMANDES', 'Traitement des commandes', 'module', 'Opérations', 40, false],
-  ['OPS_RECEPTIONS', 'Réceptions & litiges', 'module', 'Opérations', 41, false],
-  ['OPS_CESSIONS', 'Cessions inter-sites', 'module', 'Opérations', 42, false],
-  ['DEMANDES_ACHAT', 'Demandes d\'achat', 'module', 'Opérations', 44, false],
-  ['OPS_INVENTAIRES', 'Inventaires physiques', 'module', 'Opérations', 43, false],
-  ['PORTAIL_COMMANDES', 'Mes commandes', 'module', 'Mon site', 50, false],
-  ['PORTAIL_RECEPTIONS', 'Réceptions', 'module', 'Mon site', 51, false],
-  ['PORTAIL_SORTIES', 'Sortie libre', 'module', 'Mon site', 52, false],
-  ['PORTAIL_EFFECTIFS', 'Effectifs', 'module', 'Mon site', 53, false],
-  ['PORTAIL_INVENTAIRES', 'Inventaires', 'module', 'Mon site', 54, false],
-  ['PORTAIL_PRJ', 'Jauge PRJ', 'module', 'Mon site', 55, false],
-  ['MENUS', 'Menus et bons de sortie', 'module', 'Mon site', 56, false],
-  ['RECETTES', 'Recettes (fiches techniques)', 'module', 'Opérations', 45, false],
-  ['PREVISIONS', 'Prévisions et écarts', 'module', 'Opérations', 46, false],
-  ['ATTACHEMENTS', 'Attachements', 'module', 'Reporting', 60, false],
-  ['REPORTING', 'Reporting', 'module', 'Reporting', 61, false],
+  ['PREVISIONS', 'Prévisions et écarts', 'module', 'Pilotage', 11, false],
+  ['REPORTING', 'Reporting', 'module', 'Pilotage', 12, false],
+  // 2. Cuisine et menus (au site)
+  ['RECETTES', 'Recettes (fiches techniques)', 'module', 'Cuisine et menus', 20, false],
+  ['MENUS', 'Menus et bons de sortie', 'module', 'Cuisine et menus', 21, false],
+  ['PORTAIL_EFFECTIFS', 'Effectifs', 'module', 'Cuisine et menus', 22, false],
+  ['PORTAIL_SORTIES', 'Sortie libre', 'module', 'Cuisine et menus', 23, false],
+  ['PORTAIL_PRJ', 'Jauge PRJ', 'module', 'Cuisine et menus', 24, false],
+  // 3. Commandes et livraisons
+  ['PORTAIL_COMMANDES', 'Mes commandes (site)', 'module', 'Commandes et livraisons', 30, false],
+  ['OPS_COMMANDES', 'Traitement des commandes', 'module', 'Commandes et livraisons', 31, false],
+  ['PORTAIL_RECEPTIONS', 'Réceptions du site', 'module', 'Commandes et livraisons', 32, false],
+  ['OPS_RECEPTIONS', 'Réceptions et litiges', 'module', 'Commandes et livraisons', 33, false],
+  ['DEMANDES_ACHAT', 'Demandes d\'achat', 'module', 'Commandes et livraisons', 34, false],
+  ['OPS_CESSIONS', 'Cessions inter-sites', 'module', 'Commandes et livraisons', 35, false],
+  // 4. Achats et stock
+  ['CATALOGUE', 'Catalogue produits', 'module', 'Achats et stock', 40, false],
+  ['BONS_COMMANDE', 'Bons de commande', 'module', 'Achats et stock', 41, false],
+  ['ACHATS', 'Achats fournisseurs', 'module', 'Achats et stock', 42, false],
+  ['MAGASIN', 'Stock (central, sites, global)', 'module', 'Achats et stock', 43, false],
+  ['PORTAIL_INVENTAIRES', 'Inventaire du site', 'module', 'Achats et stock', 44, false],
+  ['OPS_INVENTAIRES', 'Inventaires physiques', 'module', 'Achats et stock', 45, false],
+  // 5. Clients et finance
+  ['ATTACHEMENTS', 'Attachements clients', 'module', 'Clients et finance', 60, false],
+  ['PAIEMENTS', 'Finances et paiements', 'module', 'Clients et finance', 61, false],
+  // 6. Administration
+  ['CONFIG', 'Configuration', 'module', 'Administration', 80, true],
   ['VOIR_PRIX_ACHAT', 'Voir les prix d\'achat fournisseurs', 'droit', 'Droits spécifiques', 90, false],
   ['VOIR_FINANCES', 'Voir règlements et dettes', 'droit', 'Droits spécifiques', 91, false],
   ['EXPORT_DONNEES', 'Exporter les reportings', 'droit', 'Droits spécifiques', 92, false]
@@ -333,6 +339,19 @@ function migrateV10() {
   Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
   Db_.all('Users').filter(function (u) { return roles.indexOf(u.role) >= 0; }).forEach(function (u) { ensurePerm_(u.user_id, 'PREVISIONS', false); });
   Logger.log('Migration v10 terminée : module Prévisions et écarts, droits de lecture pour Opération, Acheteur, DAF, Intendant et Chef cuisinier.');
+}
+
+// Migration v11 : menu regroupé par thème (Pilotage, Cuisine et menus, Commandes et livraisons, Achats et stock, Clients et finance, Administration),
+// stock global réel (Magasin Central + sites) et proposition des besoins des menus dans « À commander » activée par défaut.
+// À exécuter une seule fois ; sans effet sur les droits ni sur les données.
+function migrateV11() {
+  ensureAttSheets_();
+  MODULES_.forEach(function (m) {
+    if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
+    else Db_.update('Modules', 'code', m[0], { libelle: m[1], groupe: m[3], ordre: m[4] });
+  });
+  Db_.update('Parametres', 'cle', 'previsionnel_a_commander', { valeur: 1 });
+  Logger.log('Migration v11 terminée : ' + MODULES_.length + ' modules regroupés par thème ; « À commander » alimenté par les menus.');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

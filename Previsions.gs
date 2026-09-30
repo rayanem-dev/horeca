@@ -88,7 +88,7 @@ const Previsions_ = {
 
   // Produits à acheter selon les menus à venir, pour la liste « À commander » (option previsionnel_a_commander) : [{ produit_id, quantite }]
   aAcheter_() {
-    if (Number(param_('previsionnel_a_commander', 0)) !== 1) return [];
+    if (Number(param_('previsionnel_a_commander', 1)) !== 1) return [];
     const from = today_(), to = addDaysStr_(from, this.horizon_() - 1);
     const sites = Db_.all('Sites').filter(function (x) { return toBool_(x.actif); }).map(function (x) { return x.site_id; });
     const c = this.calcul_(sites, from, to, true);
@@ -98,7 +98,7 @@ const Previsions_ = {
   bootstrap(s) {
     const sites = Auth_.visibleSites_(s).filter(function (x) { return toBool_(x.actif); });
     return { sites: sites.map(function (x) { return { site_id: x.site_id, nom: x.nom }; }), central: !s.sites, horizon: this.horizon_(), showPrix: Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view') || Auth_.can_(s, 'VOIR_FINANCES', 'view'),
-      canOrder: Auth_.can_(s, 'PORTAIL_COMMANDES', 'edit'), aAcheterActif: Number(param_('previsionnel_a_commander', 0)) === 1 };
+      canOrder: Auth_.can_(s, 'PORTAIL_COMMANDES', 'edit'), aAcheterActif: Number(param_('previsionnel_a_commander', 1)) === 1 };
   },
 
   besoins(s, p) {

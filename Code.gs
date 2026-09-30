@@ -72,6 +72,7 @@ const ACTIONS_ = {
   'achats.cancel':        { admin: true, module: 'ACHATS', level: 'edit', fn: function (s, p) { return Achats_.cancel(s, p); } },
   'fournisseurs.save':    { module: 'ACHATS', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Fournisseurs_.save(s, p); } },
   'magasin.stock':        { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.stock(s); } },
+  'magasin.global':       { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.global(s); } },
   'magasin.export':       { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.exportData(s); } },
 
   // Bons de commande : prix fournisseurs partout, donc VOIR_PRIX_ACHAT exigé (comme le module Achats)
