@@ -77,7 +77,7 @@ async function boot(opt) {
   const run = c => vm.runInContext(c, ctx);
   run('setup()');
   if (opt.universel) {
-    T.Catalogue_Produits = CATALOGUE_UNIVERSEL.map((r, i) => ({ produit_id: 'PRD-' + String(i + 1).padStart(4, '0'), code: r[0], designation: r[1], designation_ar: '', categorie_id: r[2], sous_categorie: '', conservation: '', unite: r[3], conditionnement: '', grammage_ref_g: '', prix_reference: r[4], actif: true, seuil_alerte: '', qte_reappro: '' }));
+    T.Catalogue_Produits = CATALOGUE_UNIVERSEL.map((r, i) => ({ produit_id: 'PRD-' + String(i + 1).padStart(4, '0'), code: r[0], designation: r[1], designation_ar: '', categorie_id: r[2], sous_categorie: '', conservation: '', unite: r[3], conditionnement: '', grammage_ref_g: '', prix_reference: Math.round(r[4] * 100), actif: true, seuil_alerte: '', qte_reappro: '' }));
     ['VP-001', 'AG-001'].forEach(c => { const p = T.Catalogue_Produits.find(x => x.code === c); if (p) p.seuil_alerte = 50; });
   } else if (opt.catalogue !== false) { // catalogue réel du dépôt
     const rows = parseCsv(fs.readFileSync(path.join(ROOT, 'Catalogue_Produits.csv'), 'utf8')), h = rows[0];
@@ -86,9 +86,11 @@ async function boot(opt) {
   }
   if (opt.demo) {
     run('demoData()');
-    if (opt.universel) run(`Db_.update('Entreprise', 'ent_id', 'ENT', { raison_sociale: 'Société Démo Restauration', raison_sociale_ar: '', adresse: '12 rue des Cuisines, 00000 Ville', telephone: '+00 0 00 00 00 00', email: 'contact@exemple.com', rc: 'RC 000 000', identifiant_fiscal: 'NIF 000000', article_imposition: 'AI 0000', devise: 'EUR' })`);
+    if (opt.universel) run(`Db_.update('Entreprise', 'ent_id', 'ENT', { raison_sociale: 'Société Démo Restauration', raison_sociale_ar: '', adresse: '12 rue des Cuisines, 00000 Ville', telephone: '+00 0 00 00 00 00', email: 'contact@exemple.com', rc: 'RC 000 000', identifiant_fiscal: 'NIF 000000', article_imposition: 'AI 0000', devise: 'DZD' })`);
     else run(`Db_.update('Entreprise', 'ent_id', 'ENT', { raison_sociale: 'HORECA Algérie SARL', raison_sociale_ar: 'أوريكا الجزائر ش.ذ.م.م', adresse: 'Centre ville In Amenas, Local 01 — W. Illizi', telephone: '023 87 39 42', email: 'contact@horeca-dz.example', rc: '11/B/0602140 33/00', identifiant_fiscal: '001133060005530', article_imposition: '33060002470' })`);
   }
+  // Maintenance de la base : pas de vrai classeur en local, on simule l'état affiché par l'onglet « Base de données »
+  run(`Bdd_.sante = function () { return { sheets: [ { sheet: 'Mouvements_Stock', lignes: 18240, colonnes: 13, cellules: 262000, lignes_vides: 2410, colonnes_vides: 13 }, { sheet: 'Audit_Log', lignes: 9650, colonnes: 7, cellules: 130000, lignes_vides: 3100, colonnes_vides: 19 }, { sheet: 'Achats_Lignes', lignes: 4120, colonnes: 8, cellules: 66000, lignes_vides: 800, colonnes_vides: 18 }, { sheet: 'Attachements_Jour', lignes: 1800, colonnes: 10, cellules: 30000, lignes_vides: 200, colonnes_vides: 16 } ], cellules: 1900000, limite: 10000000, pourcent: 19, lourds: [], audit_lignes: 9650, etat: 'BON' }; }; Bdd_.listBackups = function () { return []; }`);
   // Le compte admin reçoit un mot de passe connu
   const salt = 'sel-admin'; run(`Db_.update('Users', 'login', 'admin', { salt: '${salt}', password_hash: Auth_.hash_('Admin@2026', '${salt}'), must_change_pw: false })`);
   return { T, ctx, run, call: (fn, ...args) => { ctx.__args = args; return run(fn + '.apply(null, __args)'); } };

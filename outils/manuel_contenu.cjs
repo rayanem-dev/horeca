@@ -9,7 +9,7 @@ const DEMO = 'Demo@2026';
 
 module.exports = {
   titre: 'Gestion de restauration multi-sites — Manuel utilisateur',
-  version: 'Version 14',
+  version: 'Version 15',
   intro: [
     'Ce manuel explique, pas à pas, comment utiliser l\'application au quotidien. Chaque chapitre indique qui utilise la fonction, où la trouver dans le menu, les étapes et les points d\'attention.',
     'Le menu de gauche est rangé par thème : Pilotage · Cuisine et menus · Commandes et livraisons · Achats et stock · Clients et finance · Qualité et suivi · Administration · Aide. Chacun ne voit que les modules auxquels il a droit.',
@@ -42,11 +42,12 @@ module.exports = {
 
     { id: 'configuration', titre: 'Configurer les sites, clients et utilisateurs', qui: ['Gérant'], menu: 'Administration → Configuration',
       but: 'Créer les sites avec leurs clients et effectifs contractuels, le personnel signataire, les utilisateurs et leurs droits.',
-      etapes: ['Onglet « Sites et personnel » → « Nouveau site » : code, nom, adresse, objectif PRJ.', 'Cochez au moins un client (ou saisissez-en un nouveau) : un site ne peut pas exister sans client.', 'Sous chaque client apparaît la grille « Nombre de personnes prévu au contrat » par repas : renseignez au moins un repas.', 'Ajoutez le personnel du site (responsable de base, chef, magasinier) et cochez « Signataire » : ces personnes seront proposées sur les documents.', 'Onglet « Utilisateurs et droits » → « Nouvel utilisateur » : rôle, sites (pour les rôles de site) et droits par module (Voir / Modifier). Un mot de passe temporaire est affiché une seule fois : notez-le.', 'Onglets « Finance », « Tarifs de vente » (prix par repas, site et client), « Apparence » (logo, couleurs) et « Base de données » (sauvegardes).'],
-      astuces: ['Le bouton « Appliquer le modèle du rôle » remet les droits par défaut du rôle.', 'Faites une sauvegarde (onglet Base de données) avant tout changement important.'],
+      etapes: ['Onglet « Sites et personnel » → « Nouveau site » : code, nom, adresse, objectif PRJ.', 'Cochez au moins un client (ou saisissez-en un nouveau) : un site ne peut pas exister sans client.', 'Sous chaque client apparaît la grille « Nombre de personnes prévu au contrat » par repas : renseignez au moins un repas.', 'Ajoutez le personnel du site (responsable de base, chef, magasinier) et cochez « Signataire » : ces personnes seront proposées sur les documents.', 'Onglet « Utilisateurs et droits » → « Nouvel utilisateur » : rôle, sites (pour les rôles de site) et droits par module (Voir / Modifier). Un mot de passe temporaire est affiché une seule fois : notez-le.', 'Onglets « Finance », « Tarifs de vente » (prix par repas, site et client), « Apparence » (logo, couleurs) et « Base de données » (sauvegardes, santé de la base et optimisation).'],
+      astuces: ['Le bouton « Appliquer le modèle du rôle » remet les droits par défaut du rôle.', 'Faites une sauvegarde (onglet Base de données) avant tout changement important.', 'Base de données → « Optimiser maintenant » (Gérant) : purge le journal d\'audit ancien, supprime les lignes vides et les lignes ou colonnes en excès. Utile une fois par mois quand la base grossit ; une sauvegarde de sécurité est prise avant.'],
       captures: [{ fichier: 'config-sites', legende: 'Configuration : sites, clients et personnel signataire', login: 'admin', pw: 'Admin@2026', menu: 'Configuration', clics: ['text=Sites et personnel'], attente: 700 },
         { fichier: 'config-site-form', legende: 'Nouveau site : clients servis et nombre de personnes prévu au contrat', login: 'admin', pw: 'Admin@2026', menu: 'Configuration', clics: ['text=Sites et personnel', '#site-new'], attente: 700 },
-        { fichier: 'config-users', legende: 'Utilisateurs et droits', login: 'admin', pw: 'Admin@2026', menu: 'Configuration', clics: ['text=Utilisateurs et droits'], attente: 700 }] },
+        { fichier: 'config-users', legende: 'Utilisateurs et droits', login: 'admin', pw: 'Admin@2026', menu: 'Configuration', clics: ['text=Utilisateurs et droits'], attente: 700 },
+        { fichier: 'config-bdd', legende: 'Base de données : santé, optimisation et sauvegardes', login: 'admin', pw: 'Admin@2026', menu: 'Configuration', clics: ['text=Base de données'], attente: 700 }] },
 
     { id: 'catalogue', titre: 'Catalogue produits et import Excel', qui: ['Gérant', 'DOP', 'DAF', 'Acheteur'], menu: 'Achats et stock → Catalogue produits',
       but: 'Tenir la liste unique des produits (familles, unités, noms en arabe, prix de référence, seuils d\'alerte) et la mettre à jour en Excel.',
@@ -139,8 +140,8 @@ module.exports = {
         { fichier: 'incident-fiche', legende: 'Fiche d\'un incident : cause et actions correctives', login: 'demo.rb1', menu: 'Incidents et réclamations', clics: ['[data-o]'], attente: 800 }] },
 
     { id: 'pertes', titre: 'Pertes et gaspillage', qui: ['Responsable de base', 'Chef', 'Magasinier', 'DOP', 'DAF (lecture)'], menu: 'Qualité et suivi → Pertes et gaspillage',
-      but: 'Déclarer ce qui est jeté ou perdu, avec son motif, pour maîtriser le coût matière.',
-      etapes: ['« Déclarer une perte » : date, produits, quantités et motif (périmé, détérioré, surproduction, retours assiettes, erreur de préparation, casse, autre — à préciser).', 'Enregistrez : le stock du site baisse, et le coût entre dans la consommation donc dans le PRJ.', 'L\'écran montre la valeur perdue, sa part de la consommation, et le détail par motif et par site.'],
+      but: 'Déclarer ce qui est jeté ou perdu — produits, mais aussi plats préparés non servis — avec son motif, pour maîtriser le coût matière.',
+      etapes: ['« Déclarer une perte » : date, produits, quantités et motif (périmé, détérioré, surproduction, retours assiettes, plat préparé non servi, erreur de préparation, casse, autre — à préciser).', 'Pour un plat préparé mais non servi, choisissez le plat (« PLAT - … ») et saisissez le nombre de portions : la valeur est calculée avec le coût par portion de sa recette.', 'Enregistrez : pour un produit, le stock du site baisse et le coût entre dans la consommation donc dans le PRJ ; pour un plat non servi, les denrées sont déjà comptées (bon de sortie du menu) : rien n\'est compté deux fois, la valeur alimente seulement l\'état du gaspillage.', 'L\'écran montre la valeur perdue, sa part de la consommation, et le détail par motif et par site.'],
       astuces: ['On ne peut pas perdre plus que le stock du site : une erreur se corrige par un inventaire.'],
       captures: [{ fichier: 'pertes', legende: 'Pertes et gaspillage', login: 'demo.dop', menu: 'Pertes et gaspillage', attente: 900 }] },
 

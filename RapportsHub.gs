@@ -156,9 +156,10 @@ const Hub_ = {
   r_pertes(s, f) {
     const self = this, prods = {}; Db_.all('Catalogue_Produits').forEach(function (x) { prods[x.produit_id] = x; });
     const money = f.showPrix || f.finance || Auth_.can_(s, 'PERTES', 'edit');
+    const recs = {}; Db_.all('Recettes').forEach(function (x) { recs[x.recette_id] = x.nom; });
     const rows = Db_.all('Pertes').filter(function (x) { return self.in_(f, x.date) && f.sites.indexOf(x.site_id) >= 0; }).sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; }).map(function (x) {
       const pr = prods[x.produit_id] || {};
-      return [String(x.date).slice(0, 10), f.names[x.site_id] || x.site_id, pr.designation || x.produit_id, pr.unite || '', Number(x.quantite), PERTE_MOTIFS_[x.motif] || x.motif, x.commentaire || ''].concat(money ? [Number(x.montant || 0)] : []).concat([userName_(f.users, x.saisi_par)]);
+      return [String(x.date).slice(0, 10), f.names[x.site_id] || x.site_id, x.recette_id ? 'Plat : ' + (recs[x.recette_id] || x.recette_id) : (pr.designation || x.produit_id), x.recette_id ? 'portion(s)' : (pr.unite || ''), Number(x.quantite), PERTE_MOTIFS_[x.motif] || x.motif, x.commentaire || ''].concat(money ? [Number(x.montant || 0)] : []).concat([userName_(f.users, x.saisi_par)]);
     });
     const cols = [{ h: 'Date', t: 'date' }, { h: 'Site', t: 'gras' }, { h: 'Produit' }, { h: 'Unité' }, { h: 'Quantité', t: 'qty' }, { h: 'Motif' }, { h: 'Commentaire' }].concat(money ? [{ h: 'Valeur', t: 'money' }] : [], [{ h: 'Saisi par' }]);
     return { cols: cols, rows: rows, totaux: money && rows.length ? [['', 'TOTAL', '', '', '', '', '', this.sum_(rows, 7), '']] : [] };

@@ -61,7 +61,7 @@ const SCHEMA_ = {
   "Caisse_Depenses": 'dep_id,caisse_id,site_id,date,fournisseur_id,fournisseur_nom,num_piece,achat_id,total,statut,resume,saisi_par,created_at',
   "Incidents": 'inc_id,numero,type,site_id,date,categorie,gravite,description,client_id,client_nom,declare_par,declare_nom,declare_poste,statut,cause,controle_note,clos_par,date_cloture,motif_renvoi,created_at',
   "Incidents_Actions": 'action_id,inc_id,action,responsable,echeance,statut,date_faite,resultat,created_at',
-  "Pertes": 'perte_id,date,site_id,produit_id,quantite,motif,commentaire,pu,montant,saisi_par,created_at',
+  "Pertes": 'perte_id,date,site_id,produit_id,quantite,motif,commentaire,pu,montant,saisi_par,created_at,recette_id',
   "Rapports_Jour": 'rj_id,site_id,date,statut,personnel_absent,absents_detail,commentaire,actions,redige_nom,redige_poste,transmis_par,date_transmission,snapshot_json,created_at,updated_at',
   "Att_Client_Jours": 'attc_id,date,site_id,client_id,statut,obs_client,obs_prestataire,sortie_extra,signe_client_nom,date_signature,signe_par,cree_par,updated_at,signe_client_qualite,presta_nom,presta_poste',
   "Att_Client_Lignes": 'ligne_id,attc_id,repas_type,nombre,prix_unitaire,montant,observation',
@@ -449,6 +449,8 @@ function addColumnsIfMissing_(sheetName, cols) {
   const headers = sh.getRange(1, 1, 1, lastCol).getValues()[0];
   const missing = cols.filter(function (c) { return headers.indexOf(c) < 0; });
   if (!missing.length) return;
+  if (sh.getMaxColumns() < lastCol + missing.length) sh.insertColumnsAfter(sh.getMaxColumns(), lastCol + missing.length - sh.getMaxColumns());
   sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing])
     .setFontWeight('bold').setBackground('#1f2a22').setFontColor('#ffffff');
+  Db_.flush_(sheetName);
 }

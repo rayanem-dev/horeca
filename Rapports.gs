@@ -184,6 +184,7 @@ function ensureAttSheets_() {
   // Signataires nominatifs (nom + poste) des documents : client et représentant du prestataire, demandeur du menu, magasinier
   addColumnsIfMissing_('Att_Client_Jours', ['signe_client_qualite', 'presta_nom', 'presta_poste']);
   addColumnsIfMissing_('Att_Client_Mois', ['client_signataire', 'client_qualite', 'presta_nom', 'presta_poste', 'date_signature_mois']);
+  addColumnsIfMissing_('Pertes', ['recette_id']);
   addColumnsIfMissing_('Menus', ['signe_nom', 'signe_poste', 'sorti_nom', 'sorti_poste']);
   ATT_SHEETS_VERIFIES_.ok = true;
 }

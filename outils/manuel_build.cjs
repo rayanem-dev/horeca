@@ -32,6 +32,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #d
 .toc a{color:#0a68a8;text-decoration:none}.toc li{margin:2px 0}
 @media print{.chap{break-inside:auto}h2{break-after:avoid}}`;
 
+const COPY = (function () { const m = /EDITEUR_ = \{ nom: '([^']+)', email: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'Service.gs'), 'utf8')); return '© ' + new Date().getFullYear() + ' ' + m[1] + ' · ' + m[2]; })();
 const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(C.titre)}</title><style>${css}</style></head><body><main>
 <div class="couv"><h1>${esc(C.titre)}</h1><p>${esc(C.version)} — édité le ${new Date().toLocaleDateString('fr-FR')}</p><p>Captures réalisées avec les données de démonstration de l'application.</p></div>
 ${C.intro.map(p => '<p>' + esc(p) + '</p>').join('')}
@@ -96,7 +97,7 @@ try {
     await p.goto('file://' + path.join(ROOT, 'manuel', 'Manuel_Utilisateur.htm'));
     await p.waitForTimeout(500);
     await p.pdf({ path: path.join(ROOT, 'manuel', 'Manuel_Utilisateur.pdf'), format: 'A4', printBackground: true, margin: { top: '14mm', bottom: '14mm', left: '12mm', right: '12mm' }, displayHeaderFooter: true,
-      headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Gestion de restauration multi-sites — Manuel utilisateur — page <span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
+      headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Gestion de restauration multi-sites — Manuel utilisateur — ' + COPY + ' — page <span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
     await b.close(); console.log('PDF écrit.');
   })();
 } catch (e) { console.log('PDF non généré :', e.message); }

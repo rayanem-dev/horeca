@@ -70,7 +70,10 @@ function demoData() {
   // Attachement journalier signé d'hier (deux signataires nominatifs)
   ins('Att_Client_Jours', { attc_id: D + 'AT1', date: hier, site_id: D + 'S1', client_id: D + 'C1', statut: 'SIGNE', obs_client: '', obs_prestataire: '', sortie_extra: '', signe_client_nom: 'Représentant du client', date_signature: hier, signe_par: D + 'U4', cree_par: D + 'U4', updated_at: now_(),
     signe_client_qualite: 'Responsable base de vie', presta_nom: 'Claire Martin', presta_poste: 'Responsable de base' });
-  [['PDJ', 118], ['DEJ', 195], ['DIN', 176]].forEach(function (l, k) { ins('Att_Client_Lignes', { ligne_id: D + 'ATL' + k, attc_id: D + 'AT1', repas_type: l[0], nombre: l[1], prix_unitaire: '', montant: 0, observation: '' }); });
+  [['PDJ', 118, 350], ['DEJ', 195, 900], ['DIN', 176, 800]].forEach(function (l, k) {
+    ins('Tarifs_Repas', { tarif_id: D + 'TR' + k, site_id: D + 'S1', client_id: D + 'C1', repas_type: l[0], prix_vente: l[2] });
+    ins('Att_Client_Lignes', { ligne_id: D + 'ATL' + k, attc_id: D + 'AT1', repas_type: l[0], nombre: l[1], prix_unitaire: l[2], montant: l[1] * l[2], observation: '' });
+  });
 
   // Commande du site en attente, caisse alimentée avec une dépense, incidents, perte, rapport quotidien
   ins('Commandes', { commande_id: D + 'CMD1', numero: 'CMD-DEMO-01', site_id: D + 'S1', date: today_(), statut: 'EN_ATTENTE', demandeur_id: D + 'U4', valide_par: '', date_validation: '', commentaire: 'Commande de démonstration', date_livraison: addDaysStr_(today_(), 2) });
@@ -92,6 +95,8 @@ function demoData() {
   const pp = P[2], pq = 2;
   ins('Pertes', { perte_id: D + 'PT1', date: hier, site_id: D + 'S1', produit_id: pp.produit_id, quantite: pq, motif: 'PERIME', commentaire: 'DLC dépassée', pu: pu(pp), montant: round2_(pq * pu(pp)), saisi_par: D + 'U6', created_at: now_() });
   ins('Mouvements_Stock', { mvt_id: D + 'M-P1', date: hier, lieu_type: 'SITE', site_id: D + 'S1', produit_id: pp.produit_id, type_mvt: 'SORTIE_CONSO', quantite: -pq, prix_unitaire: pu(pp), montant: -round2_(pq * pu(pp)), repas_type: '', doc_type: 'PERTE', doc_id: D + 'PT1' });
+  const pcost = Pertes_.coutPortion_(D + 'R1', Stock_.positions(), (function () { const m = {}; prods.forEach(function (x) { m[x.produit_id] = x; }); return m; })()) || 0;
+  ins('Pertes', { perte_id: D + 'PT2', date: hier, site_id: D + 'S1', produit_id: '', recette_id: D + 'R1', quantite: 12, motif: 'NON_SERVI', commentaire: 'Effectif du jour inférieur au prévu', pu: pcost, montant: round2_(12 * pcost), saisi_par: D + 'U6', created_at: now_() });
   ins('Rapports_Jour', { rj_id: D + 'RJ1', site_id: D + 'S1', date: hier, statut: 'TRANSMIS', personnel_absent: 2, absents_detail: '2 agents de service', commentaire: 'Journée normale', actions: 'Seuil de stock à réviser', redige_nom: 'Claire Martin', redige_poste: 'Responsable de base', transmis_par: D + 'U4', date_transmission: now_(),
     snapshot_json: JSON.stringify(RapportJour_.auto_(D + 'S1', hier)), created_at: now_(), updated_at: now_() });
   Logger.log('Démonstration créée : 2 sites (Site démo Nord, Site démo Sud), 8 comptes demo.* (mot de passe ' + DEMO_PW_ + '). Effacez avec demoClear().');

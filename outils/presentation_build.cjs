@@ -24,7 +24,7 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
     if (mode === 'fit') await src.resize(Math.round(w * 200), Math.round(h * 200)).png().toFile(out);
     else await src.resize(Math.round(w * 200), Math.round(h * 200), { fit: 'cover', position: 'top' }).png().toFile(out);
     s.addImage({ path: out, x, y, w, h, shadow: shadow(), ...o }); };
-  const foot = (s, n, dark) => s.addText('Gestion de restauration multi-sites  ·  ' + n, { x: M, y: Hh - 0.45, w: W - 2 * M, h: 0.3, fontFace: B, fontSize: 10, color: dark ? 'A9C3CC' : C.mute, margin: 0, isTextBox: true });
+  const foot = (s, n, dark) => s.addText('Gestion de restauration multi-sites  ·  © ' + new Date().getFullYear() + ' JawlaDev  ·  ' + n, { x: M, y: Hh - 0.45, w: W - 2 * M, h: 0.3, fontFace: B, fontSize: 10, color: dark ? 'A9C3CC' : C.mute, margin: 0, isTextBox: true });
   const iconRow = async (s, items, x, y, w, rowH, ic = C.green) => {
     for (let i = 0; i < items.length; i++) {
       const [name, head, txt] = items[i], yy = y + i * rowH;
@@ -162,7 +162,7 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
     s.addText('Prêt à voir vos sites\nau même endroit ?', { x: M, y: 2.0, w: 8, h: 2.2, fontFace: H, fontSize: 46, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
     s.addText('Démonstration en ligne, avec vos produits, vos sites et vos rôles.', { x: M, y: 4.4, w: 7.4, h: 0.9, fontFace: B, fontSize: 20, color: 'CFE3E9', margin: 0, valign: 'top', isTextBox: true });
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.5, w: 4.6, h: 0.75, fill: { color: C.amber }, rectRadius: 0.12 });
-    s.addText('contact@exemple.com', { x: M, y: 5.5, w: 4.6, h: 0.75, fontFace: B, fontSize: 20, bold: true, color: C.ink, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+    s.addText('rayanem@gmail.com', { x: M, y: 5.5, w: 4.6, h: 0.75, fontFace: B, fontSize: 20, bold: true, color: C.ink, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
     await shot(s, 'connexion', 8.5, 1.6, 4.2, 4.4); }
 
   await pres.writeFile({ fileName: '/tmp/deck/deck.pptx' });

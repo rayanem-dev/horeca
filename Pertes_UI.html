@@ -1,7 +1,7 @@
 <div id="pt-root">
   <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
     <div><h1 class="display text-2xl">Pertes et gaspillage</h1>
-      <p class="hint">Déclarez ce qui est jeté ou perdu (périmé, surproduction, retours assiettes, erreur de préparation…) avec son motif. Le stock du site baisse et le coût entre dans le PRJ.</p></div>
+      <p class="hint">Déclarez ce qui est jeté ou perdu (périmé, retours assiettes, erreur de préparation…) ou un plat préparé non servi, avec son motif. Un produit perdu fait baisser le stock du site et son coût entre dans le PRJ ; un plat non servi est chiffré à la portion selon sa recette (ses denrées sont déjà comptées dans le PRJ).</p></div>
     <div class="flex gap-2"><span id="pt-pdf-box"></span><button class="btn btn-primary hidden" id="pt-new">Déclarer une perte</button></div>
   </div>
   <div class="panel p-4 mb-4 flex flex-wrap items-end gap-3" id="pt-filtres"></div>
@@ -41,26 +41,29 @@
     });
   }
 
+  const platLib = function (x) { return 'PLAT - ' + x.nom + ' (portions)'; };
+
   async function saisie() {
     const sid = fSite || D.sites[0].site_id; let stock = await api('pertes.stock', { site_id: sid });
     const opts = Object.keys(D.motifs).map(function (k) { return '<option value="' + k + '">' + esc(D.motifs[k]) + '</option>'; }).join('');
     const m = openModal({ title: 'Déclarer une perte', wide: true,
-      body: '<datalist id="dl-ptprod">' + D.produits.map(function (x) { return '<option value="' + esc(x.code + ' - ' + x.designation) + '">'; }).join('') + '</datalist><div class="grid gap-3 py-2"><div class="grid sm:grid-cols-2 gap-3">' +
+      body: '<datalist id="dl-ptprod">' + D.produits.map(function (x) { return '<option value="' + esc(x.code + ' - ' + x.designation) + '">'; }).join('') + D.plats.map(function (x) { return '<option value="' + esc(platLib(x)) + '">'; }).join('') + '</datalist><div class="grid gap-3 py-2"><div class="grid sm:grid-cols-2 gap-3">' +
         (D.sites.length > 1 ? uiSel('Site', 'ps-site', D.sites.map(function (x) { return [x.site_id, x.nom]; }), sid) : '<input type="hidden" id="ps-site" value="' + esc(sid) + '">') + uiFld('Date', 'ps-date', todayIso(), { type: 'date' }) + '</div>' +
-        '<div id="ps-lines"></div><button class="btn btn-sm" id="ps-add" type="button">Ajouter un produit</button><p class="hint">Vous ne pouvez pas perdre plus que le stock du site. Le motif « Autre » demande une précision.</p></div>',
+        '<div id="ps-lines"></div><button class="btn btn-sm" id="ps-add" type="button">Ajouter un produit</button><p class="hint">Un produit ne peut pas dépasser le stock du site ; pour un plat préparé non servi, indiquez le nombre de portions. Le motif « Autre » demande une précision.</p></div>',
       footer: '<button class="btn" data-no>Annuler</button><button class="btn btn-primary" id="ps-ok">Enregistrer les pertes</button>' });
     const add = function () {
       const d = document.createElement('div'); d.className = 'grid grid-cols-12 gap-2 mb-2 ps-l';
-      d.innerHTML = '<div class="col-span-4"><input class="input" list="dl-ptprod" placeholder="Produit" data-p></div><div class="col-span-2"><input class="input text-right" type="number" min="0" step="any" placeholder="Qté" data-q></div><div class="col-span-3"><select class="input" data-m><option value="">Motif…</option>' + opts + '</select></div><div class="col-span-2"><input class="input" placeholder="Commentaire" data-c></div><div class="col-span-1"><button class="btn btn-sm" type="button" data-x aria-label="Retirer la ligne">×</button></div>';
-      d.querySelector('[data-x]').onclick = function () { d.remove(); }; d.querySelector('[data-p]').onchange = function (e) { const pr = D.produits.find(function (x) { return x.code + ' - ' + x.designation === e.target.value; }); d.querySelector('[data-q]').placeholder = pr ? 'Qté (stock ' + (stock[pr.produit_id] || 0) + ' ' + pr.unite + ')' : 'Qté'; };
+      d.innerHTML = '<div class="col-span-4"><input class="input" list="dl-ptprod" placeholder="Produit ou plat non servi" data-p></div><div class="col-span-2"><input class="input text-right" type="number" min="0" step="any" placeholder="Qté" data-q></div><div class="col-span-3"><select class="input" data-m><option value="">Motif…</option>' + opts + '</select></div><div class="col-span-2"><input class="input" placeholder="Commentaire" data-c></div><div class="col-span-1"><button class="btn btn-sm" type="button" data-x aria-label="Retirer la ligne">×</button></div>';
+      d.querySelector('[data-x]').onclick = function () { d.remove(); }; d.querySelector('[data-p]').onchange = function (e) { const pr = D.produits.find(function (x) { return x.code + ' - ' + x.designation === e.target.value; }); if (!pr && D.plats.some(function (x) { return platLib(x) === e.target.value; })) { d.querySelector('[data-q]').placeholder = 'Portions'; return; } d.querySelector('[data-q]').placeholder = pr ? 'Qté (stock ' + (stock[pr.produit_id] || 0) + ' ' + pr.unite + ')' : 'Qté'; };
       $p('ps-lines').appendChild(d);
     };
     add(); $p('ps-add').onclick = add; m.querySelector('[data-no]').onclick = closeModal;
     if ($p('ps-site').tagName === 'SELECT') $p('ps-site').onchange = async function (e) { stock = await api('pertes.stock', { site_id: e.target.value }); };
     $p('ps-ok').onclick = function (ev) { uiGuard(ev.target, async function () {
       const lignes = Array.prototype.map.call(m.querySelectorAll('.ps-l'), function (l) {
-        const v = l.querySelector('[data-p]').value.trim(), pr = D.produits.find(function (x) { return x.code + ' - ' + x.designation === v; });
-        if (!v && !l.querySelector('[data-q]').value) return null; if (!pr) throw new Error('Choisissez chaque produit dans la liste proposée.');
+        const v = l.querySelector('[data-p]').value.trim(), pr = D.produits.find(function (x) { return x.code + ' - ' + x.designation === v; }), pl = D.plats.find(function (x) { return platLib(x) === v; });
+        if (!v && !l.querySelector('[data-q]').value) return null; if (!pr && !pl) throw new Error('Choisissez chaque produit ou plat dans la liste proposée.');
+        if (pl) return { recette_id: pl.recette_id, quantite: l.querySelector('[data-q]').value, motif: l.querySelector('[data-m]').value, commentaire: l.querySelector('[data-c]').value };
         return { produit_id: pr.produit_id, quantite: l.querySelector('[data-q]').value, motif: l.querySelector('[data-m]').value, commentaire: l.querySelector('[data-c]').value };
       }).filter(Boolean);
       const r = await api('pertes.saisir', { site_id: $p('ps-site').value, date: $p('ps-date').value, lignes: lignes });

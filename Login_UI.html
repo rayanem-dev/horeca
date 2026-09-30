@@ -10,6 +10,7 @@
       <p class="mt-4 max-w-md" style="color:#d0e0ee">Suivez chaque commande jusqu'à l'attachement mensuel, et gardez le prix de revient journalier sous l'objectif.</p>
     </div>
     <div class="text-sm" style="color:#9fbbd2">Accès réservé aux utilisateurs enregistrés.</div>
+    <div id="lg-copy" class="text-xs mt-1" style="color:#9fbbd2" data-notranslate></div>
   </section>
 
   <section class="flex items-center justify-center p-6 relative">
@@ -60,7 +61,7 @@
   (function () {
     const B = window.BRAND || {}, nom = B.nom || B.produit || '';
     ['lg-logo', 'lg-logo-m'].forEach(function (id) { const im = $l(id); if (B.logo) { im.src = B.logo; im.alt = 'Logo ' + nom; } else im.parentNode.classList.add('hidden'); });
-    $l('lg-product').textContent = B.produit || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
+    $l('lg-copy').textContent = B.copyright || ''; $l('lg-product').textContent = B.produit || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
   })();
 
   $l('login-form').addEventListener('submit', async function (ev) {

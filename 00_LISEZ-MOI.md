@@ -310,3 +310,10 @@ plutôt qu'au coût moyen actuel.
 - Toutes les captures du manuel, l'aide intégrée (`Aide_UI.html`) et la présentation (`manuel/Presentation_Gestion_Restauration_Multi-sites.pptx`) utilisent des données de démonstration neutres : aucune marque, aucun client réel.
 - Revendre l'application : changer `PRODUIT_NOM_` (Service.gs), `LogoDefaut.gs` et `THEME_DEFAUT_`, puis lancer `node outils/manuel_captures.cjs` et `node outils/manuel_build.cjs` pour régénérer manuel + aide.
 - `outils/presentation_build.cjs` reconstruit la présentation (nécessite pptxgenjs, sharp, react-icons).
+
+## v15 — Dinar algérien, copyright, plats non servis, optimisation de la base
+- Devise : le défaut est le Dinar algérien (DZD, affiché « DA ») ; la démonstration, les captures et la présentation l'utilisent (prix du catalogue de démo en DA, tarifs de vente et attachement chiffrés).
+- Copyright : `EDITEUR_` dans `Service.gs` (nom + e-mail, une seule ligne à changer). Affiché sur la page de connexion, en bas du menu, sur chaque page des PDF, dans le manuel et la présentation (à changer aussi dans `outils/presentation_build.cjs`).
+- Pertes et gaspillage : on peut déclarer un **plat préparé non servi** (nombre de portions × coût par portion de la recette). Aucun mouvement de stock (les denrées sont déjà sorties avec le menu, donc déjà dans le PRJ) : pas de double comptage.
+- Performance : chaque onglet n'est lu qu'une fois par requête (cache d'exécution invalidé à chaque écriture) ; les onglets se agrandissent automatiquement.
+- Configuration → Base de données → **Santé et optimisation** : cellules utilisées / 10 millions, onglets les plus lourds, bouton « Optimiser maintenant » (purge du journal d'audit ancien, lignes vides, lignes/colonnes en excès ; sauvegarde de sécurité avant). « Vider » couvre aussi caisse, incidents, pertes, rapports quotidiens.

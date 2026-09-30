@@ -56,6 +56,9 @@ function genPassword_() {
 }
 // Nom du produit (affiché sous le nom de l'entreprise, dans l'onglet du navigateur et sur les PDF)
 const PRODUIT_NOM_ = 'Horeca Catering Multi-site';
+// Éditeur du logiciel (copyright affiché sur la connexion, le menu et les PDF) : à changer ici, une seule fois.
+const EDITEUR_ = { nom: 'JawlaDev', email: 'rayanem@gmail.com' };
+function copyright_() { return '© ' + new Date().getFullYear() + ' ' + EDITEUR_.nom + ' · ' + EDITEUR_.email; }
 // Thème par défaut (à adapter pour chaque client : voir PRODUIT_NOM_, LogoDefaut.gs et ce thème). Le Gérant les change dans Configuration → Apparence.
 const THEME_DEFAUT_ = { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' };
 function theme_() {
@@ -71,7 +74,7 @@ function branding_() {
   let ent = {}; try { ent = Db_.all('Entreprise')[0] || {}; } catch (e) {}
   let logo = ''; try { logo = Auth_.logo_(ent); } catch (e) {}
   let theme = THEME_DEFAUT_; try { theme = theme_(); } catch (e) {}
-  return { produit: PRODUIT_NOM_, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme };
+  return { produit: PRODUIT_NOM_, copyright: copyright_(), nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme };
 }
 function brandingJson_() {
   return JSON.stringify(branding_()).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -132,13 +135,26 @@ const Db_ = {
     if (typeof v === 'string' && !TEXT_COLS_.test(k) && /^[=+\-@]/.test(v)) return "'" + v;
     return v;
   },
-  all(name) {
+  // Cache de lecture limité à UNE exécution (les variables globales sont réinitialisées à chaque appel) :
+  // un même onglet n'est lu qu'une fois par requête, même si vingt fonctions le consultent.
+  // Toute écriture (ci-dessous, Bdd.gs, Setup.gs) l'invalide : voir flush_().
+  memo_: {},
+  flush_(name) { if (name) delete this.memo_[name]; else this.memo_ = {}; },
+  raw_(name) {
+    const hit = this.memo_[name]; if (hit) return hit;
     const sh = this.sheet_(name);
-    if (sh.getLastRow() < 2) return [];
-    const v = sh.getDataRange().getValues(), h = v.shift();
-    return v.filter(function (r) { return r.some(function (c) { return c !== ''; }); }).map(function (r) {
+    let out = { h: [], rows: [] };
+    if (sh.getLastRow() >= 2) {
+      const v = sh.getDataRange().getValues(), h = v.shift();
+      out = { h: h, rows: v.filter(function (r) { return r.some(function (c) { return c !== ''; }); }) };
+    } else if (sh.getLastColumn() > 0) out.h = this.headers_(sh);
+    this.memo_[name] = out; return out;
+  },
+  all(name) {
+    const c = this.raw_(name), tz = Session.getScriptTimeZone(), h = c.h;
+    return c.rows.map(function (r) {
       const o = {};
-      h.forEach(function (k, i) { o[k] = r[i] instanceof Date ? Utilities.formatDate(r[i], Session.getScriptTimeZone(), "yyyy-MM-dd'T'HH:mm:ss") : r[i]; }); // Date interdit vers le client ; heure locale pour ne pas décaler les jours
+      h.forEach(function (k, i) { o[k] = r[i] instanceof Date ? Utilities.formatDate(r[i], tz, "yyyy-MM-dd'T'HH:mm:ss") : r[i]; }); // Date interdit vers le client ; heure locale pour ne pas déc
       return o;
     });
   },
@@ -149,7 +165,9 @@ const Db_ = {
     this.locked_(function () {
       const sh = self.sheet_(name), h = self.headers_(sh);
       const rows = objs.map(function (o) { return h.map(function (k) { return self.safe_(k, o[k]); }); });
+      const besoin = sh.getLastRow() + rows.length - sh.getMaxRows(); if (besoin > 0) sh.insertRowsAfter(sh.getMaxRows(), besoin + 500); // grille agrandie si l'onglet est plein
       sh.getRange(sh.getLastRow() + 1, 1, rows.length, h.length).setValues(rows);
+      self.flush_(name);
     });
   },
   insert(name, obj) { this.insertMany(name, [obj]); },
@@ -162,6 +180,7 @@ const Db_ = {
         const row = v[r].slice();
         Object.keys(patch).forEach(function (k) { const i = h.indexOf(k); if (i >= 0) row[i] = self.safe_(k, patch[k]); });
         sh.getRange(r + 1, 1, 1, h.length).setValues([row]);
+        self.flush_(name);
         return true;
       }
       return false;
@@ -178,6 +197,7 @@ const Db_ = {
       const out = keep.concat(newObjs.map(function (o) { return h.map(function (k) { return self.safe_(k, o[k]); }); }));
       if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, h.length).clearContent();
       if (out.length) sh.getRange(2, 1, out.length, h.length).setValues(out);
+      self.flush_(name);
     });
   }
 };

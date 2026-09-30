@@ -238,6 +238,7 @@ function pdfDocument_(spec, ctx) {
   pages.forEach(function (pg, i) {
     ops = pg; hline(ML, PW - MR, PH - 34, 0.5, TRAIT);
     text(ML, PH - 22, legal, { size: 7.5, color: GRIS });
+    if (ctx.copyright) text(ML, PH - 12, ctx.copyright, { size: 6.5, color: GRIS });
     text(PW - MR, PH - 22, 'Édité le ' + dateFr(ctx.aujourdhui) + ' par ' + who.trim() + '  ·  Page ' + (i + 1) + '/' + pages.length, { size: 7.5, color: GRIS, align: 'right' });
   });
   return pdfAssemble_(pages.map(function (p) { return p.join('\n'); }), ctx.logo, title);
@@ -368,7 +369,7 @@ const pdfName_ = function (spec) { return String(spec.fichier || docFileName('DO
 // Génère le PDF du document et le télécharge sous son nom standardisé
 async function printDoc(spec) {
   try {
-    const bytes = pdfDocument_(spec, { entreprise: (APP.ctx && APP.ctx.entreprise) || {}, user: (APP.ctx && APP.ctx.user) || {}, logo: await logoJpeg_(), aujourdhui: todayIso() });
+    const bytes = pdfDocument_(spec, { entreprise: (APP.ctx && APP.ctx.entreprise) || {}, user: (APP.ctx && APP.ctx.user) || {}, logo: await logoJpeg_(), aujourdhui: todayIso(), copyright: (window.BRAND || {}).copyright || '' });
     const name = pdfName_(spec);
     saveBlob_(new Blob([bytes], { type: 'application/pdf' }), name);
     toast('PDF téléchargé : ' + name);

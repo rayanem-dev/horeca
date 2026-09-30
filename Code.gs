@@ -56,6 +56,8 @@ const ACTIONS_ = {
   'bdd.stats':        { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Bdd_.stats(s); } },
   'bdd.backup':       { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.backup(s, p); } },
   'bdd.listBackups':  { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Bdd_.listBackups(s); } },
+  'bdd.sante':        { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Bdd_.sante(s); } },
+  'bdd.optimiser':    { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.optimiser(s, p); } },
   'bdd.clear':        { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.clear(s, p); } },
   'bdd.restore':      { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.restore(s, p); } },
 

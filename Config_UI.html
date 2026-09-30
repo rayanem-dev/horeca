@@ -465,12 +465,28 @@
   // ───────────── Base de données ─────────────
   function viewBdd() {
     panel().innerHTML = '<div class="panel p-6 text-center hint">Chargement…</div>';
-    Promise.all([api('bdd.stats'), api('bdd.listBackups')]).then(function (r) { renderBdd(r[0], r[1]); })
+    Promise.all([api('bdd.stats'), api('bdd.listBackups'), api('bdd.sante')]).then(function (r) { renderBdd(r[0], r[1], r[2]); })
       .catch(function (e) { toast(e.message, 'error'); });
   }
 
-  function renderBdd(stats, backups) {
+  const nbf = function (v) { return Number(v).toLocaleString('fr-FR'); };
+  function santeHtml(x) {
+    const ok = x.etat === 'BON', top = x.sheets.slice(0, 6);
+    return '<div class="panel p-6 mb-4"><h2 class="display text-lg mb-1">Santé et optimisation de la base</h2>' +
+      '<p class="hint mb-3">Google Sheets accepte 10 millions de cellules par classeur et ralentit quand les onglets grossissent. L\'application ne lit chaque onglet qu\'une seule fois par requête ; l\'optimisation retire ce qui alourdit inutilement le classeur, sans toucher à vos données métier.</p>' +
+      '<div class="flex flex-wrap items-center gap-3 mb-3"><span class="badge" style="' + (ok ? '' : 'background:#f6e7c8;color:#7a5410') + '">' + (ok ? 'Base en bonne santé' : 'À optimiser') + '</span>' +
+      '<span>' + nbf(x.cellules) + ' cellules utilisées sur ' + nbf(x.limite) + ' (<b>' + x.pourcent.toLocaleString('fr-FR') + ' %</b>)</span><span class="hint">Journal d\'audit : ' + nbf(x.audit_lignes) + ' ligne(s)</span></div>' +
+      '<div class="overflow-x-auto mb-4"><table class="tbl"><thead><tr><th>Onglet le plus volumineux</th><th class="text-right">Lignes</th><th class="text-right">Cellules</th><th class="text-right">Lignes / colonnes vides en excès</th></tr></thead><tbody>' +
+      top.map(function (t) { return '<tr><td>' + esc(t.sheet) + '</td><td class="text-right">' + nbf(t.lignes) + '</td><td class="text-right">' + nbf(t.cellules) + '</td><td class="text-right">' + nbf(t.lignes_vides) + ' / ' + t.colonnes_vides + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      (x.lourds.length ? '<p class="mb-3" style="color:#8a2a17">Onglet(s) de plus de 20 000 lignes : ' + esc(x.lourds.join(', ')) + '. Créez une sauvegarde de l\'année écoulée puis videz l\'historique ancien.</p>' : '') +
+      '<div class="flex flex-wrap items-end gap-3"><div style="width:14rem"><label class="label" for="opt-j">Garder le journal d\'audit (jours)</label><input class="input" id="opt-j" type="number" min="30" value="180"></div>' +
+      '<button class="btn btn-primary" id="b-opt">Optimiser maintenant</button></div>' +
+      '<p class="hint mt-2">Une sauvegarde de sécurité est créée avant. Purge du journal ancien, suppression des lignes vides et des lignes / colonnes en excès.</p></div>';
+  }
+
+  function renderBdd(stats, backups, sante) {
     panel().innerHTML =
+      santeHtml(sante) +
       '<div class="panel p-6 mb-4">' +
         '<h2 class="display text-lg mb-1">Sauvegardes</h2>' +
         '<p class="hint mb-4">Une sauvegarde duplique l\'intégralité du classeur dans le Drive du compte qui a déployé l\'application — la façon la plus fiable de tout récupérer en cas de problème.</p>' +
@@ -493,6 +509,9 @@
         '<td><button class="btn btn-sm" data-restore="' + esc(b.id) + '" data-name="' + esc(b.name) + '">Restaurer</button></td></tr>';
     }).join('') : '<tr><td colspan="4" class="text-center py-6 hint">Aucune sauvegarde pour le moment.</td></tr>';
 
+    document.getElementById('b-opt').onclick = function (ev) {
+      uiGuard(ev.target, async function () { const r = await api('bdd.optimiser', { jours_audit: document.getElementById('opt-j').value }); toast('Optimisation terminée : ' + nbf(r.audit_purge) + ' ligne(s) de journal purgée(s), ' + nbf(r.cellules_avant - r.cellules_apres) + ' cellule(s) libérée(s).'); viewBdd(); });
+    };
     document.getElementById('b-new').onclick = function (ev) {
       uiGuard(ev.target, async function () { const r = await api('bdd.backup'); toast('Sauvegarde créée : ' + r.name); viewBdd(); });
     };
