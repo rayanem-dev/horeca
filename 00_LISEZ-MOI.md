@@ -126,6 +126,13 @@ L'onglet **Attachements** compte maintenant deux choses : les **attachements cli
 - **Entreprise.** Nouveau champ « Raison sociale en arabe » (Configuration → Entreprise), imprimé en en-tête des attachements.
 - **Mise à jour :** remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs` et les vues `Attachements_UI.html`, `Config_UI.html`, `Dashboard_UI.html`, `Export_UI.html`. Exécutez **`migrateV6`** une fois (crée les 4 onglets, donne les droits d'édition Attachements à la Cellule Opération, au DAF et à l'Intendant), puis créez une nouvelle version du déploiement.
 
+### Import du catalogue : codes inconnus, familles, unités (v14b)
+- Un **code absent de la base** n'est plus une erreur : le produit est retrouvé par son nom, sinon **créé avec le code du fichier** (case « Créer les produits absents » cochée).
+- Le **changement de famille** par import est permis (le code du produit est conservé).
+- Abréviations d'unités acceptées : GR → G, LT → L, PCE → U, BOITE → BTE…
+- Un produit **sans code** reçoit le prochain code libre de sa famille, sans jamais reprendre un code du fichier.
+- **Mise à jour :** remplacez `Achats.gs` ; nouveau déploiement.
+
 ### Incidents, rapport quotidien, pertes, aide, démonstration (v14)
 - **Incidents et réclamations** (module `INCIDENTS`, groupe *Qualité et suivi*) : chaîne du manuel *problème → cause → action → responsable → échéance → contrôle*. Un incident passe Ouvert → Action en cours → À contrôler → Clos. Actions en retard signalées ; le contrôle est fait par la Cellule Opération, le Superviseur ou le Gérant (le responsable de base ne clôt que les incidents mineurs). Fiche PDF.
 - **Pertes et gaspillage** (module `PERTES`) : sortie de stock avec motif obligatoire (périmé, détérioré, surproduction, retours assiettes, erreur de préparation, casse, autre à préciser). Le coût entre dans la consommation donc dans le **PRJ**, les attachements et le tableau de bord ; états par motif et par site, part de la consommation.

@@ -97,7 +97,9 @@ const Catalogue_ = {
       return pr.length === 1 ? pr[0] : null;
     };
     const famillesTxt = function () { return cats.map(function (c) { return c.libelle; }).join(' / '); };
-    const findUnite = function (v) { const n = catNorm_(v); return unites.find(function (u) { return catNorm_(u.code) === n || catNorm_(u.libelle) === n; }); };
+    // Abréviations courantes acceptées : GR → G, LT → L, PCE/PIECE → U, BOITE → BTE…
+    const ALIAS_UNITE = { gr: 'g', grs: 'g', gramme: 'g', kgs: 'kg', kilo: 'kg', lt: 'l', ltr: 'l', litres: 'l', pce: 'u', pc: 'u', piece: 'u', pieces: 'u', unites: 'u', boite: 'bte', boites: 'bte', paq: 'pqt', paquets: 'pqt', ctn: 'crt', cartons: 'crt' };
+    const findUnite = function (v) { let n = catNorm_(v); n = ALIAS_UNITE[n] || n; return unites.find(function (u) { return catNorm_(u.code) === n || catNorm_(u.libelle) === n; }); };
     const nombre = function (v, label) {
       if (v === '' || v == null) return '';
       const n = Number(String(v).replace(/\s/g, '').replace(',', '.'));
@@ -109,6 +111,9 @@ const Catalogue_ = {
     tous.forEach(function (x) { parCode[catNorm_(x.code)] = x; (parNom[catNorm_(x.designation)] = parNom[catNorm_(x.designation)] || []).push(x); });
     const seq = {}; cats.forEach(function (c) { seq[c.categorie_id] = nextSeq_(tous.filter(function (x) { return x.categorie_id === c.categorie_id; }), 'code', c.code + '-') - 1; });
     let idSeq = nextSeq_(tous, 'produit_id', 'PRD-') - 1;
+    // Codes déjà donnés dans le fichier : un code généré pour un produit sans code ne doit jamais les reprendre
+    const reserves = {}; lignes.forEach(function (l) { if (str_(l.code)) reserves[catNorm_(str_(l.code))] = true; });
+    const codeLibre = function (c) { let n = (seq[c.categorie_id] || 0) + 1, cd = c.code + '-' + pad_(n, 3); while (parCode[catNorm_(cd)] || reserves[catNorm_(cd)]) { n++; cd = c.code + '-' + pad_(n, 3); } seq[c.categorie_id] = n - 1; return cd; };
     const sortie = [], out = [], vus = {}; let modifies = 0, nouveaux = 0, inchanges = 0, erreurs = 0, ignores = 0;
     const CH = [['designation_ar', 'Désignation (arabe)'], ['sous_categorie', 'Sous-famille'], ['conservation', 'Conservation'], ['conditionnement', 'Conditionnement'], ['grammage_ref_g', 'Grammage (g)'],
       ['prix_reference', 'Prix de référence'], ['seuil_alerte', 'Seuil d\'alerte'], ['qte_reappro', 'Qté de réappro']];
@@ -118,8 +123,13 @@ const Catalogue_ = {
       if (!g('code') && !g('designation')) return; // ligne vide
       try {
         let x = null;
-        if (g('code')) { x = parCode[catNorm_(g('code'))]; if (!x) throw new Error('Code inconnu : ' + g('code')); }
-        else {
+        let codeDonne = '';
+        if (g('code')) {
+          x = parCode[catNorm_(g('code'))];
+          // Code absent de la base : on cherche le produit par son nom, sinon c'est un nouveau produit qui garde le code du fichier
+          if (!x) { if (!g('designation')) throw new Error('Code inconnu : ' + g('code') + ' (et pas de désignation pour le créer)'); codeDonne = g('code'); }
+        }
+        if (!x) {
           const fam = g('categorie') ? findCat(g('categorie')) : null; if (g('categorie') && !fam) throw new Error('Famille inconnue : ' + g('categorie') + ' (familles existantes : ' + famillesTxt() + ')');
           const cand = (parNom[catNorm_(g('designation'))] || []).filter(function (c) { return !fam || c.categorie_id === fam.categorie_id; });
           if (cand.length > 1) throw new Error('Plusieurs produits portent ce nom : indiquez le code ou la famille.');
@@ -136,7 +146,7 @@ const Catalogue_ = {
             if (Db_.all('Catalogue_Produits').some(function (y) { return y.produit_id !== x.produit_id && y.categorie_id === x.categorie_id && catNorm_(y.designation) === catNorm_(g('designation')); })) throw new Error('Ce nom existe déjà dans la famille.');
             set('designation', 'Désignation', g('designation'));
           }
-          if (g('categorie')) { const c = findCat(g('categorie')); if (!c) throw new Error('Famille inconnue : ' + g('categorie') + ' (familles existantes : ' + famillesTxt() + ')'); if (c.categorie_id !== x.categorie_id) throw new Error('Changer de famille n\'est pas possible par import.'); }
+          if (g('categorie')) { const c = findCat(g('categorie')); if (!c) throw new Error('Famille inconnue : ' + g('categorie') + ' (familles existantes : ' + famillesTxt() + ')'); if (c.categorie_id !== x.categorie_id) set('categorie_id', 'Famille', c.categorie_id); } // le code du produit est conservé
           if (g('unite')) { const u = findUnite(g('unite')); if (!u) throw new Error('Unité inconnue : ' + g('unite') + ' (unités existantes : ' + unites.map(function (u) { return u.code; }).join(', ') + ')'); set('unite', 'Unité', u.code); }
           ['designation_ar', 'sous_categorie', 'conservation', 'conditionnement'].forEach(function (k) { if (g(k)) set(k, CH.find(function (c) { return c[0] === k; })[1], g(k)); });
           [['grammage_ref_g', 'Grammage (g)'], ['seuil_alerte', 'Seuil d\'alerte'], ['qte_reappro', 'Qté de réappro']].forEach(function (c) { const v = nombre(l[c[0]], c[1]); if (v !== '') set(c[0], c[1], v); });
@@ -149,11 +159,11 @@ const Catalogue_ = {
           const c = findCat(g('categorie')); if (!c) throw new Error(g('categorie') ? 'Famille inconnue : ' + g('categorie') + ' (familles existantes : ' + famillesTxt() + ')' : 'Famille obligatoire pour créer un produit.');
           const u = g('unite') ? findUnite(g('unite')) : findUnite('U'); if (!u) throw new Error('Unité inconnue : ' + g('unite') + ' (unités existantes : ' + unites.map(function (u) { return u.code; }).join(', ') + ')');
           res.designation = g('designation');
-          const nv = { produit_id: 'PRD-' + pad_(idSeq + 1, 4), code: c.code + '-' + pad_((seq[c.categorie_id] || 0) + 1, 3), designation: g('designation'), designation_ar: g('designation_ar'), categorie_id: c.categorie_id,
+          const nv = { produit_id: 'PRD-' + pad_(idSeq + 1, 4), code: codeDonne || codeLibre(c), designation: g('designation'), designation_ar: g('designation_ar'), categorie_id: c.categorie_id,
             sous_categorie: g('sous_categorie'), conservation: g('conservation'), unite: u.code, conditionnement: g('conditionnement'), grammage_ref_g: nombre(l.grammage_ref_g, 'Grammage (g)'),
             prix_reference: showPrix ? nombre(l.prix_reference, 'Prix de référence') : '', actif: g('actif') ? oui(g('actif')) : true, seuil_alerte: nombre(l.seuil_alerte, 'Seuil d\'alerte'), qte_reappro: nombre(l.qte_reappro, 'Qté de réappro') };
           if (!creer) { res.statut = 'NOUVEAU_IGNORE'; res.code = ''; ignores++; }
-          else { idSeq++; seq[c.categorie_id] = (seq[c.categorie_id] || 0) + 1; res.statut = 'NOUVEAU'; res.code = nv.code; nouveaux++; out.push(nv); parNom[catNorm_(nv.designation)] = [nv]; }
+          else { idSeq++; if (!codeDonne) seq[c.categorie_id] = (seq[c.categorie_id] || 0) + 1; parCode[catNorm_(nv.code)] = nv; res.statut = 'NOUVEAU'; res.code = nv.code; nouveaux++; out.push(nv); parNom[catNorm_(nv.designation)] = [nv]; }
         }
       } catch (e) { res.statut = 'ERREUR'; res.erreur = e.message; erreurs++; }
       sortie.push(res);
