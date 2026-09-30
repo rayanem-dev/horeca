@@ -239,17 +239,27 @@
     });
   }
 
-  // Clients servis : au moins un par site ; le principal apparaît en premier sur les documents
+  // Grille « personnes prévues au contrat » d'un client : un nombre par repas, visible dès que le client est coché
+  function contratBox(key, s, on) {
+    const val = function (code) { const x = (D.effectifsContrat || []).find(function (e) { return e.site_id === s.site_id && e.client_id === key && e.repas_type === code; }); return x ? x.effectif : ''; };
+    return '<div class="cli-eff mt-2 mb-3 p-3 rounded" data-eff-for="' + esc(key) + '" style="background:#f2f5f8;' + (on ? '' : 'display:none') + '"><p class="label" style="margin-bottom:.4rem">Nombre de personnes prévu au contrat (par repas)</p>' +
+      '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">' + (D.repas || []).map(function (rp) {
+        return '<label class="text-xs">' + esc(rp.libelle) + '<input class="input" type="number" min="0" step="1" data-ce="' + esc(key) + '" data-cr="' + esc(rp.code) + '" value="' + esc(val(rp.code)) + '"></label>';
+      }).join('') + '</div><p class="hint">Extrait du contrat. Il pré-remplit les effectifs prévus, la préparation des menus, les commandes et l\'attachement ; il reste modifiable au jour le jour.</p></div>';
+  }
+
+  // Clients servis : au moins un par site (un site ne se crée pas sans client) ; le principal apparaît en premier sur les documents
   function clientsField(s) {
     const cur = s.site_id ? clientsOf(s.site_id) : [], sel = {}; cur.forEach(function (c) { sel[c.client_id] = c; });
     const actifs = (D.clients || []).filter(function (c) { return isOn(c.actif); }), pri = (cur.find(function (c) { return c.principal; }) || {}).client_id || '';
-    return '<div><p class="label">Clients servis (au moins un)</p>' +
-      (actifs.length ? '<div class="grid gap-1 mb-2">' + actifs.map(function (c) {
-        return '<div class="flex items-center gap-3"><label class="flex items-center gap-2 flex-1"><input type="checkbox" name="s_cli" value="' + esc(c.client_id) + '"' + (sel[c.client_id] ? ' checked' : '') + '> <span>' + esc(c.nom) + '</span></label>' +
-          '<label class="flex items-center gap-1 hint" style="margin:0"><input type="radio" name="s_pri" value="' + esc(c.client_id) + '"' + (c.client_id === pri ? ' checked' : '') + '> principal</label></div>';
+    return '<div><p class="label">Clients servis (au moins un, obligatoire)</p>' +
+      (actifs.length ? '<div class="mb-2">' + actifs.map(function (c) {
+        return '<div><div class="flex items-center gap-3"><label class="flex items-center gap-2 flex-1"><input type="checkbox" name="s_cli" value="' + esc(c.client_id) + '"' + (sel[c.client_id] ? ' checked' : '') + '> <span>' + esc(c.nom) + '</span></label>' +
+          '<label class="flex items-center gap-1 hint" style="margin:0"><input type="radio" name="s_pri" value="' + esc(c.client_id) + '"' + (c.client_id === pri ? ' checked' : '') + '> principal</label></div>' +
+          contratBox(c.client_id, s, !!sel[c.client_id]) + '</div>';
       }).join('') + '</div>' : '<p class="hint mb-2">Aucun client enregistré : saisissez le premier ci-dessous.</p>') +
-      fld('Nouveau client', 's_newcli', '', { ph: 'Nom du client à ajouter et à rattacher à ce site' }) +
-      '<p class="hint">Le client principal figure en premier sur les documents du site. Chaque client a son propre attachement.</p></div>';
+      fld('Nouveau client', 's_newcli', '', { ph: 'Nom du client à ajouter et à rattacher à ce site' }) + contratBox('__new', s, false) +
+      '<p class="hint">Le client principal figure en premier sur les documents du site. Chaque client a son propre attachement et son propre effectif contractuel.</p></div>';
   }
 
   // Effectif prévu par défaut : par client et par repas, il pré-remplit les prévus de chaque journée (modifiables au jour le jour)
@@ -279,10 +289,20 @@
         chk('s_actif', 'Site actif', isOn(s.actif)) + '</form>',
       footer: '<button class="btn" data-close2>Annuler</button><button class="btn btn-primary" id="s-save">Enregistrer</button>' });
     p.querySelector('[data-close2]').onclick = closeModal;
+    const showEff = function () {
+      p.querySelectorAll('input[name=s_cli]').forEach(function (i) { const b = p.querySelector('[data-eff-for="' + i.value + '"]'); if (b) b.style.display = i.checked ? '' : 'none'; });
+      const nb = p.querySelector('[data-eff-for="__new"]'); if (nb) nb.style.display = p.querySelector('#s_newcli').value.trim() ? '' : 'none';
+    };
+    p.querySelectorAll('input[name=s_cli]').forEach(function (i) { i.onchange = showEff; });
+    p.querySelector('#s_newcli').oninput = showEff; showEff();
     p.querySelector('#s-save').onclick = function (ev) {
       guard(ev.target, async function () {
         const v = function (id) { return p.querySelector('#' + id).value; };
-        selSite = await api('config.saveSite', { site_id: s.site_id, code: v('s_code'), nom: v('s_nom'), adresse: v('s_adresse'), client_ids: Array.prototype.filter.call(p.querySelectorAll('input[name=s_cli]'), function (i) { return i.checked; }).map(function (i) { return i.value; }), principal_id: (p.querySelector('input[name=s_pri]:checked') || {}).value || '', nouveau_client: v('s_newcli'),
+        const coches = Array.prototype.filter.call(p.querySelectorAll('input[name=s_cli]'), function (i) { return i.checked; }).map(function (i) { return i.value; });
+        if (!coches.length && !v('s_newcli').trim()) throw new Error('Un site doit avoir au moins un client : cochez-en un ou saisissez un nouveau client.');
+        const cles = coches.concat(v('s_newcli').trim() ? ['__new'] : []);
+        const effectifs = Array.prototype.filter.call(p.querySelectorAll('input[data-ce]'), function (i) { return cles.indexOf(i.dataset.ce) >= 0; }).map(function (i) { return { client_id: i.dataset.ce, repas_type: i.dataset.cr, effectif: i.value }; });
+        selSite = await api('config.saveSite', { site_id: s.site_id, code: v('s_code'), nom: v('s_nom'), adresse: v('s_adresse'), client_ids: Array.prototype.filter.call(p.querySelectorAll('input[name=s_cli]'), function (i) { return i.checked; }).map(function (i) { return i.value; }), principal_id: (p.querySelector('input[name=s_pri]:checked') || {}).value || '', nouveau_client: v('s_newcli'), effectifs: effectifs,
           objectif_prj: v('s_prj'), taux_majoration: v('s_maj'), actif: p.querySelector('#s_actif').checked });
         closeModal(); toast('Site enregistré.'); await reload();
       });

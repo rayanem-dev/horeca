@@ -314,6 +314,16 @@ const Config_ = {
     const actifs = {}; Db_.all('Clients').forEach(function (c) { if (toBool_(c.actif)) actifs[c.client_id] = c; });
     const ids = (p.client_ids || []).filter(function (id, i, a) { return actifs[id] && a.indexOf(id) === i; });
     const nouveau = str_(p.nouveau_client);
+    // Effectif prévu au contrat, par client et par repas : obligatoire pour tout client ajouté à un site (il alimente les menus, les commandes et les attachements)
+    const repasOk = {}; Db_.all('Types_Repas').forEach(function (r) { repasOk[r.code] = true; });
+    const effIn = Array.isArray(p.effectifs) ? p.effectifs : null;
+    const effRows = (effIn || []).filter(function (e) { return repasOk[e.repas_type] && Math.round(Number(e.effectif)) > 0; });
+    const dejaLies = p.site_id ? Clients_.forSite_(p.site_id).map(function (c) { return c.client_id; }) : [];
+    ids.concat(nouveau ? ['__new'] : []).forEach(function (id) {
+      const a = effRows.some(function (e) { return e.client_id === id; });
+      const garde = id !== '__new' && dejaLies.indexOf(id) >= 0 && (effIn === null || !effIn.some(function (e) { return e.client_id === id; })) && Db_.all('Effectifs_Contrat').some(function (e) { return e.site_id === p.site_id && e.client_id === id && Number(e.effectif) > 0; });
+      if (!a && !garde) fail_('Renseignez le nombre de personnes prévu au contrat pour le client « ' + (id === '__new' ? nouveau : actifs[id].nom) + ' » (au moins un repas).');
+    });
     if (nouveau) {
       let c = Db_.find('Clients', function (x) { return String(x.nom).toLowerCase() === nouveau.toLowerCase(); });
       if (!c) { c = { client_id: newId_('CLI'), nom: nouveau, contact: '', telephone: '', adresse: '', actif: true }; Db_.insert('Clients', c); }
@@ -335,6 +345,13 @@ const Config_ = {
       audit_(s, 'CREATE', 'Sites', rec.site_id);
     }
     Db_.replace('Site_Clients', function (o) { return o.site_id === siteId; }, ids.map(function (id) { return { id: newId_('SCL'), site_id: siteId, client_id: id, principal: id === principal }; }));
+    if (effIn !== null) {
+      const nid = nouveau ? (Db_.find('Clients', function (x) { return String(x.nom).toLowerCase() === nouveau.toLowerCase(); }) || {}).client_id : '';
+      const rows = effRows.map(function (e) { return { client_id: e.client_id === '__new' ? nid : e.client_id, repas_type: e.repas_type, effectif: Math.round(Number(e.effectif)) }; })
+        .filter(function (e) { return ids.indexOf(e.client_id) >= 0; })
+        .map(function (e) { return { id: newId_('EFC'), site_id: siteId, client_id: e.client_id, repas_type: e.repas_type, effectif: e.effectif }; });
+      Db_.replace('Effectifs_Contrat', function (o) { return o.site_id === siteId; }, rows);
+    }
     return siteId;
   },
 

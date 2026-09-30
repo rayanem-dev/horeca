@@ -117,6 +117,12 @@ L'onglet **Attachements** compte maintenant deux choses : les **attachements cli
 - **Entreprise.** Nouveau champ « Raison sociale en arabe » (Configuration → Entreprise), imprimé en en-tête des attachements.
 - **Mise à jour :** remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs` et les vues `Attachements_UI.html`, `Config_UI.html`, `Dashboard_UI.html`, `Export_UI.html`. Exécutez **`migrateV6`** une fois (crée les 4 onglets, donne les droits d'édition Attachements à la Cellule Opération, au DAF et à l'Intendant), puis créez une nouvelle version du déploiement.
 
+### Effectif du contrat dans la fiche client du site (v12b)
+- Dans **Configuration → Sites et personnel → Nouveau site / Modifier le site**, chaque client coché affiche sa grille **« Nombre de personnes prévu au contrat (par repas) »**. Ces nombres pré-remplissent les effectifs prévus, la préparation des menus, les besoins et commandes prévisionnels et l'attachement ; ils restent modifiables au jour le jour.
+- **Aucun site sans client** : impossible d'enregistrer un site sans client (message côté écran et refus côté serveur). Tout client ajouté à un site doit avoir au moins un repas avec un effectif au contrat ; un site existant dont un client n'a encore aucun effectif devra le renseigner à sa prochaine modification.
+- Le tableau « Effectifs prévus par défaut » de la fiche du site reste disponible pour corriger les nombres.
+- **Mise à jour :** remplacez `Service.gs`, `Config_UI.html`, `I18n_UI.html` ; nouveau déploiement (aucune migration).
+
 ### Langues : français, anglais, arabe (v12)
 - **Icône globe** sur la page de connexion (en haut à droite) et **en face du nom de l'utilisateur** dans le menu de gauche (et dans l'en-tête sur téléphone) : Français (par défaut) · English · العربية. Le choix est mémorisé sur l'appareil.
 - **Toute l'interface est traduite** : menus, écrans, boutons, messages et erreurs (environ 1 400 textes). L'arabe passe en écriture de **droite à gauche**.
