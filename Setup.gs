@@ -3,7 +3,7 @@
  * Crée les onglets (schéma complet, modules 1 à 5), les données de départ et le compte « admin ».
  */
 const SCHEMA_ = {
-  "Entreprise": 'ent_id,raison_sociale,adresse,telephone,fax,mobile,email,identifiant_fiscal,rc,article_imposition,devise,logo_file_id,entete_document,updated_at',
+  "Entreprise": 'ent_id,raison_sociale,raison_sociale_ar,adresse,telephone,fax,mobile,email,identifiant_fiscal,rc,article_imposition,devise,logo_file_id,entete_document,updated_at',
   "Parametres": 'cle,valeur,type,groupe,libelle',
   "Sites": 'site_id,code,nom,adresse,client_nom,contrat_id,objectif_prj,taux_majoration,actif,created_at',
   "Contrats": 'contrat_id,client_nom,libelle,date_debut,date_fin,mode_facturation,actif',
@@ -45,6 +45,10 @@ const SCHEMA_ = {
   "Effectifs_Journaliers": 'eff_id,date,site_id,repas_type,prevus,prepares,servis,factures,saisi_par,updated_at',
   "PRJ_Journalier": 'prj_id,date,site_id,conso_denrees,conso_boissons,conso_pde,homme_jour,prj,objectif_prj,ecart',
   "Attachements_Jour": 'att_id,date,site_id,homme_jour,montant_denrees,montant_boissons,montant_pde,montant_total,prj,statut',
+  "Tarifs_Repas": 'tarif_id,site_id,repas_type,prix_vente',
+  "Att_Client_Jours": 'attc_id,date,site_id,statut,obs_client,obs_prestataire,sortie_extra,signe_client_nom,date_signature,signe_par,cree_par,updated_at',
+  "Att_Client_Lignes": 'ligne_id,attc_id,repas_type,nombre,prix_unitaire,montant,observation',
+  "Att_Client_Mois": 'attm_id,mois,site_id,statut,total_repas,montant_total,grille_json,valide_par,date_validation,decision,genere_par,updated_at',
   "Attachements_Mois": 'att_id,mois,site_id,inventaire_initial,inventaire_final,conso_reelle,homme_mois,prj_mensuel,prj_mois_precedent,food_cost_ratio,statut,valide_par,commentaire_intendant,decision_dop'
 };
 
@@ -83,12 +87,12 @@ const MODULES_ = [
 // Acheteur : génère et suit les bons de commande, réceptionne et expédie vers les sites ; aucun paiement (pas de VOIR_FINANCES).
 // DAF : visibilité financière globale, seul à enregistrer les paiements (module PAIEMENTS).
 const ROLE_DEFAULTS_ = {
-  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE'],
-    view: ['DASHBOARD', 'CATALOGUE', 'ATTACHEMENTS', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT'] },
+  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS'],
+    view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT'] },
   ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'OPS_COMMANDES'],
     view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS'] },
-  DAF: { edit: ['PAIEMENTS'],
-    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'ATTACHEMENTS', 'REPORTING',
+  DAF: { edit: ['PAIEMENTS', 'ATTACHEMENTS'],
+    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING',
       'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'EXPORT_DONNEES'] },
   INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES'], view: ['PORTAIL_PRJ', 'ATTACHEMENTS'] }
 };
@@ -240,6 +244,23 @@ function migrateV5() {
     d.view.forEach(function (c) { ensurePerm_(u.user_id, c, false); });
   });
   Logger.log('Migration v5 terminée : circuit de validation, rôle DAF, seuil de ' + param_('seuil_approbation_gerant', 1000000) + ' DA, droits mis à jour.');
+}
+
+// Migration v6 : attachements client (journalier signé, mensuel en grille), tarifs de vente par repas, nom de l'entreprise en arabe.
+// À exécuter une seule fois ; sans effet si relancée. Le DAF reçoit les mêmes droits que la Cellule Opération sur les attachements
+// (le Gérant peut les retirer ou les redonner compte par compte dans Configuration → Utilisateurs et droits).
+function migrateV6() {
+  ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  addColumnsIfMissing_('Entreprise', ['raison_sociale_ar']);
+  const roles = ['OPERATIONS', 'DAF'], rd = [];
+  roles.forEach(function (role) {
+    const d = ROLE_DEFAULTS_[role];
+    d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
+    d.view.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: false }); });
+  });
+  Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
+  Db_.all('Users').filter(function (u) { return roles.indexOf(u.role) >= 0; }).forEach(function (u) { ensurePerm_(u.user_id, 'ATTACHEMENTS', true); });
+  Logger.log('Migration v6 terminée : attachements client, tarifs de vente, droits Opération et DAF sur les attachements.');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

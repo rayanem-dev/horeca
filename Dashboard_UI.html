@@ -127,13 +127,15 @@
     if (F) {
       const y = F.synthese, tonEch = y.echeances_depassees > 0 ? 'bad' : 'ok';
       out.push('<div class="db-h" style="margin-top:0"><h2 class="display">Situation financière</h2><span>Achats, dettes, paiements et stock</span></div>' +
-        '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">' +
+        '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">' +
         kpi('Achats du mois', money(y.achats_mois), 'Total depuis le début : ' + money(y.achats_total), 'ok') +
         kpi('Dettes fournisseurs ouvertes', money(y.dettes), F.nb_factures_ouvertes + ' facture(s) non soldée(s)', y.dettes > 0 ? 'warn' : 'ok') +
         kpi('Échéances dépassées', y.echeances_depassees + ' facture(s)', money(y.montant_en_retard) + ' à régler', tonEch) +
         kpi('Engagements de dépenses', money(y.engagements), 'Bons de commande pas encore livrés', 'neutral') +
         kpi('Valeur du stock', money(y.stock), 'Magasin Central et sites, au coût moyen', 'ok') +
         kpi('Payé ce mois', money(y.paye_mois), 'Règlements enregistrés par le DAF', 'ok') +
+        kpi('Chiffre d\'affaires du mois', money(F.ca_mois), F.ca_mois > 0 ? 'Attachements clients signés × tarifs de vente' : 'Aucun attachement signé avec tarif ce mois-ci', F.ca_mois > 0 ? 'ok' : 'neutral') +
+        kpi('Coût matière / chiffre d\'affaires', F.ca_mois > 0 ? (F.cout_mois / F.ca_mois * 100).toFixed(1).replace('.', ',') + ' %' : '—', 'Consommation du mois : ' + money(F.cout_mois), F.ca_mois <= 0 ? 'neutral' : (F.cout_mois / F.ca_mois > .6 ? 'bad' : F.cout_mois / F.ca_mois > .45 ? 'warn' : 'ok')) +
         kpi('Reste à financer', money(y.dettes + y.engagements), 'Dettes ouvertes + engagements', 'neutral') +
         kpi('Seuil d\'approbation du Gérant', money(F.seuil), 'Au-delà, un bon attend votre accord', 'neutral') +
         '</div>');

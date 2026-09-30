@@ -162,6 +162,8 @@ const Config_ = {
       roles: ROLES_,
       entreprise: Db_.all('Entreprise')[0] || {},
       parametres: Db_.all('Parametres'),
+      tarifs: (function () { ensureAttSheets_(); return Db_.all('Tarifs_Repas'); })(),
+      designations: ATT_DESIGNATIONS_,
       sites: Db_.all('Sites'),
       personnel: Db_.all('Personnel_Site'),
       users: Db_.all('Users').map(publicUser_),
@@ -173,9 +175,10 @@ const Config_ = {
   },
 
   saveEntreprise(s, p) {
+    ensureColumns_('Entreprise', ['raison_sociale_ar']);
     const raison = str_(p.raison_sociale);
     if (!raison) fail_('La raison sociale est obligatoire.');
-    const patch = { raison_sociale: raison, adresse: str_(p.adresse), telephone: str_(p.telephone), fax: str_(p.fax), mobile: str_(p.mobile),
+    const patch = { raison_sociale: raison, raison_sociale_ar: str_(p.raison_sociale_ar), adresse: str_(p.adresse), telephone: str_(p.telephone), fax: str_(p.fax), mobile: str_(p.mobile),
       email: str_(p.email), identifiant_fiscal: str_(p.identifiant_fiscal), rc: str_(p.rc), article_imposition: str_(p.article_imposition),
       devise: str_(p.devise) || 'DZD', entete_document: str_(p.entete_document), updated_at: now_() };
     if (!Db_.update('Entreprise', 'ent_id', 'ENT', patch)) Db_.insert('Entreprise', Object.assign({ ent_id: 'ENT' }, patch));
@@ -194,6 +197,22 @@ const Config_ = {
     Db_.update('Entreprise', 'ent_id', 'ENT', { logo_file_id: file.getId(), updated_at: now_() });
     audit_(s, 'UPDATE', 'Entreprise', 'ENT', { logo: true });
     return true;
+  },
+
+  // Prix de vente par désignation et par site (attachements clients). Vide ou 0 : pas de prix, le repas n'est pas valorisé.
+  saveTarifs(s, p) {
+    ensureAttSheets_();
+    const sites = {}; Db_.all('Sites').forEach(function (x) { sites[x.site_id] = true; });
+    const codes = {}; ATT_DESIGNATIONS_.forEach(function (d) { codes[d.code] = true; });
+    const rows = [];
+    (p.items || []).forEach(function (it) {
+      if (!sites[it.site_id] || !codes[it.repas_type]) return;
+      const v = num_(it.prix_vente, 'Prix de vente'); if (v === '' || v === 0) return;
+      rows.push({ tarif_id: newId_('TAR'), site_id: it.site_id, repas_type: it.repas_type, prix_vente: v });
+    });
+    Db_.replace('Tarifs_Repas', function () { return true; }, rows);
+    audit_(s, 'UPDATE', 'Tarifs_Repas', '', { lignes: rows.length });
+    return rows.length;
   },
 
   // Couleurs de l'application (menu, boutons, accent). Vide = couleurs par défaut du logo.

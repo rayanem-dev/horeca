@@ -10,7 +10,7 @@
 <script>
 (function () {
   let D = null, tab = 'entreprise', selSite = null;
-  const TABS = [['entreprise', 'Entreprise'], ['sites', 'Sites et personnel'], ['users', 'Utilisateurs et droits'], ['finance', 'Finance'], ['apparence', 'Apparence'], ['bdd', 'Base de données']];
+  const TABS = [['entreprise', 'Entreprise'], ['sites', 'Sites et personnel'], ['users', 'Utilisateurs et droits'], ['finance', 'Finance'], ['tarifs', 'Tarifs de vente'], ['apparence', 'Apparence'], ['bdd', 'Base de données']];
   const FONCTIONS = ['Intendant 1', 'Intendant 2', 'Chef cuisinier', 'Chef de salle', 'Chef de rang', 'Responsable de site'];
   const panel = function () { return document.getElementById('cfg-panel'); };
   const isOn = function (v) { return v === true || v === 1 || String(v).toLowerCase() === 'true'; };
@@ -40,7 +40,7 @@
       return '<button class="tab" role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>';
     }).join('');
     document.querySelectorAll('#cfg-tabs [data-tab]').forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; render(); }; });
-    ({ entreprise: viewEntreprise, sites: viewSites, users: viewUsers, finance: viewFinance, apparence: viewApparence, bdd: viewBdd })[tab]();
+    ({ entreprise: viewEntreprise, sites: viewSites, users: viewUsers, finance: viewFinance, tarifs: viewTarifs, apparence: viewApparence, bdd: viewBdd })[tab]();
   }
 
   // ───────────── Entreprise ─────────────
@@ -49,6 +49,7 @@
     panel().innerHTML =
       '<form id="f-ent" class="panel p-6 grid md:grid-cols-2 gap-4" novalidate>' +
         fld('Raison sociale', 'raison_sociale', e.raison_sociale, { req: true }) +
+        fld('Raison sociale en arabe', 'raison_sociale_ar', e.raison_sociale_ar, { ph: 'أوريكا الجيري ش.ذ.م.م', hint: 'Imprimée sur les attachements bilingues.' }) +
         fld('Adresse du siège social', 'adresse', e.adresse, { cls: 'md:col-span-2' }) +
         fld('Téléphone', 'telephone', e.telephone) + fld('Fax', 'fax', e.fax) +
         fld('Mobile', 'mobile', e.mobile, { hint: 'Plusieurs numéros séparés par un tiret si besoin.' }) +
@@ -74,7 +75,7 @@
       ev.preventDefault();
       const f = ev.target, g = function (n) { return f.elements[n] ? f.elements[n].value : ''; };
       guard(f.querySelector('[type=submit]'), async function () {
-        await api('config.saveEntreprise', { raison_sociale: g('raison_sociale'), identifiant_fiscal: g('identifiant_fiscal'), adresse: g('adresse'),
+        await api('config.saveEntreprise', { raison_sociale: g('raison_sociale'), raison_sociale_ar: g('raison_sociale_ar'), identifiant_fiscal: g('identifiant_fiscal'), adresse: g('adresse'),
           rc: g('rc'), article_imposition: g('article_imposition'), fax: g('fax'), mobile: g('mobile'),
           telephone: g('telephone'), email: g('email'), devise: g('devise'), entete_document: document.getElementById('entete_document').value });
         APP.ctx.entreprise.raison_sociale = g('raison_sociale'); if (window.BRAND) window.BRAND.nom = g('raison_sociale'); document.getElementById('brand-name').textContent = g('raison_sociale');
@@ -93,6 +94,26 @@
         });
       };
       rd.readAsDataURL(file);
+    };
+  }
+
+  // ───────────── Tarifs de vente (attachements clients) ─────────────
+  function viewTarifs() {
+    const dev = esc(D.entreprise.devise === 'DZD' || !D.entreprise.devise ? 'DA' : D.entreprise.devise), sites = D.sites.filter(function (x) { return isOn(x.actif); });
+    const prix = function (site, code) { const t = (D.tarifs || []).find(function (x) { return x.site_id === site && x.repas_type === code; }); return t ? t.prix_vente : ''; };
+    panel().innerHTML = '<form id="f-tar" class="panel p-6" novalidate><h2 class="display text-lg mb-1">Prix de vente par repas et par site</h2>' +
+      '<p class="hint mb-4">Prix unitaire facturé au client (' + dev + '). Ils servent à calculer le chiffre d\'affaires et le ratio coût matière / chiffre d\'affaires. Le prix est figé à la signature de chaque attachement journalier ; changer un tarif ne modifie pas les jours déjà signés. Une case vide signifie « pas de prix ».</p>' +
+      (sites.length ? '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Désignation</th>' + sites.map(function (s) { return '<th>' + esc(s.nom) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        (D.designations || []).map(function (d) {
+          return '<tr><td>' + esc(d.fr) + '</td>' + sites.map(function (s) {
+            return '<td style="min-width:8rem"><input class="input" type="number" min="0" step="any" data-s="' + esc(s.site_id) + '" data-c="' + esc(d.code) + '" value="' + esc(prix(s.site_id, d.code)) + '" aria-label="' + esc(d.fr + ' — ' + s.nom) + '"></td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody></table></div>' : '<p class="hint">Créez d\'abord un site.</p>') +
+      '<div class="flex justify-end mt-5"><button class="btn btn-primary" type="submit">Enregistrer les tarifs</button></div></form>';
+    document.getElementById('f-tar').onsubmit = function (ev) {
+      ev.preventDefault();
+      const items = Array.prototype.map.call(document.querySelectorAll('#f-tar input[data-s]'), function (i) { return { site_id: i.dataset.s, repas_type: i.dataset.c, prix_vente: i.value }; });
+      guard(ev.target.querySelector('[type=submit]'), async function () { await api('config.saveTarifs', { items: items }); toast('Tarifs enregistrés.'); await reload(); });
     };
   }
 
@@ -343,7 +364,7 @@
     document.getElementById('f-fin').onsubmit = function (ev) {
       ev.preventDefault();
       guard(ev.target.querySelector('[type=submit]'), async function () {
-        await api('config.saveParams', { items: params.map(function (x) { return { cle: x.cle, valeur: document.getElementById('prm_' + x.cle).value }; }) });
+        await api('config.saveParams', { items: params.filter(function (x) { return x.groupe !== 'Apparence'; }).map(function (x) { return { cle: x.cle, valeur: document.getElementById('prm_' + x.cle).value }; }) });
         for (const s of D.sites) {
           const o = document.querySelector('[data-s="' + s.site_id + '"][data-f=objectif_prj]'), t = document.querySelector('[data-s="' + s.site_id + '"][data-f=taux_majoration]');
           if (String(o.value) !== String(s.objectif_prj) || String(t.value) !== String(s.taux_majoration)) {

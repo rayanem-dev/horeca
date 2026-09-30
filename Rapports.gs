@@ -108,7 +108,9 @@ const Attachements_ = {
     const prev = Db_.find('Attachements_Mois', function (x) { return x.site_id === siteId && x.mois === prevMonth_(p.mois); });
 
     const rec = { mois: p.mois, site_id: siteId, inventaire_initial: v0.total, inventaire_final: v1.total, conso_reelle: conso,
-      homme_mois: h.hj, prj_mensuel: prj, prj_mois_precedent: prev ? prev.prj_mensuel : '', statut: 'BROUILLON' };
+      homme_mois: h.hj, prj_mensuel: prj, prj_mois_precedent: prev ? prev.prj_mensuel : '', statut: 'BROUILLON',
+      // ratio coût matière / chiffre d'affaires (attachements clients signés × tarifs de vente) ; vide tant qu'il n'y a pas de CA
+      food_cost_ratio: (function () { const ca = AttClient_.caMois_(siteId, p.mois); return ca > 0 ? round2_(conso / ca * 100) : ''; })() };
     if (existing) Db_.update('Attachements_Mois', 'att_id', existing.att_id, rec);
     else Db_.insert('Attachements_Mois', Object.assign({ att_id: newId_('ATM'), food_cost_ratio: '', decision_dop: '', commentaire_intendant: '' }, rec));
     audit_(s, existing ? 'UPDATE' : 'CREATE', 'Attachements_Mois', existing ? existing.att_id : '', { site: siteId, mois: p.mois });
@@ -139,6 +141,193 @@ const Attachements_ = {
     if (att.statut === 'VALIDE') fail_('Cet attachement est déjà validé, il ne peut plus être commenté.');
     Db_.update('Attachements_Mois', 'att_id', att.att_id, { commentaire_intendant: str_(p.commentaire) });
     return true;
+  }
+};
+
+
+// ─────────────── Attachements CLIENT (formulaire papier signé) et tarifs de vente ───────────────
+// Le journalier compte les repas par désignation et se signe avec le client ; le mensuel en est la grille par date. C'est la base de facturation.
+// Désignations du formulaire bilingue. src : type de repas de la base (Effectifs) dont le nombre est pré-rempli.
+const ATT_DESIGNATIONS_ = [
+  { code: 'PDJ', fr: 'Petit Déjeuner', ar: 'الفطور', src: 'PDJ' },
+  { code: 'DEJ', fr: 'Déjeuner', ar: 'الغداء', src: 'DEJ' },
+  { code: 'GOU', fr: 'Goûter', ar: 'وجبة خفيفة', src: 'GOU' },
+  { code: 'SAND', fr: 'Sandwich', ar: 'شطيرة', src: 'CC' },
+  { code: 'DIN', fr: 'Dîner', ar: 'العشاء', src: 'DIN' },
+  { code: 'COL', fr: 'Collation', ar: 'وجبة خفيفة', src: '' },
+  { code: 'FTOUR', fr: 'F\'Tour / Iftar', ar: 'الإفطار', src: 'FTOUR' },
+  { code: 'SHOUR', fr: 'S\'Hour / Suhoor', ar: 'السحور', src: 'SHOUR' },
+  { code: 'FERIE', fr: 'Spécial Jours Fériés (Amélioré)', ar: 'وجبة خاصة في الأعياد والعطل - محسنة', src: '' },
+  { code: 'EAU05', fr: 'Eau Minérale (0,5 Litres)', ar: 'مياه معدنية 0.5 لتر', src: '', boisson: true },
+  { code: 'EAU15', fr: 'Eau Minérale (1,5 Litres)', ar: 'مياه معدنية 1.5 لتر', src: '', boisson: true }
+];
+const ATT_COLS_MOIS_ = ['PDJ', 'DEJ', 'DIN', 'FTOUR', 'SHOUR']; // colonnes du formulaire mensuel papier ; les autres s'ajoutent si elles servent
+
+const ATT_SHEETS_VERIFIES_ = {};
+function ensureAttSheets_() {
+  if (ATT_SHEETS_VERIFIES_.ok) return;
+  ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  ATT_SHEETS_VERIFIES_.ok = true;
+}
+
+const AttClient_ = {
+  // Les sites (Intendants) saisissent et font signer leur site ; le personnel central ne modifie qu'avec le droit « modification » d'Attachements.
+  staff_(s) { return !s.sites && Auth_.can_(s, 'ATTACHEMENTS', 'edit'); },
+  assertWrite_(s, siteId) {
+    Auth_.assertSite_(s, siteId);
+    if (!s.sites && !this.staff_(s)) fail_('Vous n\'avez pas le droit de modifier les attachements.');
+  },
+  showPrix_(s) { return Auth_.can_(s, 'VOIR_FINANCES', 'view'); },
+  site_(siteId) { const x = Db_.find('Sites', function (y) { return y.site_id === siteId; }); if (!x) fail_('Site invalide.'); return x; },
+  dateKey_(d) { return String(d).slice(0, 10); },
+  locked_(siteId, mois) { return !!Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois && m.statut === 'VALIDE'; }); },
+  tarifs_(siteId) { const t = {}; Db_.all('Tarifs_Repas').forEach(function (x) { if (x.site_id === siteId && x.prix_vente !== '') t[x.repas_type] = Number(x.prix_vente); }); return t; },
+  findDay_(siteId, date) { const self = this; return Db_.find('Att_Client_Jours', function (x) { return x.site_id === siteId && self.dateKey_(x.date) === date; }); },
+
+  // Chiffre d'affaires d'un site sur un mois : somme des jours signés, aux prix figés à la signature
+  caMois_(siteId, mois) {
+    ensureAttSheets_();
+    const rng = monthRange_(mois), self = this, ids = {};
+    Db_.all('Att_Client_Jours').forEach(function (a) { const d = self.dateKey_(a.date); if (a.site_id === siteId && a.statut === 'SIGNE' && d >= rng.start && d <= rng.end) ids[a.attc_id] = true; });
+    return round2_(Db_.all('Att_Client_Lignes').reduce(function (t, l) { return ids[l.attc_id] ? t + Number(l.montant || 0) : t; }, 0));
+  },
+
+  day(s, p) {
+    ensureAttSheets_();
+    const siteId = pickSite_(s, p), date = pickDate_(p), site = this.site_(siteId), showPrix = this.showPrix_(s);
+    const att = this.findDay_(siteId, date), saved = {}, tarifs = this.tarifs_(siteId), pre = {};
+    if (att) Db_.all('Att_Client_Lignes').forEach(function (l) { if (l.attc_id === att.attc_id) saved[l.repas_type] = l; });
+    else {
+      const bySrc = {}; Db_.all('Effectifs_Journaliers').forEach(function (e) {
+        if (e.site_id === siteId && AttClient_.dateKey_(e.date) === date) bySrc[e.repas_type] = (bySrc[e.repas_type] || 0) + (Number(e.factures) > 0 ? Number(e.factures) : Number(e.servis || 0));
+      });
+      ATT_DESIGNATIONS_.forEach(function (d) { if (d.src && bySrc[d.src]) pre[d.code] = bySrc[d.src]; });
+    }
+    const lignes = ATT_DESIGNATIONS_.map(function (d) {
+      const l = saved[d.code];
+      return { code: d.code, fr: d.fr, ar: d.ar, boisson: !!d.boisson, nombre: l ? Number(l.nombre) : (pre[d.code] || 0), observation: l ? l.observation : '',
+        prix_unitaire: showPrix ? (l && l.prix_unitaire !== '' ? Number(l.prix_unitaire) : (tarifs[d.code] != null ? tarifs[d.code] : '')) : '', montant: showPrix && l ? Number(l.montant || 0) : '' };
+    });
+    const users = Db_.all('Users');
+    return { site_id: siteId, site_nom: site.nom, client_nom: site.client_nom || '', sites: siteList_(s), date: date, lignes: lignes, prerempli: !att && Object.keys(pre).length > 0, showPrix: showPrix,
+      att: att ? { attc_id: att.attc_id, statut: att.statut, obs_client: att.obs_client, obs_prestataire: att.obs_prestataire, sortie_extra: att.sortie_extra,
+        signe_client_nom: att.signe_client_nom, date_signature: att.date_signature, signe_par_nom: userName_(users, att.signe_par) } : null,
+      canWrite: !!s.sites || this.staff_(s), canReopen: this.staff_(s), verrouille: this.locked_(siteId, date.slice(0, 7)),
+      total_repas: lignes.reduce(function (t, l) { return l.boisson ? t : t + l.nombre; }, 0), montant: showPrix && att && att.statut === 'SIGNE' ? round2_(lignes.reduce(function (t, l) { return t + (Number(l.montant) || 0); }, 0)) : null };
+  },
+
+  saveDay(s, p) {
+    ensureAttSheets_();
+    const siteId = str_(p.site_id), date = str_(p.date); this.site_(siteId); this.assertWrite_(s, siteId);
+    if (!isDate_(date)) fail_('Date invalide.');
+    if (this.locked_(siteId, date.slice(0, 7))) fail_('Le mois est validé : cet attachement ne peut plus être modifié.');
+    let att = this.findDay_(siteId, date);
+    if (att && att.statut === 'SIGNE') fail_('Cet attachement est signé par le client : demandez sa réouverture au service habilité.');
+    const codes = {}; ATT_DESIGNATIONS_.forEach(function (d) { codes[d.code] = true; });
+    const lignes = (p.lignes || []).filter(function (l) { return codes[l.repas_type]; }).map(function (l) {
+      const n = num_(l.nombre, 'Nombre'); return { repas_type: l.repas_type, nombre: n === '' ? 0 : Math.round(n), observation: str_(l.observation) };
+    }).filter(function (l) { return l.nombre > 0 || l.observation; });
+    const head = { obs_client: str_(p.obs_client), obs_prestataire: str_(p.obs_prestataire), sortie_extra: str_(p.sortie_extra), updated_at: now_() };
+    if (att) Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, head);
+    else { att = Object.assign({ attc_id: newId_('ATC'), date: date, site_id: siteId, statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', cree_par: s.user_id }, head); Db_.insert('Att_Client_Jours', att); }
+    Db_.replace('Att_Client_Lignes', function (o) { return o.attc_id === att.attc_id; }, lignes.map(function (l) {
+      return { ligne_id: newId_('ACL'), attc_id: att.attc_id, repas_type: l.repas_type, nombre: l.nombre, prix_unitaire: '', montant: '', observation: l.observation };
+    }));
+    audit_(s, 'SAVE', 'Att_Client_Jours', att.attc_id, { site: siteId, date: date });
+    return this.day(s, { site_id: siteId, date: date });
+  },
+
+  // « Signé par le client » : le papier a été signé ; l'attachement est figé et les prix de vente du moment sont enregistrés.
+  signDay(s, p) {
+    ensureAttSheets_();
+    const att = Db_.find('Att_Client_Jours', function (x) { return x.attc_id === p.attc_id; });
+    if (!att) fail_('Attachement introuvable : enregistrez-le d\'abord.');
+    this.assertWrite_(s, att.site_id);
+    if (att.statut === 'SIGNE') fail_('Cet attachement est déjà signé.');
+    const mois = this.dateKey_(att.date).slice(0, 7);
+    if (this.locked_(att.site_id, mois)) fail_('Le mois est validé.');
+    const nom = str_(p.signe_client_nom); if (!nom) fail_('Indiquez le nom de la personne qui a signé pour le client.');
+    const lignes = Db_.all('Att_Client_Lignes').filter(function (l) { return l.attc_id === att.attc_id; });
+    if (!lignes.some(function (l) { return Number(l.nombre) > 0; })) fail_('Aucun repas à signer : saisissez au moins un nombre.');
+    const tarifs = this.tarifs_(att.site_id);
+    Db_.replace('Att_Client_Lignes', function (o) { return o.attc_id === att.attc_id; }, lignes.map(function (l) {
+      const pu = tarifs[l.repas_type] != null ? tarifs[l.repas_type] : '';
+      return Object.assign({}, l, { prix_unitaire: pu, montant: pu === '' ? 0 : round2_(Number(l.nombre) * pu) });
+    }));
+    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { statut: 'SIGNE', signe_client_nom: nom, date_signature: now_(), signe_par: s.user_id, updated_at: now_() });
+    audit_(s, 'SIGN', 'Att_Client_Jours', att.attc_id, { client: nom });
+    return this.day(s, { site_id: att.site_id, date: this.dateKey_(att.date) });
+  },
+
+  reopenDay(s, p) {
+    ensureAttSheets_();
+    if (!this.staff_(s)) fail_('Vous n\'avez pas le droit de rouvrir un attachement signé.');
+    const att = Db_.find('Att_Client_Jours', function (x) { return x.attc_id === p.attc_id; });
+    if (!att) fail_('Attachement introuvable.');
+    if (this.locked_(att.site_id, this.dateKey_(att.date).slice(0, 7))) fail_('Le mois est validé : réouvrez d\'abord le mois (Gérant).');
+    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', updated_at: now_() });
+    audit_(s, 'REOPEN', 'Att_Client_Jours', att.attc_id);
+    return this.day(s, { site_id: att.site_id, date: this.dateKey_(att.date) });
+  },
+
+  // Grille du mois : une ligne par date, une colonne par désignation ; seuls les jours signés comptent
+  month(s, p) {
+    ensureAttSheets_();
+    const siteId = pickSite_(s, p), mois = /^\d{4}-\d{2}$/.test(str_(p && p.mois)) ? p.mois : today_().slice(0, 7), site = this.site_(siteId), showPrix = this.showPrix_(s);
+    const rng = monthRange_(mois), self = this, rec = Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois; }), users = Db_.all('Users');
+    const base = { site_id: siteId, site_nom: site.nom, client_nom: site.client_nom || '', sites: siteList_(s), mois: mois, showPrix: showPrix, canValidate: this.staff_(s), isAdmin: s.role === 'ADMIN',
+      statut: rec ? rec.statut : 'BROUILLON', decision: rec ? rec.decision : '', date_validation: rec ? rec.date_validation : '', valide_par_nom: rec ? userName_(users, rec.valide_par) : '' };
+    if (rec && rec.statut === 'VALIDE') {
+      const g = JSON.parse(rec.grille_json || '{}');
+      return Object.assign(base, g, { montant: showPrix ? Number(rec.montant_total || 0) : null, figee: true });
+    }
+    const jours = {}, ids = {};
+    Db_.all('Att_Client_Jours').forEach(function (a) { const d = self.dateKey_(a.date); if (a.site_id === siteId && d >= rng.start && d <= rng.end) { jours[d] = a; ids[a.attc_id] = d; } });
+    const cnt = {}, ligMontant = {};
+    Db_.all('Att_Client_Lignes').forEach(function (l) {
+      const d = ids[l.attc_id]; if (!d || jours[d].statut !== 'SIGNE') return;
+      (cnt[d] = cnt[d] || {})[l.repas_type] = (cnt[d][l.repas_type] || 0) + Number(l.nombre || 0);
+      ligMontant[d] = (ligMontant[d] || 0) + Number(l.montant || 0);
+    });
+    const totaux = {}, grille = []; let nSignes = 0, nBrouillon = 0, montant = 0;
+    for (let d = rng.start; d <= rng.end; d = addDaysStr_(d, 1)) {
+      const a = jours[d], c = cnt[d] || {};
+      if (a) { if (a.statut === 'SIGNE') nSignes++; else nBrouillon++; }
+      Object.keys(c).forEach(function (k) { totaux[k] = (totaux[k] || 0) + c[k]; });
+      montant += ligMontant[d] || 0;
+      grille.push({ date: d, statut: a ? a.statut : '', compte: c, observation: a ? a.obs_client : '' });
+    }
+    const colonnes = ATT_DESIGNATIONS_.filter(function (x) { return ATT_COLS_MOIS_.indexOf(x.code) >= 0 || totaux[x.code] > 0; }).map(function (x) { return { code: x.code, fr: x.fr, ar: x.ar }; });
+    const totalRepas = ATT_DESIGNATIONS_.reduce(function (t, x) { return x.boisson ? t : t + (totaux[x.code] || 0); }, 0);
+    return Object.assign(base, { colonnes: colonnes, grille: grille, totaux: totaux, total_repas: totalRepas, jours_signes: nSignes, jours_brouillon: nBrouillon,
+      montant: showPrix ? round2_(montant) : null, figee: false });
+  },
+
+  validateMonth(s, p) {
+    ensureAttSheets_();
+    if (!this.staff_(s)) fail_('Vous n\'avez pas le droit de valider les attachements.');
+    const siteId = str_(p.site_id), mois = str_(p.mois); Auth_.assertSite_(s, siteId);
+    const m = this.month(s, { site_id: siteId, mois: mois });
+    if (m.figee) fail_('Ce mois est déjà validé.');
+    if (m.jours_brouillon > 0) fail_(m.jours_brouillon + ' jour(s) ne sont pas encore signés par le client : signez-les ou supprimez leurs nombres avant de valider.');
+    if (m.jours_signes === 0) fail_('Aucun attachement signé pour ce mois.');
+    const rec = { mois: mois, site_id: siteId, statut: 'VALIDE', total_repas: m.total_repas, montant_total: this.caMois_(siteId, mois),
+      grille_json: JSON.stringify({ colonnes: m.colonnes, grille: m.grille, totaux: m.totaux, total_repas: m.total_repas, jours_signes: m.jours_signes, jours_brouillon: 0 }),
+      valide_par: s.user_id, date_validation: now_(), decision: str_(p.decision), genere_par: s.user_id, updated_at: now_() };
+    const ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === siteId && x.mois === mois; });
+    if (ex) Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, rec); else Db_.insert('Att_Client_Mois', Object.assign({ attm_id: newId_('ATM') }, rec));
+    audit_(s, 'VALIDATE', 'Att_Client_Mois', ex ? ex.attm_id : '', { site: siteId, mois: mois });
+    return this.month(s, { site_id: siteId, mois: mois });
+  },
+
+  reopenMonth(s, p) {
+    ensureAttSheets_();
+    assertAdmin_(s);
+    const ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === p.site_id && x.mois === p.mois; });
+    if (!ex) fail_('Ce mois n\'est pas validé.');
+    Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, { statut: 'BROUILLON', valide_par: '', date_validation: '', updated_at: now_() });
+    audit_(s, 'REOPEN', 'Att_Client_Mois', ex.attm_id);
+    return this.month(s, { site_id: p.site_id, mois: p.mois });
   }
 };
 
@@ -202,7 +391,15 @@ const Dashboard_ = {
         });
         const prochaines = F.factures.filter(function (f) { return f.reste > 0.005 && f.echeance; }).sort(function (a, b) { return a.echeance < b.echeance ? -1 : 1; }).slice(0, 5)
           .map(function (f) { return { fournisseur: f.fournisseur_nom, num: f.num_document, echeance: f.echeance, reste: f.reste, en_retard: f.en_retard }; });
-        out.finance = { synthese: F.synthese, seuil: F.seuil, age: age, mensuel: mensuel, par_fournisseur: F.par_fournisseur.slice(0, 6), valorisation: F.valorisation,
+        let ca = 0, cout = 0;
+        try {
+          const rm = monthRange_(auj.slice(0, 7));
+          Auth_.visibleSites_(s).filter(function (x) { return toBool_(x.actif); }).forEach(function (site) {
+            ca += AttClient_.caMois_(site.site_id, auj.slice(0, 7));
+            const c = movementsValByType_(site.site_id, rm.start, rm.end, ['SORTIE_CONSO']); cout += c.denrees + c.boissons;
+          });
+        } catch (e) { ca = 0; cout = 0; }
+        out.finance = { ca_mois: round2_(ca), cout_mois: round2_(cout), synthese: F.synthese, seuil: F.seuil, age: age, mensuel: mensuel, par_fournisseur: F.par_fournisseur.slice(0, 6), valorisation: F.valorisation,
           prochaines: prochaines, nb_factures_ouvertes: F.factures.filter(function (f) { return f.reste > 0.005; }).length };
       } catch (e) { out.finance = null; }
     }

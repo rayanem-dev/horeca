@@ -379,4 +379,167 @@ function xlsxDownload(o) {
     toast('Excel téléchargé : ' + name);
   } catch (err) { toast('Création du fichier Excel impossible : ' + err.message, 'error'); }
 }
+
+// ───────────── Formulaires client bilingues (attachements journalier et mensuel) ─────────────
+// Le PDF maison n'embarque pas de police arabe : ces formulaires sont dessinés sur un canvas (le navigateur met l'arabe en forme),
+// puis insérés en image JPEG pleine page dans un PDF A4. Le texte n'est pas sélectionnable : c'est un formulaire à imprimer et faire signer.
+const FORM_W_ = 1240, FORM_H_ = 1754, FORM_FONT_ = '"Segoe UI", Tahoma, Arial, "Noto Sans Arabic", sans-serif';
+
+function pdfFromJpegPages_(pages, title) {
+  const bin = function (str) { const a = new Uint8Array(str.length); for (let i = 0; i < str.length; i++) a[i] = str.charCodeAt(i) & 255; return a; };
+  const objs = [], add = function (parts) { objs.push(parts); return objs.length; };
+  const catalog = add(null), pagesObj = add(null), kids = [];
+  pages.forEach(function (im) {
+    const img = add(['<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n', im.bytes, '\nendstream']);
+    const content = 'q 595.28 0 0 841.89 0 0 cm /Im1 Do Q', c = add(['<< /Length ' + content.length + ' >>\nstream\n', bin(content), '\nendstream']);
+    kids.push(add(['<< /Type /Page /Parent ' + pagesObj + ' 0 R /MediaBox [0 0 595.28 841.89] /Contents ' + c + ' 0 R /Resources << /XObject << /Im1 ' + img + ' 0 R >> >> >>']));
+  });
+  objs[catalog - 1] = ['<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>'];
+  objs[pagesObj - 1] = ['<< /Type /Pages /Count ' + kids.length + ' /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] >>'];
+  const t16 = 'FEFF' + String(title || '').split('').map(function (ch) { return ('0000' + ch.charCodeAt(0).toString(16)).slice(-4); }).join('');
+  const info = add(['<< /Title <' + t16 + '> /Producer (Horeca Catering Multi-site) >>']);
+  const chunks = [bin('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')], offsets = []; let pos = chunks[0].length;
+  objs.forEach(function (parts, i) {
+    offsets.push(pos);
+    [bin((i + 1) + ' 0 obj\n')].concat(parts.map(function (q) { return typeof q === 'string' ? bin(q) : q; }), [bin('\nendobj\n')]).forEach(function (ch) { chunks.push(ch); pos += ch.length; });
+  });
+  let xref = 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+  offsets.forEach(function (o) { xref += ('0000000000' + o).slice(-10) + ' 00000 n \n'; });
+  xref += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root ' + catalog + ' 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + pos + '\n%%EOF\n';
+  chunks.push(bin(xref));
+  const out = new Uint8Array(chunks.reduce(function (t, ch) { return t + ch.length; }, 0)); let q = 0;
+  chunks.forEach(function (ch) { out.set(ch, q); q += ch.length; });
+  return out;
+}
+
+function formNew_() { const cv = document.createElement('canvas'); cv.width = FORM_W_; cv.height = FORM_H_; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, FORM_W_, FORM_H_); c.strokeStyle = '#111'; c.lineWidth = 2; return { cv: cv, c: c }; }
+function formText_(c, t, x, y, o) {
+  o = o || {}; c.font = (o.b ? 'bold ' : '') + (o.i ? 'italic ' : '') + (o.s || 24) + 'px ' + FORM_FONT_;
+  c.textAlign = o.a || 'left'; c.textBaseline = 'middle'; c.fillStyle = o.col || '#111'; c.fillText(String(t == null ? '' : t), x, y, o.max);
+}
+// Texte à la ligne dans une boîte ; renvoie le nombre de lignes dessinées
+function formWrap_(c, text, x, y, w, lh, o) {
+  o = o || {}; c.font = (o.s || 22) + 'px ' + FORM_FONT_; let n = 0;
+  String(text || '').split('\n').forEach(function (para) {
+    let line = '';
+    para.split(' ').forEach(function (word) {
+      const test = line ? line + ' ' + word : word;
+      if (c.measureText(test).width > w && line) { formText_(c, line, x, y + n * lh, o); n++; line = word; } else line = test;
+    });
+    formText_(c, line, x, y + n * lh, o); n++;
+  });
+  return n;
+}
+function formJpeg_(cv) {
+  const raw = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return { bytes: bytes, w: cv.width, h: cv.height };
+}
+async function formLogo_() {
+  const src = (APP.ctx && APP.ctx.logo) || (window.BRAND && window.BRAND.logo) || '';
+  if (!src) return null;
+  try { const img = new Image(); img.src = src; await new Promise(function (ok, ko) { img.onload = ok; img.onerror = ko; }); return img; } catch (e) { return null; }
+}
+// En-tête commun : logo, raison sociale en français et en arabe, coordonnées, titre encadré. Renvoie l'ordonnée où poursuivre.
+async function formHeader_(c, ent, titre, ref) {
+  const logo = await formLogo_();
+  if (logo) { const k = Math.min(240 / logo.naturalWidth, 130 / logo.naturalHeight), w = logo.naturalWidth * k, h = logo.naturalHeight * k; c.drawImage(logo, 60, 45 + (130 - h) / 2, w, h); }
+  formText_(c, ent.raison_sociale || 'Sarl HORECA Algérie', 660, 85, { s: 44, b: true, a: 'center', max: 660 });
+  formText_(c, ent.raison_sociale_ar || 'أوريكا الجيري ش.ذ.م.م', 660, 142, { s: 40, a: 'center', max: 660 });
+  formText_(c, ref, 1180, 40, { s: 18, a: 'right', col: '#555' });
+  c.strokeRect(60, 205, 1120, 70);
+  const tel = [ent.telephone, ent.fax, ent.mobile].filter(Boolean).join(' – ');
+  formWrap_(c, 'Adresse du siège social : ' + (ent.adresse || '') + (tel ? '\nTél/Fax : ' + tel : ''), 620, 228, 1080, 26, { s: 20, i: true, a: 'center' });
+  c.lineWidth = 3; c.strokeRect(60, 300, 1120, 56); c.lineWidth = 2;
+  formText_(c, titre, 620, 329, { s: 32, b: true, a: 'center', max: 1080 });
+  return 375;
+}
+function formInfo_(c, y, rows) {
+  rows.forEach(function (r, i) {
+    const yy = y + i * 46; c.strokeRect(60, yy, 300, 46); c.strokeRect(360, yy, 820, 46);
+    formText_(c, r[0], 72, yy + 24, { s: 22, i: true, max: 280 }); formText_(c, r[1], 376, yy + 24, { s: 24, b: true, max: 790 });
+  });
+  return y + rows.length * 46;
+}
+function formFooter_(c, ent) {
+  c.beginPath(); c.moveTo(60, 1668); c.lineTo(1180, 1668); c.stroke();
+  const mentions = ['R.C. : ' + (ent.rc || ''), 'M.F. : ' + (ent.identifiant_fiscal || ''), 'Article d\'Imposition : ' + (ent.article_imposition || ''), ent.email || ''].filter(function (x) { return !/: $/.test(x) && x; }).join('   ');
+  formWrap_(c, mentions, 620, 1692, 1100, 24, { s: 18, a: 'center', col: '#444' });
+}
+function formSignatures_(c, y, gauche, droite, note) {
+  formText_(c, gauche, 60, y, { s: 24, b: true }); formText_(c, droite, 1180, y, { s: 24, b: true, a: 'right' });
+  c.beginPath(); c.moveTo(60, y + 14); c.lineTo(60 + c.measureText(gauche).width, y + 14); c.stroke();
+  if (note) formText_(c, note, 60, y + 40, { s: 18, i: true, col: '#444', max: 700 });
+}
+
+// Attachement journalier : d = réponse de attclient.day, ent = entreprise
+async function formJour_(d, ent) {
+  const f = formNew_(), c = f.c;
+  let y = await formHeader_(c, ent, 'ATTACHEMENT JOURNALIER  (كشف / تقرير يومي)', 'Réf. ATT-' + docSlug(d.site_nom) + '-' + d.date);
+  y = formInfo_(c, y, [['Client  (الزبون)', d.client_nom || ''], ['Site  (الموقع)', d.site_nom], ['Journée du  (يوم)', dateFr(d.date)]]) + 24;
+  const cx = [60, 620, 780, 1180];
+  c.fillStyle = '#e8edf2'; c.fillRect(60, y, 1120, 58); c.strokeRect(60, y, 1120, 58); [620, 780].forEach(function (x) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 58); c.stroke(); });
+  formText_(c, 'Désignation  (التسمية)', 340, y + 30, { s: 24, b: true, a: 'center' }); formText_(c, 'Nombre  (العدد)', 700, y + 30, { s: 22, b: true, a: 'center' }); formText_(c, 'Observation  (ملاحظات)', 980, y + 30, { s: 24, b: true, a: 'center' });
+  y += 58;
+  d.lignes.forEach(function (l) {
+    c.strokeRect(60, y, 1120, 56); [620, 780].forEach(function (x) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 56); c.stroke(); });
+    formText_(c, l.fr, 72, y + 19, { s: 22, max: 540 }); formText_(c, l.ar, 72, y + 41, { s: 19, col: '#333', max: 540 });
+    if (l.nombre > 0) formText_(c, l.nombre, 700, y + 29, { s: 28, b: true, a: 'center' });
+    if (l.observation) formText_(c, l.observation, 792, y + 29, { s: 19, max: 380 });
+    y += 56;
+  });
+  y += 24;
+  c.fillStyle = '#e8edf2'; c.fillRect(60, y, 550, 46); c.fillRect(630, y, 550, 46); c.strokeRect(60, y, 550, 46); c.strokeRect(630, y, 550, 46);
+  formText_(c, 'Sortie en Extra  (خروج إضافي)', 335, y + 24, { s: 22, b: true, a: 'center' }); formText_(c, 'Observations  (ملاحظات)', 905, y + 24, { s: 22, b: true, a: 'center' });
+  c.strokeRect(60, y + 46, 550, 240); c.strokeRect(630, y + 46, 550, 240);
+  const a = d.att || {};
+  formWrap_(c, a.sortie_extra || '', 74, y + 74, 520, 28, { s: 21 });
+  formWrap_(c, (a.obs_client ? 'Client : ' + a.obs_client + '\n' : '') + (a.obs_prestataire ? 'SARL Horeca : ' + a.obs_prestataire : ''), 644, y + 74, 520, 28, { s: 21 });
+  y += 286 + 64;
+  formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)',
+    a.statut === 'SIGNE' ? 'Signé pour le client : ' + a.signe_client_nom + ' — enregistré le ' + dateFr(a.date_signature) : '');
+  formFooter_(c, ent);
+  return formJpeg_(f.cv);
+}
+
+// Attachement mensuel : d = réponse de attclient.month
+async function formMois_(d, ent) {
+  const f = formNew_(), c = f.c, MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  let y = await formHeader_(c, ent, 'ATTACHEMENT MENSUEL  (كشف شهري)', 'Réf. ATT-' + docSlug(d.site_nom) + '-' + d.mois);
+  y = formInfo_(c, y, [['Client  (الزبون)', d.client_nom || ''], ['Site  (الموقع)', d.site_nom], ['MOIS DE  (شهر)', MOIS[Number(d.mois.slice(5, 7)) - 1] + ' ' + d.mois.slice(0, 4) + (d.statut === 'VALIDE' ? '  — validé' : '  — brouillon')]]) + 16;
+  const cols = d.colonnes, wDate = 120, wObs = 250, wc = (1120 - wDate - wObs) / cols.length, xs = [60, 60 + wDate];
+  cols.forEach(function (_, i) { xs.push(60 + wDate + wc * (i + 1)); }); xs.push(1180);
+  c.fillStyle = '#e8edf2'; c.fillRect(60, y, 1120, 68); c.strokeRect(60, y, 1120, 68);
+  xs.forEach(function (x) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 68); c.stroke(); });
+  formText_(c, 'DATE', 60 + wDate / 2, y + 34, { s: 22, b: true, a: 'center' });
+  cols.forEach(function (col, i) { const cxm = 60 + wDate + wc * i + wc / 2; formText_(c, col.fr, cxm, y + 24, { s: 18, b: true, a: 'center', max: wc - 8 }); formText_(c, col.ar, cxm, y + 48, { s: 16, a: 'center', max: wc - 8 }); });
+  formText_(c, 'Observation', 1180 - wObs / 2, y + 34, { s: 22, b: true, a: 'center' });
+  y += 68;
+  d.grille.forEach(function (g) {
+    c.strokeRect(60, y, 1120, 32); xs.forEach(function (x) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 32); c.stroke(); });
+    formText_(c, g.date.slice(8) + '/' + g.date.slice(5, 7), 60 + wDate / 2, y + 17, { s: 19, a: 'center' });
+    cols.forEach(function (col, i) { const n = g.compte[col.code]; if (n) formText_(c, n, 60 + wDate + wc * i + wc / 2, y + 17, { s: 21, b: true, a: 'center' }); });
+    const obs = (g.statut === 'BROUILLON' ? '(non signé) ' : '') + (g.observation || '');
+    if (obs) formText_(c, obs, 1180 - wObs + 8, y + 17, { s: 15, max: wObs - 14 });
+    y += 32;
+  });
+  c.fillStyle = '#e8edf2'; c.fillRect(60, y, 1120, 40); c.strokeRect(60, y, 1120, 40); xs.forEach(function (x) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 40); c.stroke(); });
+  formText_(c, 'TOTAL', 60 + wDate / 2, y + 21, { s: 20, b: true, a: 'center' });
+  cols.forEach(function (col, i) { formText_(c, d.totaux[col.code] || 0, 60 + wDate + wc * i + wc / 2, y + 21, { s: 22, b: true, a: 'center' }); });
+  formText_(c, 'Total repas : ' + d.total_repas, 1180 - wObs + 8, y + 21, { s: 18, b: true, max: wObs - 14 });
+  y += 40 + 52;
+  formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)', '');
+  formFooter_(c, ent);
+  return formJpeg_(f.cv);
+}
+
+// Télécharge le formulaire : kind = 'jour' | 'mois'
+async function attFormDownload(kind, d) {
+  try {
+    const ent = (APP.ctx && APP.ctx.entreprise) || {}, page = await (kind === 'jour' ? formJour_(d, ent) : formMois_(d, ent));
+    const name = 'ATT-' + docSlug(d.site_nom) + '-' + (kind === 'jour' ? d.date : d.mois) + '.pdf';
+    saveBlob_(new Blob([pdfFromJpegPages_([page], 'Attachement ' + d.site_nom)], { type: 'application/pdf' }), name);
+    toast('PDF téléchargé : ' + name);
+  } catch (err) { toast('Création du PDF impossible : ' + err.message, 'error'); }
+}
 </script>

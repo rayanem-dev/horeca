@@ -108,6 +108,15 @@ Fichiers mis en forme : en-têtes en gras, largeur des colonnes ajustée, volets
 | Finances et paiements | Exporter Excel | `FINANCES-<date>.xlsx` : synthèse, dettes, paiements, engagements, par fournisseur, valorisation du stock |
 | Reporting | Télécharger Excel | `MOUVEMENTS-<du>_<au>.xlsx` : **mouvements de stock** et **réceptions par site** (mêmes filtres site / famille / période) |
 
+### Attachements client et facturation (v6)
+L'onglet **Attachements** compte maintenant deux choses : les **attachements clients** (base de facturation, formulaire papier bilingue) et les **coûts** (récapitulatif du jour et attachement mensuel par la méthode inventaire, inchangés).
+- **Client : jour.** Le site prépare l'attachement du jour : nombre par désignation (petit-déjeuner, déjeuner, goûter, sandwich, dîner, collation, f'tour, s'hour, spécial jours fériés, eau minérale 0,5 L et 1,5 L), sortie en extra, observations. Les nombres sont repris des effectifs saisis (facturés, sinon servis ; le sandwich reprend le casse-croûte). Le PDF reproduit le formulaire papier en français et en arabe, à faire signer par le client. Après signature papier, « Marquer signé par le client » (nom du signataire) fige l'attachement et enregistre les **tarifs de vente** du jour.
+- **Client : mois.** Grille par date et par désignation, construite à partir des jours **signés** uniquement, avec PDF au format du formulaire mensuel. « Valider le mois » est définitif et verrouille les jours ; seul le Gérant peut rouvrir un mois.
+- **Tarifs de vente** : Configuration → Tarifs de vente (prix par désignation et par site). Le chiffre d'affaires du mois, le ratio coût matière / chiffre d'affaires (aussi dans l'attachement mensuel de coûts) et le tableau de bord en découlent. Les montants ne sont visibles qu'avec le droit « Voir règlements et dettes » (Gérant, DAF).
+- **Droits.** Par défaut, la **Cellule Opération et le DAF ont les mêmes droits** sur Attachements (modification : valider un mois, rouvrir un jour signé). Le Gérant les ajuste dans Configuration → Utilisateurs et droits (modèle du rôle, ou compte par compte). Un Intendant prépare et fait signer l'attachement de son site seulement. Ces règles sont contrôlées côté serveur.
+- **Entreprise.** Nouveau champ « Raison sociale en arabe » (Configuration → Entreprise), imprimé en en-tête des attachements.
+- **Mise à jour :** remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs` et les vues `Attachements_UI.html`, `Config_UI.html`, `Dashboard_UI.html`, `Export_UI.html`. Exécutez **`migrateV6`** une fois (crée les 4 onglets, donne les droits d'édition Attachements à la Cellule Opération et au DAF), puis créez une nouvelle version du déploiement.
+
 ### Identité visuelle : logo, nom de l'entreprise et couleurs
 - La **page de connexion** affiche le **nom de l'entreprise** (raison sociale) et son **logo**, sur ordinateur comme sur téléphone. Le logo Horeca Algérie (`LogoDefaut.gs`) est utilisé tant qu'aucun autre logo n'est téléversé dans Configuration → Entreprise.
 - Le produit s'appelle **Horeca Catering Multi-site** (onglet du navigateur, menu, PDF).
