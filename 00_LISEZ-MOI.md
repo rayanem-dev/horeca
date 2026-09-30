@@ -1,4 +1,4 @@
-# Horeca Multicatering — socle + Module 1
+# Horeca Catering Multi-site — socle + Module 1
 
 ## Architecture des fichiers Apps Script
 | Fichier | Rôle |
@@ -107,6 +107,12 @@ Fichiers mis en forme : en-têtes en gras, largeur des colonnes ajustée, volets
 | Achats fournisseurs | Exporter Excel | `JOURNAL-ACHATS-<date>.xlsx` |
 | Finances et paiements | Exporter Excel | `FINANCES-<date>.xlsx` : synthèse, dettes, paiements, engagements, par fournisseur, valorisation du stock |
 | Reporting | Télécharger Excel | `MOUVEMENTS-<du>_<au>.xlsx` : **mouvements de stock** et **réceptions par site** (mêmes filtres site / famille / période) |
+
+### Identité visuelle : logo, nom de l'entreprise et couleurs
+- La **page de connexion** affiche le **nom de l'entreprise** (raison sociale) et son **logo**, sur ordinateur comme sur téléphone. Le logo Horeca Algérie (`LogoDefaut.gs`) est utilisé tant qu'aucun autre logo n'est téléversé dans Configuration → Entreprise.
+- Le produit s'appelle **Horeca Catering Multi-site** (onglet du navigateur, menu, PDF).
+- **Couleurs par défaut : celles du logo** (bleu Horeca). Le Gérant les change dans **Configuration → Apparence** : trois couleurs (menu et bandeaux, boutons, accent), quatre thèmes prêts à l'emploi, aperçu immédiat, bouton « Enregistrer le thème ». Les autres utilisateurs voient le nouveau thème à leur prochaine connexion. Les couleurs de sens fixe (vert = bon état, orange = à surveiller, rouge = à traiter) ne changent pas.
+- Fichiers concernés : `Service.gs`, `Code.gs`, `Index_UI.html`, `Login_UI.html`, `Client_Core_UI.html`, `Config_UI.html`, et le nouveau `LogoDefaut.gs` à ajouter. Aucune migration.
 
 ### Tableau de bord de pilotage (page d'accueil du Gérant)
 À la connexion, le **Gérant arrive directement sur le tableau de bord** (les autres profils gardent leur premier module). Il regroupe :

@@ -90,7 +90,7 @@
         '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th class="text-right">Théorique</th><th class="text-right">Compté</th><th class="text-right">Écart</th></tr></thead><tbody>' +
         c.lignes.map(function (l) {
           const pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; });
-          const color = Number(l.ecart) === 0 ? '' : Number(l.ecart) > 0 ? 'color:var(--sage)' : 'color:var(--danger)';
+          const color = Number(l.ecart) === 0 ? '' : Number(l.ecart) > 0 ? 'color:var(--ok)' : 'color:var(--danger)';
           return '<tr><td>' + esc(pr ? pr.designation : l.produit_id) + '</td><td class="text-right">' + esc(l.qte_theorique) + ' ' + esc(pr ? pr.unite : '') + '</td><td class="text-right">' + esc(l.qte_comptee) + ' ' + esc(pr ? pr.unite : '') + '</td><td class="text-right" style="' + color + '">' + (l.ecart > 0 ? '+' : '') + esc(l.ecart) + '</td></tr>';
         }).join('') + '</tbody></table></div>',
       footer: (canValidate ? '<button class="btn btn-danger mr-auto" id="i-reject">Rejeter</button><button class="btn btn-primary" id="i-approve">Valider et ajuster le stock</button>' : '') + '<button class="btn" data-c2>Fermer</button>' + printBtn('i-print') });

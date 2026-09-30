@@ -30,7 +30,7 @@
       return;
     }
     const pct = D.pct_objectif == null ? 0 : Math.min(140, D.pct_objectif);
-    const color = D.pct_objectif == null ? 'var(--sage)' : D.pct_objectif >= 100 ? 'var(--danger)' : D.pct_objectif >= D.seuil_alerte_pct ? 'var(--saffron)' : 'var(--sage)';
+    const color = D.pct_objectif == null ? 'var(--ok)' : D.pct_objectif >= 100 ? 'var(--danger)' : D.pct_objectif >= D.seuil_alerte_pct ? 'var(--saffron)' : 'var(--ok)';
     $p('pj-body').innerHTML =
       '<div class="panel p-6 mb-5">' +
         '<div class="flex flex-wrap items-end justify-between gap-2 mb-2"><div><div class="hint">PRJ du jour</div><div class="display text-3xl" style="color:' + color + '">' + money(D.prj) + '</div></div>' +

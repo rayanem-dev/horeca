@@ -83,7 +83,8 @@ function enterApp(ctx) {
   $('#view-login').classList.add('hidden'); $('#view-app').classList.remove('hidden');
   $('#brand-name').textContent = ctx.entreprise.raison_sociale || 'Mon entreprise';
   const lg = $('#brand-logo');
-  if (ctx.logo) { lg.src = ctx.logo; lg.classList.remove('hidden'); } else { lg.classList.add('hidden'); }
+  const logoSrc = ctx.logo || (window.BRAND && window.BRAND.logo) || '';
+  if (logoSrc) { lg.src = logoSrc; lg.classList.remove('hidden'); } else { lg.classList.add('hidden'); }
   $('#user-name').textContent = ((ctx.user.prenom || '') + ' ' + ctx.user.nom).trim();
   $('#user-role').textContent = ctx.user.role_label;
   renderMenu();
