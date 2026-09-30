@@ -117,6 +117,13 @@ L'onglet **Attachements** compte maintenant deux choses : les **attachements cli
 - **Entreprise.** Nouveau champ « Raison sociale en arabe » (Configuration → Entreprise), imprimé en en-tête des attachements.
 - **Mise à jour :** remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs` et les vues `Attachements_UI.html`, `Config_UI.html`, `Dashboard_UI.html`, `Export_UI.html`. Exécutez **`migrateV6`** une fois (crée les 4 onglets, donne les droits d'édition Attachements à la Cellule Opération, au DAF et à l'Intendant), puis créez une nouvelle version du déploiement.
 
+### Langues : français, anglais, arabe (v12)
+- **Icône globe** sur la page de connexion (en haut à droite) et **en face du nom de l'utilisateur** dans le menu de gauche (et dans l'en-tête sur téléphone) : Français (par défaut) · English · العربية. Le choix est mémorisé sur l'appareil.
+- **Toute l'interface est traduite** : menus, écrans, boutons, messages et erreurs (environ 1 400 textes). L'arabe passe en écriture de **droite à gauche**.
+- **Ne sont pas traduits** : les données saisies (noms de produits, clients, fournisseurs, observations) et les **documents PDF / Excel**, qui restent en français (les formulaires bilingues gardent leur double libellé français-arabe).
+- Un texte nouveau ajouté plus tard reste en français tant qu'il n'est pas ajouté au dictionnaire de `I18n_UI.html`.
+- **Mise à jour :** remplacez `Index_UI.html` et `Login_UI.html`, **ajoutez** `I18n_UI.html` ; nouveau déploiement (aucune migration).
+
 ### Menu par thème et stock global réel (v11)
 - **Menu regroupé par thème** : *Pilotage* (Tableau de bord, Prévisions et écarts, Reporting) · *Cuisine et menus* (Recettes, Menus et bons de sortie, Effectifs, Sortie libre, Jauge PRJ) · *Commandes et livraisons* (commandes du site, traitement, réceptions, litiges, demandes d'achat, cessions) · *Achats et stock* (Catalogue, Bons de commande, Achats, Stock, inventaires) · *Clients et finance* (Attachements, Paiements) · *Administration* (Configuration). Chacun ne voit que les modules auxquels il a droit.
 - **Stock par site** : chaque site tient son propre stock (calculé depuis ses réceptions, sorties et inventaires) ; l'Intendant ne voit que le sien.
