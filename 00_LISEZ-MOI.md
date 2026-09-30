@@ -324,3 +324,8 @@ plutôt qu'au coût moyen actuel.
   1. `node outils/i18n_manquants.cjs --liste` : liste les textes français sans traduction (pages, scripts et messages serveur) ;
   2. ajoutez-les avec leurs deux traductions dans `outils/i18n_ajouts.json` (`"texte": ["English", "العربية"]`), puis `node outils/i18n_appliquer.cjs` met à jour `I18n_UI.html`.
   Le compte doit revenir à « 0 texte(s) sans traduction ». Les données saisies (noms de produits, clients…) ne sont jamais traduites. Mise à jour : remplacer `I18n_UI.html` ; nouveau déploiement.
+
+## v15c — Rapports : ouvrir le document d'une ligne
+- Dans Rapports, cliquer sur une ligne ouvre la fiche du document (réception / bon de livraison, commande, bon de commande, bon de sortie, inventaire, achat, attachement jour ou mois, incident ou action, demande de caisse, rapport quotidien) avec ses lignes, et **Télécharger PDF**.
+- Le serveur (`rapports.document`) revérifie les droits : module du rapport, sites de l'utilisateur, montants selon les droits prix / finances.
+- **Mise à jour :** remplacer `RapportsHub.gs`, `Code.gs`, `Reporting_UI.html`, `I18n_UI.html` ; nouveau déploiement (aucune migration).

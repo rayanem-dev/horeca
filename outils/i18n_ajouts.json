@@ -686,5 +686,57 @@
  "Ligne": [
   "Line",
   "السطر"
+ ],
+ "Vous n'avez pas le droit de consulter ce document.": [
+  "You are not allowed to view this document.",
+  "ليس لديك الحق في الاطلاع على هذه الوثيقة."
+ ],
+ "Document introuvable.": [
+  "Document not found.",
+  "الوثيقة غير موجودة."
+ ],
+ "Réception": [
+  "Receipt",
+  "استلام"
+ ],
+ "Réceptionnaire — nom et signature": [
+  "Receiver — name and signature",
+  "المستلم — الاسم والتوقيع"
+ ],
+ "Cellule opération": [
+  "Operations cell",
+  "خلية العمليات"
+ ],
+ "Bon de sortie": [
+  "Issue slip",
+  "سند صرف"
+ ],
+ "Caisse — demande": [
+  "Cash box — request",
+  "الصندوق — طلب"
+ ],
+ "Pour le client": [
+  "For the client",
+  "عن العميل"
+ ],
+ "Pour le prestataire": [
+  "For the provider",
+  "عن المقدِّم"
+ ],
+ "Montant total": [
+  "Total amount",
+  "المبلغ الإجمالي"
+ ],
+ "Le détail jour par jour et le formulaire signé sont dans Attachements clients → Mois.": [
+  "The day-by-day detail and the signed form are in Client statements → Month.",
+  "التفصيل يوماً بيوم والاستمارة الموقَّعة موجودان في كشوف العملاء ← الشهر."
+ ],
+ "Ouvrir le document": [
+  "Open the document",
+  "فتح الوثيقة"
+ ],
+ "Cliquez sur une ligne pour ouvrir le document (bon, fiche) et le télécharger en PDF.": [
+  "Click a row to open the document (slip, sheet) and download it as a PDF.",
+  "انقر على سطر لفتح الوثيقة (السند، البطاقة) وتنزيلها بصيغة PDF."
  ]
 }

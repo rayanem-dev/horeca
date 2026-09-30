@@ -154,10 +154,11 @@ module.exports = {
 
     { id: 'rapports', titre: 'Rapports : consulter, PDF et Excel', qui: ['Gérant', 'DOP', 'Superviseur', 'DAF', 'Acheteur', 'Responsable de base'], menu: 'Pilotage → Rapports',
       but: 'Retrouver au même endroit tous les états de l\'application.',
-      etapes: ['Choisissez un rapport dans la liste (groupés : Exploitation, Qualité et suivi, Attachements et facturation, Stock et achats, Caisse et achats locaux, Finance).', 'Réglez la période, le site et le client (seuls les filtres utiles au rapport apparaissent), puis « Afficher ».', '« Télécharger PDF » pour la mise en page, « Télécharger Excel » pour le listing complet.'],
+      etapes: ['Choisissez un rapport dans la liste (groupés : Exploitation, Qualité et suivi, Attachements et facturation, Stock et achats, Caisse et achats locaux, Finance).', 'Réglez la période, le site et le client (seuls les filtres utiles au rapport apparaissent), puis « Afficher ».', '« Télécharger PDF » pour la mise en page, « Télécharger Excel » pour le listing complet.', 'Cliquez sur une ligne du résultat pour ouvrir le document correspondant (bon de livraison, commande, bon de sortie, attachement, incident, demande de caisse…) avec ses lignes, puis « Télécharger PDF » pour l\'imprimer.'],
       astuces: ['Chaque rapport respecte vos droits : un compte de site ne voit que ses sites, et les montants demandent le droit prix ou finances.'],
       captures: [{ fichier: 'rapports', legende: 'Rapports : choix du rapport et filtres', login: 'demo.dop', menu: 'Rapports', attente: 900 },
-        { fichier: 'rapports-resultat', legende: 'Rapport affiché avec ses totaux', login: 'demo.dop', menu: 'Rapports', clics: ['#rp-go'], attente: 1200 }] },
+        { fichier: 'rapports-resultat', legende: 'Rapport affiché avec ses totaux', login: 'demo.dop', menu: 'Rapports', clics: ['#rp-go'], attente: 1200 },
+        { fichier: 'rapports-document', legende: 'Clic sur une ligne : le document et son PDF', login: 'demo.dop', menu: 'Rapports', clics: ['js:document.getElementById("rp-rap").value="menus"; document.getElementById("rp-rap").onchange()', '#rp-go', '#rp-out tr.rp-open'], attente: 1200 }] },
 
     { id: 'paiements', titre: 'Finances et paiements (DAF)', qui: ['DAF', 'Gérant'], menu: 'Clients et finance → Finances et paiements',
       but: 'Suivre factures, dettes, paiements et engagements ; enregistrer les règlements fournisseurs.',

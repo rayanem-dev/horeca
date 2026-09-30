@@ -69,10 +69,30 @@
 
   function draw() {
     $r('rp-out').innerHTML = '<div class="panel p-4 mb-3"><h2 class="display text-lg">' + esc(R.titre) + '</h2><p class="hint">' + esc(sousTitre()) + ' · ' + R.nb + ' ligne(s)</p></div>' +
-      (R.rows.length ? '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr>' + R.cols.map(function (c) { return '<th' + (/^(money|qty|int)$/.test(c.t) ? ' class="text-right"' : '') + '>' + esc(c.h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        R.rows.map(function (r) { return '<tr>' + R.cols.map(function (c, i) { const num = /^(money|qty|int)$/.test(c.t); return '<td' + (num ? ' class="text-right"' : c.t === 'gras' ? ' class="font-semibold"' : '') + '>' + esc(cell(r[i], c.t)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>' +
+      (R.refs && R.refs.length ? '<p class="hint mb-2">Cliquez sur une ligne pour ouvrir le document (bon, fiche) et le télécharger en PDF.</p>' : '') + (R.rows.length ? '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr>' + R.cols.map(function (c) { return '<th' + (/^(money|qty|int)$/.test(c.t) ? ' class="text-right"' : '') + '>' + esc(c.h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        R.rows.map(function (r, ri) { const ref = (R.refs || [])[ri]; return '<tr' + (ref ? ' class="rp-open" data-ref="' + esc(ref) + '" tabindex="0" title="Ouvrir le document" style="cursor:pointer"' : '') + '>' + R.cols.map(function (c, i) { const num = /^(money|qty|int)$/.test(c.t); return '<td' + (num ? ' class="text-right"' : c.t === 'gras' ? ' class="font-semibold"' : '') + '>' + esc(cell(r[i], c.t)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody>' +
         (R.totaux.length ? '<tfoot>' + R.totaux.map(function (r) { return '<tr>' + R.cols.map(function (c, i) { const num = /^(money|qty|int)$/.test(c.t); return '<td class="font-semibold' + (num ? ' text-right' : '') + '">' + esc(r[i] === '' ? '' : (num ? cell(r[i], c.t) : r[i])) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tfoot>' : '') + '</table></div>'
         : '<div class="panel p-8 text-center hint">Aucune donnée pour ces filtres.</div>');
+  }
+
+  document.addEventListener('click', function (e) { const tr = e.target.closest && e.target.closest('#rp-out tr.rp-open'); if (tr) ouvrir(tr.dataset.ref); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter') { const tr = e.target.closest && e.target.closest('#rp-out tr.rp-open'); if (tr) ouvrir(tr.dataset.ref); } });
+
+  // Fiche du document (bon de livraison, commande, attachement…) avec son PDF ; le serveur revérifie les droits
+  async function ouvrir(ref) {
+    let d; try { d = await api('rapports.document', { ref: ref }); } catch (e) { toast(e.message, 'error'); return; }
+    const num = function (c) { return /^(money|qty|int)$/.test(c.t); }, mv = function (v) { v = String(v); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? dateFr(v) : v; };
+    const m = openModal({ title: d.titre, wide: true,
+      body: '<div class="grid sm:grid-cols-2 gap-x-6 gap-y-1 mb-3 text-sm">' + d.meta.filter(function (x) { return x[1] !== '' && x[1] != null; }).map(function (x) { return '<div><span class="hint">' + esc(x[0]) + ' : </span><b>' + esc(String(x[1])) + '</b></div>'; }).join('') + '</div>' +
+        (d.rows.length ? '<div class="overflow-x-auto"><table class="tbl"><thead><tr>' + d.cols.map(function (c) { return '<th' + (num(c) ? ' class="text-right"' : '') + '>' + esc(c.h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          d.rows.map(function (r) { return '<tr>' + d.cols.map(function (c, i) { return '<td' + (num(c) ? ' class="text-right"' : '') + '>' + esc(cell(r[i], c.t)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="hint">Aucune ligne.</p>') +
+        (d.notes ? '<p class="mt-3 text-sm" style="white-space:pre-line">' + esc(d.notes) + '</p>' : ''),
+      footer: '<button class="btn" data-no>Fermer</button><button class="btn btn-primary" id="rp-doc-pdf">Télécharger PDF</button>' });
+    m.querySelector('[data-no]').onclick = closeModal;
+    m.querySelector('#rp-doc-pdf').onclick = function () {
+      printDoc({ titre: d.titre, fichier: d.fichier, date: d.date, meta: d.meta.filter(function (x) { return x[1] !== '' && x[1] != null; }).map(function (x) { return [x[0], mv(x[1])]; }),
+        cols: d.cols.map(function (c) { return { h: c.h, r: num(c) }; }), rows: d.rows.map(function (r) { return d.cols.map(function (c, i) { return cell(r[i], c.t); }); }), notes: d.notes || '', signatures: d.signatures || [] });
+    };
   }
 
   const fichier = function () { return 'RAPPORT-' + R.id + '-' + R.filtres.du + '_' + R.filtres.au; };

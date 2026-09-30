@@ -105,6 +105,7 @@ const ACTIONS_ = {
 
   // Rapports : un seul écran, le service revérifie le module propre à chaque rapport
   'rapports.bootstrap':     { module: 'REPORTING', level: 'view', fn: function (s) { return Hub_.bootstrap(s); } },
+  'rapports.document':      { module: 'REPORTING', level: 'view', fn: function (s, p) { return Hub_.document(s, p); } },
   'rapports.run':           { module: 'REPORTING', level: 'view', fn: function (s, p) { return Hub_.run(s, p); } },
 
   'magasin.stock':        { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.stock(s); } },
