@@ -1,16 +1,24 @@
 <div class="min-h-screen grid lg:grid-cols-2">
   <section class="hidden lg:flex flex-col justify-between p-12 text-white" style="background:var(--bark)">
-    <div class="display text-xl">Horeca Multicatering</div>
+    <div>
+      <div class="brand-plate"><img id="lg-logo" alt="" style="max-height:8rem;max-width:100%;object-fit:contain"></div>
+      <div id="lg-company" class="display text-2xl mt-6 leading-tight"></div>
+      <div class="text-sm mt-1" style="color:#b9cfe0">Horeca Catering Multi-site</div>
+    </div>
     <div>
       <h1 class="display text-4xl leading-tight max-w-md">Approvisionnement, stocks et coûts de tous vos sites, au même endroit.</h1>
-      <p class="mt-4 max-w-md" style="color:#b7c4ba">Suivez chaque commande jusqu'à l'attachement mensuel, et gardez le prix de revient journalier sous l'objectif.</p>
+      <p class="mt-4 max-w-md" style="color:#d0e0ee">Suivez chaque commande jusqu'à l'attachement mensuel, et gardez le prix de revient journalier sous l'objectif.</p>
     </div>
-    <div class="text-sm" style="color:#7f9184">Accès réservé aux utilisateurs enregistrés.</div>
+    <div class="text-sm" style="color:#9fbbd2">Accès réservé aux utilisateurs enregistrés.</div>
   </section>
 
   <section class="flex items-center justify-center p-6">
     <!-- Étape 1 : connexion -->
     <form id="login-form" class="w-full max-w-sm" novalidate>
+      <div class="lg:hidden mb-6 text-center">
+        <div class="brand-plate" style="box-shadow:0 2px 12px rgba(0,0,0,.12)"><img id="lg-logo-m" alt="" style="max-height:5.5rem;max-width:100%;object-fit:contain"></div>
+        <div id="lg-company-m" class="display text-xl mt-3 leading-tight"></div>
+      </div>
       <h2 class="display text-2xl mb-1">Connexion</h2>
       <p class="hint mb-6">Saisissez l'identifiant et le mot de passe fournis par le Gérant.</p>
       <div class="mb-4">
@@ -47,6 +55,12 @@
 (function () {
   let tmpPw = '';
   const $l = function (id) { return document.getElementById(id); };
+  // Nom de l'entreprise et logo (le logo Horeca par défaut tant qu'aucun autre n'est téléversé)
+  (function () {
+    const B = window.BRAND || {}, nom = B.nom || B.produit || 'Horeca Catering Multi-site';
+    ['lg-logo', 'lg-logo-m'].forEach(function (id) { const im = $l(id); if (B.logo) { im.src = B.logo; im.alt = 'Logo ' + nom; } else im.parentNode.classList.add('hidden'); });
+    $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
+  })();
 
   $l('login-form').addEventListener('submit', async function (ev) {
     ev.preventDefault();

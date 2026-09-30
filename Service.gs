@@ -49,6 +49,28 @@ function genPassword_() {
   for (let i = 0; i < 12; i++) o += A[parseInt(h.substr(i * 2, 2), 16) % A.length];
   return o;
 }
+// Nom du produit (affiché sous le nom de l'entreprise, dans l'onglet du navigateur et sur les PDF)
+const PRODUIT_NOM_ = 'Horeca Catering Multi-site';
+// Thème par défaut : couleurs du logo Horeca Algérie. Le Gérant les change dans Configuration → Apparence.
+const THEME_DEFAUT_ = { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' };
+function theme_() {
+  const t = {};
+  Object.keys(THEME_DEFAUT_).forEach(function (k) {
+    let v = ''; try { v = String(param_(k, '')); } catch (e) {}
+    t[k] = /^#[0-9a-fA-F]{6}$/.test(v) ? v : THEME_DEFAUT_[k];
+  });
+  return t;
+}
+// Identité visible AVANT la connexion (page de connexion) : nom, logo, couleurs. Rien de confidentiel.
+function branding_() {
+  let ent = {}; try { ent = Db_.all('Entreprise')[0] || {}; } catch (e) {}
+  let logo = ''; try { logo = Auth_.logo_(ent); } catch (e) {}
+  let theme = THEME_DEFAUT_; try { theme = theme_(); } catch (e) {}
+  return { produit: PRODUIT_NOM_, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme };
+}
+function brandingJson_() {
+  return JSON.stringify(branding_()).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
 function param_(key, def) {
   const r = Db_.find('Parametres', function (x) { return x.cle === key; });
   return r && r.valeur !== '' ? r.valeur : def;
@@ -172,6 +194,19 @@ const Config_ = {
     Db_.update('Entreprise', 'ent_id', 'ENT', { logo_file_id: file.getId(), updated_at: now_() });
     audit_(s, 'UPDATE', 'Entreprise', 'ENT', { logo: true });
     return true;
+  },
+
+  // Couleurs de l'application (menu, boutons, accent). Vide = couleurs par défaut du logo.
+  saveTheme(s, p) {
+    const keys = Object.keys(THEME_DEFAUT_), libelles = { couleur_menu: 'Couleur du menu', couleur_principale: 'Couleur des boutons', couleur_accent: 'Couleur d\'accent' };
+    keys.forEach(function (k) {
+      const v = str_(p[k]);
+      if (v && !/^#[0-9a-fA-F]{6}$/.test(v)) fail_('Couleur invalide : ' + libelles[k] + '.');
+      const val = v ? v.toLowerCase() : '';
+      if (!Db_.update('Parametres', 'cle', k, { valeur: val })) Db_.insert('Parametres', { cle: k, valeur: val, type: 'text', groupe: 'Apparence', libelle: libelles[k] });
+    });
+    audit_(s, 'UPDATE', 'Parametres', '', { theme: true });
+    return theme_();
   },
 
   saveParams(s, p) {

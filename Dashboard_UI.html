@@ -3,7 +3,7 @@
   .db-kpi .lbl { font-size:.8rem; color:var(--muted); font-weight:600; }
   .db-kpi .val { font-size:1.45rem; line-height:1.15; overflow-wrap:anywhere; }
   .db-kpi .sub { font-size:.78rem; color:var(--muted); }
-  .db-kpi.ok { border-top:3px solid var(--sage); } .db-kpi.warn { border-top:3px solid var(--saffron); } .db-kpi.bad { border-top:3px solid var(--danger); } .db-kpi.neutral { border-top:3px solid var(--line); }
+  .db-kpi.ok { border-top:3px solid var(--ok); } .db-kpi.warn { border-top:3px solid var(--saffron); } .db-kpi.bad { border-top:3px solid var(--danger); } .db-kpi.neutral { border-top:3px solid var(--line); }
   .db-h { display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; margin:1.6rem 0 .7rem; }
   .db-h h2 { font-size:1.05rem; }
   .db-h span { font-size:.8rem; color:var(--muted); }
@@ -46,7 +46,7 @@
 
 <script>
 (function () {
-  const C = { ok: 'var(--sage)', warn: 'var(--saffron)', bad: 'var(--danger)', line: 'var(--line)', ink: 'var(--ink)' };
+  const C = { ok: 'var(--ok)', warn: 'var(--saffron)', bad: 'var(--danger)', line: 'var(--line)', ink: 'var(--ink)' };
   const num = function (n) { return Number(n || 0); };
   const compact = function (v) { v = Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' M' : Math.abs(v) >= 1e3 ? Math.round(v / 1e3) + ' k' : String(Math.round(v)); return v; };
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -234,7 +234,7 @@
   }
 
   function renderSites(D) {
-    const color = function (prj, obj) { if (prj == null || !obj) return 'inherit'; return prj > obj ? 'var(--danger)' : 'var(--sage)'; };
+    const color = function (prj, obj) { if (prj == null || !obj) return 'inherit'; return prj > obj ? 'var(--danger)' : 'var(--ok)'; };
     document.getElementById('db-body').innerHTML =
       '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-4">' +
         kpi('PRJ moyen', D.prj_moyen == null ? '—' : money(D.prj_moyen), 'Objectif moyen : ' + (D.objectif_moyen == null ? '—' : money(D.objectif_moyen)), D.prj_moyen == null || !D.objectif_moyen ? 'neutral' : D.prj_moyen > D.objectif_moyen ? 'bad' : 'ok') +

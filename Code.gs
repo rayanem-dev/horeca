@@ -8,8 +8,10 @@
  */
 
 function doGet() {
-  return HtmlService.createTemplateFromFile('Index_UI').evaluate()
-    .setTitle('Horeca Multicatering')
+  const t = HtmlService.createTemplateFromFile('Index_UI');
+  t.brand = brandingJson_(); // nom, logo et couleurs pour la page de connexion
+  return t.evaluate()
+    .setTitle(PRODUIT_NOM_)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -41,6 +43,7 @@ const ACTIONS_ = {
   'config.bootstrap':       { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Config_.bootstrap(s); } },
   'config.saveEntreprise':  { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveEntreprise(s, p); } },
   'config.saveLogo':        { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveLogo(s, p); } },
+  'config.saveTheme':       { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveTheme(s, p); } },
   'config.saveParams':      { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveParams(s, p); } },
   'config.saveSite':        { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveSite(s, p); } },
   'config.savePersonnel':   { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.savePersonnel(s, p); } },

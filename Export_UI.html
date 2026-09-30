@@ -80,7 +80,7 @@ function pdfAssemble_(pages, image, title) {
   objs[catalog - 1] = ['<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>'];
   objs[pagesObj - 1] = ['<< /Type /Pages /Count ' + kids.length + ' /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] >>'];
   const t16 = 'FEFF' + String(title || '').split('').map(function (ch) { const c = ch.charCodeAt(0); return ('0000' + c.toString(16)).slice(-4); }).join('');
-  const info = add(['<< /Title <' + t16 + '> /Producer (Horeca Multicatering) >>']);
+  const info = add(['<< /Title <' + t16 + '> /Producer (Horeca Catering Multi-site) >>']);
   const chunks = [bin('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')], offsets = []; let pos = chunks[0].length;
   objs.forEach(function (parts, i) {
     offsets.push(pos);
