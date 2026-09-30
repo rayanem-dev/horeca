@@ -174,6 +174,95 @@ const Dashboard_ = {
       conformite_receptions_pct: conformite, receptions_total: recs.length, stock_total: stockTotal, dettes_total: dettes };
   },
 
+  // Vue de pilotage de toute l'activité : finances (si droit), circuit d'achat, alertes de stock, commandes, tendance PRJ.
+  // Ne modifie rien. Chaque bloc est indépendant : un onglet absent ou une donnée incomplète n'empêche pas les autres.
+  pilotage(s) {
+    const central = !s.sites, visIds = Auth_.visibleSites_(s).map(function (x) { return x.site_id; });
+    const safe = function (n) { try { return Db_.all(n); } catch (e) { return []; } };
+    const count = function (arr, key) { const o = {}; arr.forEach(function (x) { o[x[key]] = (o[x[key]] || 0) + 1; }); return o; };
+    const auj = today_(), out = { central: central, date: auj };
+
+    // ── Finances (droit « Voir règlements et dettes », vue centrale uniquement)
+    if (central && Auth_.can_(s, 'VOIR_FINANCES', 'view')) {
+      try {
+        const F = Paiements_.bootstrap(s), age = { a_venir: 0, j1_30: 0, j31_60: 0, j60p: 0 };
+        F.factures.forEach(function (f) {
+          if (f.reste <= 0.005) return;
+          if (!f.en_retard) { age.a_venir += f.reste; return; }
+          const j = Math.round((new Date(auj + 'T12:00:00') - new Date(f.echeance + 'T12:00:00')) / 86400000);
+          if (j <= 30) age.j1_30 += f.reste; else if (j <= 60) age.j31_60 += f.reste; else age.j60p += f.reste;
+        });
+        Object.keys(age).forEach(function (k) { age[k] = round2_(age[k]); });
+        const mois = [], m0 = auj.slice(0, 7); let m = m0;
+        for (let i = 0; i < 6; i++) { mois.unshift(m); m = prevMonth_(m); }
+        const mensuel = mois.map(function (mm) {
+          return { mois: mm,
+            achats: round2_(F.factures.filter(function (f) { return f.date.slice(0, 7) === mm; }).reduce(function (t, f) { return t + f.total; }, 0)),
+            paye: round2_(F.reglements.filter(function (r) { return r.date.slice(0, 7) === mm; }).reduce(function (t, r) { return t + r.montant; }, 0)) };
+        });
+        const prochaines = F.factures.filter(function (f) { return f.reste > 0.005 && f.echeance; }).sort(function (a, b) { return a.echeance < b.echeance ? -1 : 1; }).slice(0, 5)
+          .map(function (f) { return { fournisseur: f.fournisseur_nom, num: f.num_document, echeance: f.echeance, reste: f.reste, en_retard: f.en_retard }; });
+        out.finance = { synthese: F.synthese, seuil: F.seuil, age: age, mensuel: mensuel, par_fournisseur: F.par_fournisseur.slice(0, 6), valorisation: F.valorisation,
+          prochaines: prochaines, nb_factures_ouvertes: F.factures.filter(function (f) { return f.reste > 0.005; }).length };
+      } catch (e) { out.finance = null; }
+    }
+
+    // ── Circuit d'achat (Magasin Central : réservé à la vue centrale)
+    if (central) {
+      const bons = count(safe('Bons_Commande'), 'statut'), get = function (k) { return bons[k] || 0; };
+      let aCommander = null;
+      try { aCommander = BonsCommande_.pending_().length + BonsCommande_.reappro_().length; } catch (e) { aCommander = null; }
+      out.achats = { a_commander: aCommander, brouillon: get('BROUILLON'), a_valider: get('A_VALIDER'), attente_gerant: get('ATTENTE_GERANT'), a_envoyer: get('VALIDE'),
+        commandes: get('COMMANDE'), partiels: get('PARTIEL'), recus: get('RECU') };
+      const dem = count(safe('Demandes_Achat'), 'statut');
+      out.achats.demandes_attente = (dem.EN_ATTENTE_APPROBATION || 0);
+    }
+
+    // ── Alertes de stock du Magasin Central (seuils du catalogue)
+    if (central) {
+      const central0 = Stock_.positions()['CENTRAL|'] || {}, cats = {}; safe('Categories').forEach(function (c) { cats[c.categorie_id] = c.libelle; });
+      const suivis = safe('Catalogue_Produits').filter(function (p) { return toBool_(p.actif) && Number(p.seuil_alerte) > 0; });
+      const liste = suivis.map(function (p) {
+        const q = round2_((central0[p.produit_id] || { q: 0 }).q), seuil = Number(p.seuil_alerte);
+        return { code: p.code, designation: p.designation, unite: p.unite, quantite: q, seuil: seuil, etat: Magasin_.etat_(q, seuil), taux: seuil > 0 ? q / seuil : 1 };
+      });
+      const alertes = liste.filter(function (x) { return x.etat === 'RUPTURE' || x.etat === 'SOUS_SEUIL'; }).sort(function (a, b) { return a.taux - b.taux; });
+      out.stock = { suivis: liste.length, ruptures: liste.filter(function (x) { return x.etat === 'RUPTURE'; }).length,
+        sous_seuil: liste.filter(function (x) { return x.etat === 'SOUS_SEUIL'; }).length, alertes: alertes.slice(0, 8) };
+    }
+
+    // ── Commandes des sites, inventaires, cessions, litiges de réception
+    const cmds = safe('Commandes').filter(function (c) { return visIds.indexOf(c.site_id) >= 0; }), cs = count(cmds, 'statut');
+    const invs = safe('Inventaires').filter(function (i) { return visIds.indexOf(i.site_id) >= 0; });
+    const il30 = addDaysStr_(auj, -30);
+    const recs30 = safe('Receptions').filter(function (r) { return visIds.indexOf(r.site_id) >= 0 && String(r.date).slice(0, 10) >= il30; });
+    out.operations = { cmd_attente: cs.EN_ATTENTE || 0, cmd_validees: cs.VALIDEE || 0, cmd_en_cours: cs.EN_COURS || 0,
+      inv_a_valider: invs.filter(function (i) { return i.statut === 'SOUMIS'; }).length,
+      rec_30j: recs30.length, rec_ecarts_30j: recs30.filter(function (r) { return r.statut === 'AVEC_ECART'; }).length,
+      cessions_30j: safe('Cessions').filter(function (c) { return String(c.date).slice(0, 10) >= il30 && (visIds.indexOf(c.site_source_id) >= 0 || visIds.indexOf(c.site_dest_id) >= 0); }).length };
+
+    // ── Tendance PRJ des 14 derniers jours (consommation valorisée / homme-jour, tous sites visibles)
+    const debut = addDaysStr_(auj, -13), coeff = {}; safe('Types_Repas').forEach(function (r) { coeff[r.code] = Number(r.coeff_hj) || 1; });
+    const conso = {}, hj = {};
+    safe('Mouvements_Stock').forEach(function (m) {
+      const d = String(m.date).slice(0, 10);
+      if (m.type_mvt !== 'SORTIE_CONSO' || m.lieu_type !== 'SITE' || d < debut || d > auj || visIds.indexOf(m.site_id) < 0) return;
+      conso[d] = (conso[d] || 0) + Math.abs(Number(m.montant));
+    });
+    safe('Effectifs_Journaliers').forEach(function (e) {
+      const d = String(e.date).slice(0, 10);
+      if (d < debut || d > auj || visIds.indexOf(e.site_id) < 0) return;
+      hj[d] = (hj[d] || 0) + Number(e.servis || 0) * (coeff[e.repas_type] || 1);
+    });
+    const jours = [];
+    for (let i = 0; i < 14; i++) {
+      const d = addDaysStr_(debut, i);
+      jours.push({ date: d, conso: round2_(conso[d] || 0), hj: round2_(hj[d] || 0), prj: hj[d] > 0 ? round2_((conso[d] || 0) / hj[d]) : null });
+    }
+    out.tendance = jours;
+    return out;
+  },
+
   // Mouvements de stock filtrés (période, site, famille), en respectant l'isolation par site
   mouvements_(s, p) {
     const start = isDate_(p.start) ? p.start : today_(), end = isDate_(p.end) ? p.end : today_();

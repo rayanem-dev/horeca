@@ -88,7 +88,8 @@ function enterApp(ctx) {
   $('#user-role').textContent = ctx.user.role_label;
   renderMenu();
   const mods = ctx.modules.filter(function (m) { return m.type === 'module'; });
-  const first = mods.find(function (m) { return m.code === 'CONFIG'; }) || mods[0];
+  // Le Gérant arrive directement sur le tableau de bord ; les autres profils gardent leur premier module.
+  const first = (ctx.user.role === 'ADMIN' && mods.find(function (m) { return m.code === 'DASHBOARD'; })) || mods.find(function (m) { return m.code === 'CONFIG'; }) || mods[0];
   if (first) openModule(first.code);
   else $('#content').innerHTML = '<p class="py-20 text-center text-stone-500">Aucun module ne vous est ouvert pour le moment. Contactez le Gérant.</p>';
 }
