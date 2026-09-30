@@ -209,7 +209,7 @@ const Db_ = {
       });
       const out = keep.concat(newObjs.map(function (o) { return h.map(function (k) { return self.safe_(k, o[k]); }); }));
       if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, h.length).clearContent();
-      if (out.length) sh.getRange(2, 1, out.length, h.length).setValues(out);
+      if (out.length) { const manque = out.length + 1 - sh.getMaxRows(); if (manque > 0) sh.insertRowsAfter(sh.getMaxRows(), manque + 500); sh.getRange(2, 1, out.length, h.length).setValues(out); } // grille agrandie si besoin
       self.flush_(name);
     });
   }

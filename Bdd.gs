@@ -149,7 +149,11 @@ const Bdd_ = {
       const lastRow = Math.max(liveSheet.getLastRow(), 1), lastCol = Math.max(liveSheet.getLastColumn(), 1);
       liveSheet.getRange(1, 1, lastRow, lastCol).clearContent();
       const values = bSheet.getDataRange().getValues();
-      if (values.length) liveSheet.getRange(1, 1, values.length, values[0].length).setValues(values);
+      if (values.length) {
+        if (values.length > liveSheet.getMaxRows()) liveSheet.insertRowsAfter(liveSheet.getMaxRows(), values.length - liveSheet.getMaxRows() + 500);
+        if (values[0].length > liveSheet.getMaxColumns()) liveSheet.insertColumnsAfter(liveSheet.getMaxColumns(), values[0].length - liveSheet.getMaxColumns());
+        liveSheet.getRange(1, 1, values.length, values[0].length).setValues(values);
+      }
       restored++;
     });
     Db_.flush_();
