@@ -59,6 +59,10 @@ const SCHEMA_ = {
   "Tarifs_Repas": 'tarif_id,site_id,client_id,repas_type,prix_vente',
   "Caisse_Demandes": 'caisse_id,numero,site_id,date,statut,montant_demande,motif,demandeur_id,demandeur_nom,demandeur_poste,montant_valide,valide_par,date_validation,motif_rejet,montant_verse,verse_par,date_versement,mode_versement,num_piece,recu_nom,recu_poste,reliquat_restitue,justification,cloture_demandee_par,date_demande_cloture,cloture_par,date_cloture,created_at',
   "Caisse_Depenses": 'dep_id,caisse_id,site_id,date,fournisseur_id,fournisseur_nom,num_piece,achat_id,total,statut,resume,saisi_par,created_at',
+  "Incidents": 'inc_id,numero,type,site_id,date,categorie,gravite,description,client_id,client_nom,declare_par,declare_nom,declare_poste,statut,cause,controle_note,clos_par,date_cloture,motif_renvoi,created_at',
+  "Incidents_Actions": 'action_id,inc_id,action,responsable,echeance,statut,date_faite,resultat,created_at',
+  "Pertes": 'perte_id,date,site_id,produit_id,quantite,motif,commentaire,pu,montant,saisi_par,created_at',
+  "Rapports_Jour": 'rj_id,site_id,date,statut,personnel_absent,absents_detail,commentaire,actions,redige_nom,redige_poste,transmis_par,date_transmission,snapshot_json,created_at,updated_at',
   "Att_Client_Jours": 'attc_id,date,site_id,client_id,statut,obs_client,obs_prestataire,sortie_extra,signe_client_nom,date_signature,signe_par,cree_par,updated_at,signe_client_qualite,presta_nom,presta_poste',
   "Att_Client_Lignes": 'ligne_id,attc_id,repas_type,nombre,prix_unitaire,montant,observation',
   "Att_Client_Mois": 'attm_id,mois,site_id,client_id,statut,total_repas,montant_total,grille_json,valide_par,date_validation,decision,genere_par,updated_at,client_signataire,client_qualite,presta_nom,presta_poste,date_signature_mois',
@@ -74,6 +78,7 @@ const MODULES_ = [
   ['DASHBOARD', 'Tableau de bord', 'module', 'Pilotage', 10, false],
   ['PREVISIONS', 'Prévisions et écarts', 'module', 'Pilotage', 11, false],
   ['REPORTING', 'Rapports', 'module', 'Pilotage', 12, false],
+  ['RAPPORT_JOUR', 'Rapport quotidien', 'module', 'Pilotage', 13, false],
   // 2. Cuisine et menus (au site)
   ['RECETTES', 'Recettes (fiches techniques)', 'module', 'Cuisine et menus', 20, false],
   ['MENUS', 'Menus et bons de sortie', 'module', 'Cuisine et menus', 21, false],
@@ -98,8 +103,12 @@ const MODULES_ = [
   // 5. Clients et finance
   ['ATTACHEMENTS', 'Attachements clients', 'module', 'Clients et finance', 60, false],
   ['PAIEMENTS', 'Finances et paiements', 'module', 'Clients et finance', 61, false],
-  // 6. Administration
+  // 6. Qualité et suivi (manuel de procédures)
+  ['INCIDENTS', 'Incidents et réclamations', 'module', 'Qualité et suivi', 70, false],
+  ['PERTES', 'Pertes et gaspillage', 'module', 'Qualité et suivi', 71, false],
+  // 7. Administration
   ['CONFIG', 'Configuration', 'module', 'Administration', 80, true],
+  ['AIDE', 'Aide et manuel', 'module', 'Aide', 95, false],
   ['VOIR_PRIX_ACHAT', 'Voir les prix d\'achat fournisseurs', 'droit', 'Droits spécifiques', 90, false],
   ['VOIR_FINANCES', 'Voir règlements et dettes', 'droit', 'Droits spécifiques', 91, false],
   ['EXPORT_DONNEES', 'Exporter les reportings', 'droit', 'Droits spécifiques', 92, false]
@@ -111,23 +120,23 @@ const MODULES_ = [
 // DAF : visibilité financière globale, seul à enregistrer les paiements (module PAIEMENTS).
 const ROLE_DEFAULTS_ = {
   // DOP : valide les commandes des sites, les bons de commande, les inventaires et les demandes de caisse
-  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS', 'RECETTES', 'MENUS', 'CAISSE'],
-    view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT', 'PREVISIONS', 'PORTAIL_EFFECTIFS'] },
+  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS', 'RECETTES', 'MENUS', 'CAISSE', 'INCIDENTS'],
+    view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT', 'PREVISIONS', 'PORTAIL_EFFECTIFS', 'PERTES', 'RAPPORT_JOUR'] },
   // Coordinateur / Superviseur : contrôle les bases, audite, analyse les rapports ; traite les anomalies de réception
-  SUPERVISEUR: { edit: ['OPS_RECEPTIONS'],
-    view: ['DASHBOARD', 'REPORTING', 'PREVISIONS', 'RECETTES', 'MENUS', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'ATTACHEMENTS', 'OPS_COMMANDES', 'OPS_INVENTAIRES', 'OPS_CESSIONS', 'MAGASIN', 'CAISSE', 'DEMANDES_ACHAT'] },
+  SUPERVISEUR: { edit: ['OPS_RECEPTIONS', 'INCIDENTS'],
+    view: ['DASHBOARD', 'REPORTING', 'PREVISIONS', 'RECETTES', 'MENUS', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'ATTACHEMENTS', 'OPS_COMMANDES', 'OPS_INVENTAIRES', 'OPS_CESSIONS', 'MAGASIN', 'CAISSE', 'DEMANDES_ACHAT', 'PERTES', 'RAPPORT_JOUR'] },
   ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'OPS_COMMANDES'],
-    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS', 'RECETTES', 'PREVISIONS', 'CAISSE'] },
+    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS', 'RECETTES', 'PREVISIONS', 'CAISSE', 'PERTES'] },
   // DAF : visibilité financière globale, seul à enregistrer les paiements et à verser les alimentations de caisse
   DAF: { edit: ['PAIEMENTS', 'ATTACHEMENTS'],
-    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING', 'PREVISIONS', 'CAISSE',
+    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING', 'PREVISIONS', 'CAISSE', 'PERTES', 'INCIDENTS',
       'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'EXPORT_DONNEES'] },
   // Responsable de base / Intendant : effectifs, repas, stocks, commandes, réceptions, inventaires, caisse et rapport quotidien de son site
-  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS', 'MENUS', 'CAISSE'], view: ['PORTAIL_PRJ', 'RECETTES', 'PREVISIONS', 'REPORTING'] },
+  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS', 'MENUS', 'CAISSE', 'INCIDENTS', 'PERTES', 'RAPPORT_JOUR'], view: ['PORTAIL_PRJ', 'RECETTES', 'PREVISIONS', 'REPORTING'] },
   // Chef de cuisine : crée les menus et signe les bons de sortie ; le Gérant ajuste ses droits compte par compte
-  CHEF: { edit: ['MENUS'], view: ['RECETTES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'PREVISIONS'] },
+  CHEF: { edit: ['MENUS', 'INCIDENTS', 'PERTES'], view: ['RECETTES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'PREVISIONS', 'RAPPORT_JOUR'] },
   // Magasinier : réceptions, stockage, sorties, inventaires et signalement des ruptures de son site
-  MAGASINIER: { edit: ['PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_INVENTAIRES'], view: ['MENUS', 'PORTAIL_COMMANDES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'RECETTES', 'CAISSE'] }
+  MAGASINIER: { edit: ['PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_INVENTAIRES', 'INCIDENTS', 'PERTES'], view: ['MENUS', 'PORTAIL_COMMANDES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'RECETTES', 'CAISSE', 'RAPPORT_JOUR'] }
 };
 
 function setup() {
@@ -386,6 +395,28 @@ function migrateV12() {
     ['CAISSE', 'REPORTING'].forEach(function (c) { if (d.edit.indexOf(c) >= 0) ensurePerm_(u.user_id, c, true); else if (d.view.indexOf(c) >= 0) ensurePerm_(u.user_id, c, false); });
   });
   Logger.log('Migration v12 terminée : caisse du site, rapports, signataires nominatifs, rôles Superviseur et Magasinier (' + roles.length + ' rôles).');
+}
+
+// Migration v13 : incidents et réclamations, pertes et gaspillage, rapport quotidien (modules INCIDENTS, PERTES, RAPPORT_JOUR).
+// À exécuter une seule fois ; sans effet sur les données. Ne retire aucun droit existant.
+function migrateV13() {
+  ensureAttSheets_();
+  MODULES_.forEach(function (m) {
+    if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
+    else Db_.update('Modules', 'code', m[0], { libelle: m[1], groupe: m[3], ordre: m[4] });
+  });
+  const roles = Object.keys(ROLE_DEFAULTS_), rd = [];
+  roles.forEach(function (role) {
+    const d = ROLE_DEFAULTS_[role];
+    d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
+    d.view.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: false }); });
+  });
+  Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
+  Db_.all('Users').forEach(function (u) {
+    const d = ROLE_DEFAULTS_[u.role]; if (!d) return;
+    ['INCIDENTS', 'PERTES', 'RAPPORT_JOUR'].forEach(function (c) { if (d.edit.indexOf(c) >= 0) ensurePerm_(u.user_id, c, true); else if (d.view.indexOf(c) >= 0) ensurePerm_(u.user_id, c, false); });
+  });
+  Logger.log('Migration v13 terminée : incidents et réclamations, pertes et gaspillage, rapport quotidien.');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

@@ -167,7 +167,7 @@ const Previsions_ = {
     let horsMenu = 0;
     this.safe_('Mouvements_Stock').forEach(function (m) {
       const d = String(m.date).slice(0, 10);
-      if (m.type_mvt === 'SORTIE_CONSO' && m.lieu_type === 'SITE' && siteIds.indexOf(m.site_id) >= 0 && d >= start && d <= end && m.doc_type !== 'BON_SORTIE') horsMenu += Math.abs(Number(m.montant) || 0);
+      if (m.type_mvt === 'SORTIE_CONSO' && m.lieu_type === 'SITE' && siteIds.indexOf(m.site_id) >= 0 && d >= start && d <= end && m.doc_type !== 'BON_SORTIE' && m.doc_type !== 'PERTE') horsMenu += Math.abs(Number(m.montant) || 0);
     });
     // Respect du planning : menus créés avant leur date, parmi ceux dont la date est passée, qui sont bien sortis
     const auj = today_(), planifies = tousMenus.filter(function (m) { return String(m.date).slice(0, 10) <= auj && String(m.date_creation).slice(0, 10) < String(m.date).slice(0, 10); });

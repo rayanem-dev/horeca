@@ -168,7 +168,7 @@ const ATT_COLS_MOIS_ = ['PDJ', 'DEJ', 'DIN', 'FTOUR', 'SHOUR']; // colonnes du f
 const ATT_SHEETS_VERIFIES_ = {};
 function ensureAttSheets_() {
   if (ATT_SHEETS_VERIFIES_.ok) return;
-  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Effectifs_Contrat', 'Recettes', 'Recettes_Lignes', 'Menus', 'Menus_Plats', 'Menus_Lignes', 'Caisse_Demandes', 'Caisse_Depenses']
+  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Effectifs_Contrat', 'Recettes', 'Recettes_Lignes', 'Menus', 'Menus_Plats', 'Menus_Lignes', 'Caisse_Demandes', 'Caisse_Depenses', 'Incidents', 'Incidents_Actions', 'Pertes', 'Rapports_Jour']
     .forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
   addColumnsIfMissing_('Effectifs_Journaliers', ['client_id']);
   // Repas des attachements clients absents des anciennes bases, et écart toléré des sorties de stock

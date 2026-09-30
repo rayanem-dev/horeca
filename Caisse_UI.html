@@ -48,7 +48,7 @@
     document.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { detail(b.dataset.open); }; });
   }
 
-  async function signataires(siteId) { try { return await api('caisse.signataires', { site_id: siteId }); } catch (e) { return D.signataires; } }
+  async function signataires(siteId) { try { return await api('signataires.liste', { site_id: siteId }); } catch (e) { return D.signataires; } }
 
   async function nouvelle() {
     const sid = fSite || D.sites[0].site_id, sg = await signataires(sid);

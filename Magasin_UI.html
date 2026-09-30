@@ -47,7 +47,7 @@
     root.innerHTML = '<div class="panel p-4 mb-4 overflow-x-auto"><table class="tbl"><thead><tr><th>Emplacement</th>' + (G.showPrix ? '<th class="text-right">Valeur du stock</th>' : '') + '</tr></thead><tbody>' +
       G.lieux.map(function (l) { return '<tr><td class="font-semibold">' + esc(l.nom) + '</td>' + (G.showPrix ? '<td class="text-right">' + money(l.valeur) + '</td>' : '') + '</tr>'; }).join('') +
       (G.showPrix ? '<tr><td class="font-semibold">STOCK GLOBAL RÉEL</td><td class="text-right font-semibold">' + money(G.valeur_globale) + '</td></tr>' : '') + '</tbody></table></div>' +
-      '<div class="flex flex-wrap gap-2 mb-3"><input class="input" id="mg-q" placeholder="Rechercher un produit" value="' + esc(fq) + '"><select class="input" id="mg-f"><option value="">Toutes les familles</option>' +
+      '<div class="flex flex-wrap gap-2 mb-3"><input class="input" style="max-width:18rem" id="mg-q" placeholder="Rechercher un produit" value="' + esc(fq) + '"><select class="input" style="max-width:16rem" id="mg-f"><option value="">Toutes les familles</option>' +
       cats.map(function (c) { return '<option' + (c === ff ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' +
       '<label class="flex items-center gap-2 hint"><input type="checkbox" id="mg-s"' + (fs ? ' checked' : '') + '> Sous le seuil / rupture du central</label></div><div id="mg-gt"></div>';
     const maj = function () { fq = document.getElementById('mg-q').value; ff = document.getElementById('mg-f').value; fs = document.getElementById('mg-s').checked; tableau(); };

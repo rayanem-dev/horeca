@@ -26,7 +26,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
   DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI',
-  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI', CAISSE: 'Caisse_UI' };
+  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI', CAISSE: 'Caisse_UI', INCIDENTS: 'Incidents_UI', PERTES: 'Pertes_UI', RAPPORT_JOUR: 'RapportJour_UI', AIDE: 'Aide_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -39,6 +39,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
 const ACTIONS_ = {
   'auth.context':        { fn: function (s) { return Auth_.context_(s); } },
   'auth.changePassword': { fn: function (s, p) { return Auth_.changePassword(s, p); } },
+  'signataires.liste':   { fn: function (s, p) { Auth_.assertSite_(s, str_(p.site_id)); return Signataires_.liste(s, str_(p.site_id)); } },
   'notifications.counts': { fn: function (s) { return Notifications_.counts(s); } },
 
   'config.bootstrap':       { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Config_.bootstrap(s); } },
@@ -71,6 +72,22 @@ const ACTIONS_ = {
   'paiements.bootstrap':  { module: 'PAIEMENTS', level: 'view', droit: 'VOIR_FINANCES', fn: function (s) { return Paiements_.bootstrap(s); } },
   'achats.cancel':        { admin: true, module: 'ACHATS', level: 'edit', fn: function (s, p) { return Achats_.cancel(s, p); } },
   'fournisseurs.save':    { module: 'ACHATS', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Fournisseurs_.save(s, p); } },
+  // Incidents et réclamations (chaîne : problème → cause → action → responsable → échéance → contrôle)
+  'incidents.bootstrap':    { module: 'INCIDENTS', level: 'view', fn: function (s) { return Incidents_.bootstrap(s); } },
+  'incidents.save':         { module: 'INCIDENTS', level: 'edit', fn: function (s, p) { return Incidents_.save(s, p); } },
+  'incidents.addAction':    { module: 'INCIDENTS', level: 'edit', fn: function (s, p) { return Incidents_.addAction(s, p); } },
+  'incidents.actionFaite':  { module: 'INCIDENTS', level: 'edit', fn: function (s, p) { return Incidents_.actionFaite(s, p); } },
+  'incidents.controler':    { module: 'INCIDENTS', level: 'edit', fn: function (s, p) { return Incidents_.controler(s, p); } },
+  // Pertes et gaspillage : sortie de stock avec motif, coût repris dans le PRJ
+  'pertes.bootstrap':       { module: 'PERTES', level: 'view', fn: function (s, p) { return Pertes_.bootstrap(s, p); } },
+  'pertes.stock':           { module: 'PERTES', level: 'view', fn: function (s, p) { return Pertes_.stock(s, p); } },
+  'pertes.saisir':          { module: 'PERTES', level: 'edit', fn: function (s, p) { return Pertes_.saisir(s, p); } },
+  // Rapport quotidien de la base
+  'rapportJour.jour':        { module: 'RAPPORT_JOUR', level: 'view', fn: function (s, p) { return RapportJour_.jour(s, p); } },
+  'rapportJour.save':        { module: 'RAPPORT_JOUR', level: 'edit', fn: function (s, p) { return RapportJour_.save(s, p); } },
+  'rapportJour.transmettre': { module: 'RAPPORT_JOUR', level: 'edit', fn: function (s, p) { return RapportJour_.transmettre(s, p); } },
+  'rapportJour.rouvrir':     { module: 'RAPPORT_JOUR', level: 'view', fn: function (s, p) { return RapportJour_.rouvrir(s, p); } },
+
   // Caisse du site : demande d'alimentation → validation (Opération) → versement (DAF) → achats locaux → clôture ; les contrôles de rôle sont refaits dans le service
   'caisse.bootstrap':       { module: 'CAISSE', level: 'view', fn: function (s) { return Caisse_.bootstrap(s); } },
   'caisse.signataires':     { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.signataires(s, p); } },

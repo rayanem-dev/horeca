@@ -462,6 +462,12 @@ const Notifications_ = {
     if (Auth_.can_(s, 'BONS_COMMANDE', 'view') && Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view')) {
       try { out.BONS_COMMANDE = this.bonsATraiter_(s); } catch (e) { /* onglets absents : pas de pastille */ }
     }
+    if (Auth_.can_(s, 'INCIDENTS', 'view')) {
+      try {
+        const ids = Auth_.visibleSites_(s).map(function (x) { return x.site_id; }), ouverts = Db_.all('Incidents').filter(function (i) { return i.statut !== 'CLOS' && ids.indexOf(i.site_id) >= 0; });
+        out.INCIDENTS = hasRole_(s, ['OPERATIONS', 'SUPERVISEUR', 'ADMIN']) ? ouverts.filter(function (i) { return i.statut === 'A_CONTROLER'; }).length : ouverts.length;
+      } catch (e) { /* onglets absents : pas de pastille */ }
+    }
     if (Auth_.can_(s, 'PAIEMENTS', 'view') && Auth_.can_(s, 'VOIR_FINANCES', 'view')) {
       try { out.PAIEMENTS = Paiements_.echeancesDepassees_(); } catch (e) { /* module pas encore migré */ }
     }

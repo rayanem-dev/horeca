@@ -6,7 +6,7 @@
  *   - uniquement les sites de l'utilisateur (un compte de site ne voit jamais les autres sites).
  * Un rapport renvoie { titre, cols:[{h, t}], rows:[[…]], totaux:[[…]] } ; t = text | date | int | qty | money | gras.
  */
-const HUB_GROUPES_ = ['Exploitation', 'Attachements et facturation', 'Stock et achats', 'Caisse et achats locaux', 'Finance'];
+const HUB_GROUPES_ = ['Exploitation', 'Qualité et suivi', 'Attachements et facturation', 'Stock et achats', 'Caisse et achats locaux', 'Finance'];
 
 // [id, libellé, groupe, module requis (voir), filtres proposés, aide]
 const HUB_ = [
@@ -14,6 +14,10 @@ const HUB_ = [
   ['att_mois', 'Attachements mensuels', 'Attachements et facturation', 'ATTACHEMENTS', ['periode', 'site', 'client'], 'Mois validés ou en cours, avec les signataires du client et du prestataire.'],
   ['effectifs', 'Effectifs : prévus, préparés, servis', 'Exploitation', 'PORTAIL_EFFECTIFS', ['periode', 'site', 'client'], 'Par jour, site, client et repas.'],
   ['menus', 'Menus et bons de sortie', 'Exploitation', 'MENUS', ['periode', 'site'], 'Menus de la période, demandeur (nom et poste), sortie validée par, coût.'],
+  ['rapport_quotidien', 'Rapports quotidiens des bases', 'Exploitation', 'RAPPORT_JOUR', ['periode', 'site'], 'Rapport transmis chaque jour par la base : effectifs, repas, incidents, ruptures, absents.'],
+  ['incidents', 'Incidents et réclamations', 'Qualité et suivi', 'INCIDENTS', ['periode', 'site'], 'Déclarations, gravité, cause, statut et avancement des actions.'],
+  ['actions', 'Actions correctives (suivi des échéances)', 'Qualité et suivi', 'INCIDENTS', ['periode', 'site'], 'Chaque action : responsable, échéance, retard, résultat.'],
+  ['pertes', 'Pertes et gaspillage', 'Qualité et suivi', 'PERTES', ['periode', 'site'], 'Produits perdus par motif (périmé, surproduction, erreur…), quantités et valeur.'],
   ['prj', 'PRJ par site et par jour', 'Exploitation', 'DASHBOARD', ['periode', 'site'], 'Consommation valorisée par homme/jour, comparée à l\'objectif du site.'],
   ['ecarts', 'Écarts théorique / réel par produit', 'Exploitation', 'PREVISIONS', ['periode', 'site'], 'Quantités des recettes contre quantités réellement sorties.'],
   ['commandes', 'Commandes des sites', 'Stock et achats', 'PORTAIL_COMMANDES', ['periode', 'site'], 'Commandes envoyées, leur statut et le nombre de produits.'],
@@ -119,6 +123,47 @@ const Hub_ = {
   },
 
   // PRJ = consommation valorisée (denrées + boissons) ÷ homme/jour, jour par jour, avec l'objectif du site
+  r_rapport_quotidien(s, f) {
+    const self = this, rows = Db_.all('Rapports_Jour').filter(function (r) { return self.in_(f, r.date) && f.sites.indexOf(r.site_id) >= 0; }).sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; }).map(function (r) {
+      const a = r.snapshot_json ? JSON.parse(r.snapshot_json) : null;
+      return [String(r.date).slice(0, 10), f.names[r.site_id] || r.site_id, r.statut === 'TRANSMIS' ? 'Transmis' : 'Brouillon', a ? a.effectif_prevu : '', a ? a.effectif_reel : '', a ? a.petit_dejeuner : '', a ? a.dejeuner : '', a ? a.diner : '', a ? a.repas_total : '',
+        a ? a.incidents : '', a ? a.reclamations : '', a ? a.nb_ruptures : '', r.personnel_absent === '' ? '' : Number(r.personnel_absent), r.redige_nom ? r.redige_nom + (r.redige_poste ? ' (' + r.redige_poste + ')' : '') : '', r.commentaire || ''];
+    });
+    return { cols: [{ h: 'Date', t: 'date' }, { h: 'Site', t: 'gras' }, { h: 'Statut' }, { h: 'Effectif prévu', t: 'int' }, { h: 'Effectif réel', t: 'int' }, { h: 'Petit-déj.', t: 'int' }, { h: 'Déjeuner', t: 'int' }, { h: 'Dîner', t: 'int' }, { h: 'Repas total', t: 'int' },
+      { h: 'Incidents', t: 'int' }, { h: 'Réclamations', t: 'int' }, { h: 'Ruptures', t: 'int' }, { h: 'Personnel absent', t: 'int' }, { h: 'Transmis par' }, { h: 'Commentaire' }], rows: rows,
+      totaux: rows.length ? [['', 'TOTAL', '', this.sum_(rows, 3), this.sum_(rows, 4), this.sum_(rows, 5), this.sum_(rows, 6), this.sum_(rows, 7), this.sum_(rows, 8), this.sum_(rows, 9), this.sum_(rows, 10), this.sum_(rows, 11), this.sum_(rows, 12), '', '']] : [] };
+  },
+
+  r_incidents(s, f) {
+    const self = this, acts = {}; Db_.all('Incidents_Actions').forEach(function (a) { const o = acts[a.inc_id] || (acts[a.inc_id] = { n: 0, faites: 0 }); o.n++; if (a.statut === 'FAITE') o.faites++; });
+    const rows = Db_.all('Incidents').filter(function (i) { return self.in_(f, i.date) && f.sites.indexOf(i.site_id) >= 0; }).sort(function (a, b) { return String(a.numero) < String(b.numero) ? -1 : 1; }).map(function (i) {
+      const a = acts[i.inc_id] || { n: 0, faites: 0 };
+      return [String(i.date).slice(0, 10), f.names[i.site_id] || i.site_id, i.numero, INC_TYPES_[i.type] || i.type, i.categorie, INC_GRAVITES_[i.gravite] || i.gravite, INC_STATUTS_[i.statut] || i.statut, i.description, i.cause || '', a.faites + '/' + a.n, i.declare_nom + (i.declare_poste ? ' (' + i.declare_poste + ')' : ''), i.date_cloture ? String(i.date_cloture).slice(0, 10) : ''];
+    });
+    return { cols: [{ h: 'Date', t: 'date' }, { h: 'Site', t: 'gras' }, { h: 'N°' }, { h: 'Type' }, { h: 'Catégorie' }, { h: 'Gravité' }, { h: 'Statut' }, { h: 'Description' }, { h: 'Cause' }, { h: 'Actions faites' }, { h: 'Déclaré par' }, { h: 'Clos le', t: 'date' }], rows: rows, totaux: [] };
+  },
+
+  r_actions(s, f) {
+    const self = this, inc = {}; Db_.all('Incidents').forEach(function (i) { inc[i.inc_id] = i; });
+    const rows = Db_.all('Incidents_Actions').filter(function (a) { const i = inc[a.inc_id]; return i && f.sites.indexOf(i.site_id) >= 0 && (self.in_(f, i.date) || self.in_(f, a.echeance || i.date)); })
+      .sort(function (a, b) { return String(a.echeance) < String(b.echeance) ? -1 : 1; }).map(function (a) {
+        const i = inc[a.inc_id], retard = a.statut !== 'FAITE' && a.echeance && String(a.echeance).slice(0, 10) < today_();
+        return [String(a.echeance || '').slice(0, 10), f.names[i.site_id] || i.site_id, i.numero, a.action, a.responsable, a.statut === 'FAITE' ? 'Faite' : (retard ? 'En retard' : 'À faire'), a.date_faite ? String(a.date_faite).slice(0, 10) : '', a.resultat || '', INC_STATUTS_[i.statut] || i.statut];
+      });
+    return { cols: [{ h: 'Échéance', t: 'date' }, { h: 'Site', t: 'gras' }, { h: 'Incident' }, { h: 'Action corrective' }, { h: 'Responsable' }, { h: 'État' }, { h: 'Faite le', t: 'date' }, { h: 'Résultat' }, { h: 'Statut de l\'incident' }], rows: rows, totaux: [] };
+  },
+
+  r_pertes(s, f) {
+    const self = this, prods = {}; Db_.all('Catalogue_Produits').forEach(function (x) { prods[x.produit_id] = x; });
+    const money = f.showPrix || f.finance || Auth_.can_(s, 'PERTES', 'edit');
+    const rows = Db_.all('Pertes').filter(function (x) { return self.in_(f, x.date) && f.sites.indexOf(x.site_id) >= 0; }).sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; }).map(function (x) {
+      const pr = prods[x.produit_id] || {};
+      return [String(x.date).slice(0, 10), f.names[x.site_id] || x.site_id, pr.designation || x.produit_id, pr.unite || '', Number(x.quantite), PERTE_MOTIFS_[x.motif] || x.motif, x.commentaire || ''].concat(money ? [Number(x.montant || 0)] : []).concat([userName_(f.users, x.saisi_par)]);
+    });
+    const cols = [{ h: 'Date', t: 'date' }, { h: 'Site', t: 'gras' }, { h: 'Produit' }, { h: 'Unité' }, { h: 'Quantité', t: 'qty' }, { h: 'Motif' }, { h: 'Commentaire' }].concat(money ? [{ h: 'Valeur', t: 'money' }] : [], [{ h: 'Saisi par' }]);
+    return { cols: cols, rows: rows, totaux: money && rows.length ? [['', 'TOTAL', '', '', '', '', '', this.sum_(rows, 7), '']] : [] };
+  },
+
   r_prj(s, f) {
     const days = []; for (let d = f.du, n = 0; d <= f.au && n < 93; d = addDaysStr_(d, 1), n++) days.push(d);
     const rows = [];

@@ -15,6 +15,10 @@
 | `Rapports.gs` | `Attachements_` (journalier en direct, mensuel par méthode inventaire), `Dashboard_` (KPI multi-sites, export CSV) — Module 5 |
 | `Caisse.gs` | `Caisse_` : caisse de chaque site — demande d'alimentation, validation, versement, achats locaux, clôture (v13) |
 | `RapportsHub.gs` | `Hub_` : onglet Rapports — 16 rapports filtrables (période, site, client), droits par rapport (v13) |
+| `Incidents.gs` | `Incidents_` : incidents et réclamations, actions correctives, contrôle et clôture (v14) |
+| `Pertes.gs` | `Pertes_` : pertes et gaspillage avec motif, coût repris dans le PRJ (v14) |
+| `RapportJour.gs` | `RapportJour_` : rapport quotidien de la base, transmission signée (v14) |
+| `Demo.gs` | `demoData()` / `demoClear()` : données de démonstration et leur effacement (v14) |
 | `Bdd.gs` | `Bdd_` — sauvegarde/restauration/vidage de la base (Gérant uniquement) |
 | `Setup.gs` | `setup()` : crée les 36 onglets, données de départ, compte `admin` |
 | `Index_UI.html` | Coquille : styles, menu latéral, modale |
@@ -38,6 +42,8 @@
 | `Attachements_UI.html` | Module 5 : attachement journalier (direct) et mensuel (génération/validation/commentaire) |
 | `Dashboard_UI.html` | Module 5 : tableau de bord consolidé du Gérant (PRJ moyen, conformité, stock, dettes) |
 | `Reporting_UI.html` | Onglet **Rapports** (v13) : choix du rapport, filtres, consultation, PDF et Excel |
+| `Incidents_UI.html`, `Pertes_UI.html`, `RapportJour_UI.html` | Qualité et suivi : incidents, pertes et gaspillage, rapport quotidien (v14) |
+| `Aide_UI.html` | Rubrique « Aide et manuel » (générée par `outils/manuel_build.cjs`, ne pas modifier à la main) |
 | `Caisse_UI.html` | Caisse du site (v13) : demandes d'alimentation, dépenses (achats locaux), suivi par site |
 | `appsscript.json` | Manifeste (fuseau Alger, déploiement web) |
 
@@ -119,6 +125,17 @@ L'onglet **Attachements** compte maintenant deux choses : les **attachements cli
 - **Droits.** Par défaut, la **Cellule Opération et le DAF ont les mêmes droits** sur Attachements (modification : valider un mois, rouvrir un jour signé). Le Gérant les ajuste dans Configuration → Utilisateurs et droits (modèle du rôle, ou compte par compte). Le droit affiché est le droit appliqué : l'**Intendant** a par défaut la **modification** sur Attachements, ce qui lui permet de préparer et faire signer l'attachement de **son site** seulement ; en **lecture seule**, il consulte sans rien modifier. Valider un mois, rouvrir un jour signé et générer ou valider l'attachement de coûts restent réservés aux comptes centraux, même si un compte de site reçoit la modification. Ces règles sont contrôlées côté serveur.
 - **Entreprise.** Nouveau champ « Raison sociale en arabe » (Configuration → Entreprise), imprimé en en-tête des attachements.
 - **Mise à jour :** remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs` et les vues `Attachements_UI.html`, `Config_UI.html`, `Dashboard_UI.html`, `Export_UI.html`. Exécutez **`migrateV6`** une fois (crée les 4 onglets, donne les droits d'édition Attachements à la Cellule Opération, au DAF et à l'Intendant), puis créez une nouvelle version du déploiement.
+
+### Incidents, rapport quotidien, pertes, aide, démonstration (v14)
+- **Incidents et réclamations** (module `INCIDENTS`, groupe *Qualité et suivi*) : chaîne du manuel *problème → cause → action → responsable → échéance → contrôle*. Un incident passe Ouvert → Action en cours → À contrôler → Clos. Actions en retard signalées ; le contrôle est fait par la Cellule Opération, le Superviseur ou le Gérant (le responsable de base ne clôt que les incidents mineurs). Fiche PDF.
+- **Pertes et gaspillage** (module `PERTES`) : sortie de stock avec motif obligatoire (périmé, détérioré, surproduction, retours assiettes, erreur de préparation, casse, autre à préciser). Le coût entre dans la consommation donc dans le **PRJ**, les attachements et le tableau de bord ; états par motif et par site, part de la consommation.
+- **Rapport quotidien** (module `RAPPORT_JOUR`, groupe *Pilotage*) : effectif prévu et réel, petit-déjeuner / déjeuner / dîner, repas total, incidents, réclamations, ruptures, état des stocks, pertes, PRJ (calculés) + personnel absent, commentaire, actions correctives (saisis). « Transmettre à la Direction » fige les chiffres et signe (nom + poste) ; la Direction voit quelles bases ont transmis ; réouverture par la hiérarchie. Températures : non suivies (prévues plus tard).
+- **Rapports** : 5 rapports en plus (rapports quotidiens, incidents, actions correctives, pertes et gaspillage…) — 20 au total.
+- **Aide et manuel** (module `AIDE`, ouvert à tous) : mode d'emploi par chapitre avec recherche et filtre par rôle, questions fréquentes, glossaire. Le **manuel illustré** (`manuel/Manuel_Utilisateur.htm` et `.pdf`, 30+ captures) est régénéré à chaque version : `node outils/manuel_captures.cjs` puis `node outils/manuel_build.cjs` (le contenu est dans `outils/manuel_contenu.cjs`, un chapitre par fonction).
+- **Démonstration** : dans l'éditeur Apps Script, `demoData()` crée 2 bases, 2 clients, 8 comptes (`demo.dop`, `demo.superviseur`, `demo.achat`, `demo.daf`, `demo.rb1`, `demo.chef1`, `demo.mag1`, `demo.rb2`, mot de passe **Demo@2026**), du stock, des effectifs, des menus, un attachement signé, une caisse alimentée, des incidents, une perte et un rapport transmis, à partir des produits de votre catalogue. `demoClear()` efface tout ce qui porte un identifiant « DEMO-… » sans toucher à vos données.
+- **Mise en service conseillée** : 1) importer les produits (Catalogue → Importer Excel) ; 2) *facultatif* `demoData()` pour tester avec la checklist ; 3) `demoClear()` puis Configuration → Base de données → « Vider les données de test » ; 4) créer les vrais sites, clients (avec effectifs au contrat), personnel et utilisateurs ; 5) sauvegarde.
+- **Outils de développement** (`outils/`) : `gas_local.cjs` exécute le vrai code serveur avec une base en mémoire ; `essai_bout_en_bout.js` vérifie les droits et les enchaînements avec les comptes de démonstration ; `manuel_*.js` fabriquent le manuel. Prérequis : Node, `playwright` et `tailwindcss@3`.
+- **Mise à jour :** remplacez tous les fichiers, **ajoutez** `Incidents.gs`, `Pertes.gs`, `RapportJour.gs`, `Demo.gs`, `Incidents_UI.html`, `Pertes_UI.html`, `RapportJour_UI.html`, `Aide_UI.html` ; exécutez **`migrateV13`** une fois ; nouvelle version du déploiement.
 
 ### Signataires nominatifs, caisse du site, rapports, rôles du manuel (v13)
 - **Signatures nominatives (nom + poste)** : l'**attachement journalier** est signé par le client (nom et poste) **et** par le représentant du prestataire (choisi dans le personnel signataire du site, avec son poste) ; l'**attachement mensuel** exige les deux signataires (client et prestataire, nom + poste) à la validation ; le **bon de sortie / menu** est signé par le **demandeur au choix** (chef, responsable de base, intendant…) et la sortie validée par le magasinier / intendant. Les noms et postes s'impriment sous les cases de signature des PDF.

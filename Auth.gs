@@ -80,6 +80,7 @@ const Auth_ = {
   // ── Permissions ──
   can_(s, code, level) {
     if (s.role === 'ADMIN') return true;
+    if (code === 'AIDE') return level !== 'edit'; // l'aide est ouverte à tous les comptes
     const p = s.perms[code];
     return !!p && (level === 'edit' ? p.edit : p.view);
   },

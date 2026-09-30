@@ -344,7 +344,7 @@
 
   function matrixHtml() {
     const groups = {}, order = [];
-    D.modules.filter(function (m) { return !isOn(m.admin_only); }).forEach(function (m) { (groups[m.groupe] = groups[m.groupe] || (order.push(m.groupe), [])).push(m); });
+    D.modules.filter(function (m) { return !isOn(m.admin_only) && m.code !== 'AIDE'; }).forEach(function (m) { (groups[m.groupe] = groups[m.groupe] || (order.push(m.groupe), [])).push(m); });
     return '<table class="tbl" id="u-matrix"><thead><tr><th>Module ou droit</th><th class="text-center w-20">Voir</th><th class="text-center w-24">Modifier</th></tr></thead><tbody>' +
       order.map(function (g) {
         return '<tr><td colspan="3" class="font-semibold text-sm" style="background:#f4f6f1">' + esc(g) + '</td></tr>' + groups[g].map(function (m) {
