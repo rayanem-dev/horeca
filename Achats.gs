@@ -88,7 +88,15 @@ const Catalogue_ = {
     if (!lignes.length) fail_('Le fichier ne contient aucune ligne à importer.');
     if (lignes.length > 1500) fail_('Fichier trop volumineux : 1 500 lignes au maximum par import.');
     const cats = Db_.all('Categories'), unites = Db_.all('Unites'), showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view'), creer = !!p.creer;
-    const findCat = function (v) { const n = catNorm_(v); return cats.find(function (c) { return catNorm_(c.categorie_id) === n || catNorm_(c.code) === n || catNorm_(c.libelle) === n; }); };
+    // Famille : identifiant, code ou libellé exact ; à défaut un libellé qui commence par la saisie (ou l'inverse) s'il n'y en a qu'un (« Produits dépensables » → « Produits dépensables & entretien »)
+    const findCat = function (v) {
+      const n = catNorm_(v); if (!n) return null;
+      const ex = cats.find(function (c) { return catNorm_(c.categorie_id) === n || catNorm_(c.code) === n || catNorm_(c.libelle) === n; });
+      if (ex) return ex;
+      const pr = cats.filter(function (c) { const l = catNorm_(c.libelle); return l.indexOf(n) === 0 || (l && n.indexOf(l) === 0); });
+      return pr.length === 1 ? pr[0] : null;
+    };
+    const famillesTxt = function () { return cats.map(function (c) { return c.libelle; }).join(' / '); };
     const findUnite = function (v) { const n = catNorm_(v); return unites.find(function (u) { return catNorm_(u.code) === n || catNorm_(u.libelle) === n; }); };
     const nombre = function (v, label) {
       if (v === '' || v == null) return '';
@@ -112,7 +120,7 @@ const Catalogue_ = {
         let x = null;
         if (g('code')) { x = parCode[catNorm_(g('code'))]; if (!x) throw new Error('Code inconnu : ' + g('code')); }
         else {
-          const fam = g('categorie') ? findCat(g('categorie')) : null; if (g('categorie') && !fam) throw new Error('Famille inconnue : ' + g('categorie'));
+          const fam = g('categorie') ? findCat(g('categorie')) : null; if (g('categorie') && !fam) throw new Error('Famille inconnue : ' + g('categorie') + ' (familles existantes : ' + famillesTxt() + ')');
           const cand = (parNom[catNorm_(g('designation'))] || []).filter(function (c) { return !fam || c.categorie_id === fam.categorie_id; });
           if (cand.length > 1) throw new Error('Plusieurs produits portent ce nom : indiquez le code ou la famille.');
           x = cand[0] || null;
@@ -128,8 +136,8 @@ const Catalogue_ = {
             if (Db_.all('Catalogue_Produits').some(function (y) { return y.produit_id !== x.produit_id && y.categorie_id === x.categorie_id && catNorm_(y.designation) === catNorm_(g('designation')); })) throw new Error('Ce nom existe déjà dans la famille.');
             set('designation', 'Désignation', g('designation'));
           }
-          if (g('categorie')) { const c = findCat(g('categorie')); if (!c) throw new Error('Famille inconnue : ' + g('categorie')); if (c.categorie_id !== x.categorie_id) throw new Error('Changer de famille n\'est pas possible par import.'); }
-          if (g('unite')) { const u = findUnite(g('unite')); if (!u) throw new Error('Unité inconnue : ' + g('unite')); set('unite', 'Unité', u.code); }
+          if (g('categorie')) { const c = findCat(g('categorie')); if (!c) throw new Error('Famille inconnue : ' + g('categorie') + ' (familles existantes : ' + famillesTxt() + ')'); if (c.categorie_id !== x.categorie_id) throw new Error('Changer de famille n\'est pas possible par import.'); }
+          if (g('unite')) { const u = findUnite(g('unite')); if (!u) throw new Error('Unité inconnue : ' + g('unite') + ' (unités existantes : ' + unites.map(function (u) { return u.code; }).join(', ') + ')'); set('unite', 'Unité', u.code); }
           ['designation_ar', 'sous_categorie', 'conservation', 'conditionnement'].forEach(function (k) { if (g(k)) set(k, CH.find(function (c) { return c[0] === k; })[1], g(k)); });
           [['grammage_ref_g', 'Grammage (g)'], ['seuil_alerte', 'Seuil d\'alerte'], ['qte_reappro', 'Qté de réappro']].forEach(function (c) { const v = nombre(l[c[0]], c[1]); if (v !== '') set(c[0], c[1], v); });
           if (g('prix_reference') !== '') { if (!showPrix) throw new Error('Vous n\'avez pas le droit de modifier les prix.'); const v = nombre(l.prix_reference, 'Prix de référence'); if (v !== '') set('prix_reference', 'Prix de référence', v); }
@@ -138,8 +146,8 @@ const Catalogue_ = {
           if (ch.length) { res.statut = 'MODIF'; modifies++; out.push(nx); } else { res.statut = 'INCHANGE'; inchanges++; }
         } else {
           if (!g('designation')) throw new Error('Désignation manquante.');
-          const c = findCat(g('categorie')); if (!c) throw new Error(g('categorie') ? 'Famille inconnue : ' + g('categorie') : 'Famille obligatoire pour créer un produit.');
-          const u = g('unite') ? findUnite(g('unite')) : findUnite('U'); if (!u) throw new Error('Unité inconnue : ' + g('unite'));
+          const c = findCat(g('categorie')); if (!c) throw new Error(g('categorie') ? 'Famille inconnue : ' + g('categorie') + ' (familles existantes : ' + famillesTxt() + ')' : 'Famille obligatoire pour créer un produit.');
+          const u = g('unite') ? findUnite(g('unite')) : findUnite('U'); if (!u) throw new Error('Unité inconnue : ' + g('unite') + ' (unités existantes : ' + unites.map(function (u) { return u.code; }).join(', ') + ')');
           res.designation = g('designation');
           const nv = { produit_id: 'PRD-' + pad_(idSeq + 1, 4), code: c.code + '-' + pad_((seq[c.categorie_id] || 0) + 1, 3), designation: g('designation'), designation_ar: g('designation_ar'), categorie_id: c.categorie_id,
             sous_categorie: g('sous_categorie'), conservation: g('conservation'), unite: u.code, conditionnement: g('conditionnement'), grammage_ref_g: nombre(l.grammage_ref_g, 'Grammage (g)'),
