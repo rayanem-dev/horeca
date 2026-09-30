@@ -94,7 +94,7 @@ const ROLE_DEFAULTS_ = {
   DAF: { edit: ['PAIEMENTS', 'ATTACHEMENTS'],
     view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING',
       'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'EXPORT_DONNEES'] },
-  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES'], view: ['PORTAIL_PRJ', 'ATTACHEMENTS'] }
+  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS'], view: ['PORTAIL_PRJ'] }
 };
 
 function setup() {
@@ -252,7 +252,7 @@ function migrateV5() {
 function migrateV6() {
   ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
   addColumnsIfMissing_('Entreprise', ['raison_sociale_ar']);
-  const roles = ['OPERATIONS', 'DAF'], rd = [];
+  const roles = ['OPERATIONS', 'DAF', 'INTENDANT'], rd = [];
   roles.forEach(function (role) {
     const d = ROLE_DEFAULTS_[role];
     d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
@@ -260,7 +260,7 @@ function migrateV6() {
   });
   Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
   Db_.all('Users').filter(function (u) { return roles.indexOf(u.role) >= 0; }).forEach(function (u) { ensurePerm_(u.user_id, 'ATTACHEMENTS', true); });
-  Logger.log('Migration v6 terminée : attachements client, tarifs de vente, droits Opération et DAF sur les attachements.');
+  Logger.log('Migration v6 terminée : attachements client, tarifs de vente, droits Opération, DAF et Intendant sur les attachements.');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

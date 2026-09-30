@@ -92,6 +92,7 @@ const Attachements_ = {
   },
 
   generateMonth(s, p) {
+    if (s.sites) fail_('Réservé au personnel central.');
     const siteId = str_(p.site_id); if (!Db_.find('Sites', function (x) { return x.site_id === siteId; })) fail_('Site invalide.');
     Auth_.assertSite_(s, siteId);
     const site = Db_.find('Sites', function (x) { return x.site_id === siteId; }), rng = monthRange_(p.mois);
@@ -125,6 +126,7 @@ const Attachements_ = {
   },
 
   validateMonth(s, p) {
+    if (s.sites) fail_('Réservé au personnel central.');
     const att = Db_.find('Attachements_Mois', function (x) { return x.att_id === p.att_id; });
     if (!att) fail_('Attachement introuvable.');
     if (att.statut === 'VALIDE') fail_('Cet attachement est déjà validé.');
@@ -175,7 +177,7 @@ const AttClient_ = {
   staff_(s) { return !s.sites && Auth_.can_(s, 'ATTACHEMENTS', 'edit'); },
   assertWrite_(s, siteId) {
     Auth_.assertSite_(s, siteId);
-    if (!s.sites && !this.staff_(s)) fail_('Vous n\'avez pas le droit de modifier les attachements.');
+    if (!Auth_.can_(s, 'ATTACHEMENTS', 'edit')) fail_('Vous n\'avez pas le droit de modifier les attachements (lecture seule).');
   },
   showPrix_(s) { return Auth_.can_(s, 'VOIR_FINANCES', 'view'); },
   site_(siteId) { const x = Db_.find('Sites', function (y) { return y.site_id === siteId; }); if (!x) fail_('Site invalide.'); return x; },
@@ -212,7 +214,7 @@ const AttClient_ = {
     return { site_id: siteId, site_nom: site.nom, client_nom: site.client_nom || '', sites: siteList_(s), date: date, lignes: lignes, prerempli: !att && Object.keys(pre).length > 0, showPrix: showPrix,
       att: att ? { attc_id: att.attc_id, statut: att.statut, obs_client: att.obs_client, obs_prestataire: att.obs_prestataire, sortie_extra: att.sortie_extra,
         signe_client_nom: att.signe_client_nom, date_signature: att.date_signature, signe_par_nom: userName_(users, att.signe_par) } : null,
-      canWrite: !!s.sites || this.staff_(s), canReopen: this.staff_(s), verrouille: this.locked_(siteId, date.slice(0, 7)),
+      canWrite: Auth_.can_(s, 'ATTACHEMENTS', 'edit'), canReopen: this.staff_(s), verrouille: this.locked_(siteId, date.slice(0, 7)),
       total_repas: lignes.reduce(function (t, l) { return l.boisson ? t : t + l.nombre; }, 0), montant: showPrix && att && att.statut === 'SIGNE' ? round2_(lignes.reduce(function (t, l) { return t + (Number(l.montant) || 0); }, 0)) : null };
   },
 

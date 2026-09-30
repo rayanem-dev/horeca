@@ -11,7 +11,7 @@
   const STAT = { BROUILLON: ['Brouillon', ''], VALIDE: ['Validé', ''] };
   function badge(st) { const b = STAT[st] || ['', '']; return '<span class="badge">' + esc(b[0]) + '</span>'; }
 
-  window.moduleInit = async function (o) { canEdit = o.canEdit; D = await api('attachements.bootstrap'); await render(); };
+  window.moduleInit = async function (o) { canEdit = o.canEdit && !(APP.ctx && APP.ctx.user && APP.ctx.user.site_restreint); D = await api('attachements.bootstrap'); await render(); };
 
   async function render() {
     $a('at-tabs').innerHTML = [['cjour', 'Client : jour'], ['cmois', 'Client : mois'], ['jour', 'Coûts du jour'], ['mois', 'Coûts du mois']].map(function (t) { return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
