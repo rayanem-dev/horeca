@@ -25,7 +25,7 @@ const SCHEMA_ = {
   "Achats_Lignes": 'ligne_id,achat_id,produit_id,quantite,prix_achat_reel,montant',
   "Reglements": 'reglement_id,achat_id,date,montant,mode_paiement,num_piece,echeance,statut,saisi_par',
   "Mouvements_Stock": 'mvt_id,date,lieu_type,site_id,produit_id,type_mvt,quantite,prix_unitaire,montant,repas_type,doc_type,doc_id',
-  "Commandes": 'commande_id,numero,site_id,date,statut,demandeur_id,valide_par,date_validation,commentaire',
+  "Commandes": 'commande_id,numero,site_id,date,statut,demandeur_id,valide_par,date_validation,commentaire,date_livraison',
   "Commandes_Lignes": 'ligne_id,commande_id,produit_id,qte_demandee,qte_validee,stock_site,motif_ajustement',
   "Livraisons": 'bl_id,numero,date,site_id,commande_id,taux_majoration,total_achat,total_majore,statut',
   "Livraisons_Lignes": 'ligne_id,bl_id,produit_id,quantite,pu_achat,pu_majore,montant',
@@ -51,15 +51,17 @@ const SCHEMA_ = {
   "Effectifs_Contrat": 'id,site_id,client_id,repas_type,effectif',
   "Recettes": 'recette_id,nom,nom_ar,categorie,base_personnes,actif,note,created_by,updated_at',
   "Recettes_Lignes": 'ligne_id,recette_id,produit_id,quantite',
-  "Menus": 'menu_id,numero,site_id,date,repas_type,personnes,statut,cree_par,date_creation,signe_par,date_signature,sorti_par,date_sortie,updated_at',
+  "Menus": 'menu_id,numero,site_id,date,repas_type,personnes,statut,cree_par,date_creation,signe_par,date_signature,sorti_par,date_sortie,updated_at,signe_nom,signe_poste,sorti_nom,sorti_poste',
   "Menus_Plats": 'id,menu_id,recette_id',
   "Menus_Lignes": 'ligne_id,menu_id,produit_id,qte_theorique,qte_demandee,qte_sortie,pu,motif',
   "Clients": 'client_id,nom,contact,telephone,adresse,actif',
   "Site_Clients": 'id,site_id,client_id,principal',
   "Tarifs_Repas": 'tarif_id,site_id,client_id,repas_type,prix_vente',
-  "Att_Client_Jours": 'attc_id,date,site_id,client_id,statut,obs_client,obs_prestataire,sortie_extra,signe_client_nom,date_signature,signe_par,cree_par,updated_at',
+  "Caisse_Demandes": 'caisse_id,numero,site_id,date,statut,montant_demande,motif,demandeur_id,demandeur_nom,demandeur_poste,montant_valide,valide_par,date_validation,motif_rejet,montant_verse,verse_par,date_versement,mode_versement,num_piece,recu_nom,recu_poste,reliquat_restitue,justification,cloture_demandee_par,date_demande_cloture,cloture_par,date_cloture,created_at',
+  "Caisse_Depenses": 'dep_id,caisse_id,site_id,date,fournisseur_id,fournisseur_nom,num_piece,achat_id,total,statut,resume,saisi_par,created_at',
+  "Att_Client_Jours": 'attc_id,date,site_id,client_id,statut,obs_client,obs_prestataire,sortie_extra,signe_client_nom,date_signature,signe_par,cree_par,updated_at,signe_client_qualite,presta_nom,presta_poste',
   "Att_Client_Lignes": 'ligne_id,attc_id,repas_type,nombre,prix_unitaire,montant,observation',
-  "Att_Client_Mois": 'attm_id,mois,site_id,client_id,statut,total_repas,montant_total,grille_json,valide_par,date_validation,decision,genere_par,updated_at',
+  "Att_Client_Mois": 'attm_id,mois,site_id,client_id,statut,total_repas,montant_total,grille_json,valide_par,date_validation,decision,genere_par,updated_at,client_signataire,client_qualite,presta_nom,presta_poste,date_signature_mois',
   "Attachements_Mois": 'att_id,mois,site_id,inventaire_initial,inventaire_final,conso_reelle,homme_mois,prj_mensuel,prj_mois_precedent,food_cost_ratio,statut,valide_par,commentaire_intendant,decision_dop'
 };
 
@@ -71,7 +73,7 @@ const MODULES_ = [
   // 1. Pilotage
   ['DASHBOARD', 'Tableau de bord', 'module', 'Pilotage', 10, false],
   ['PREVISIONS', 'Prévisions et écarts', 'module', 'Pilotage', 11, false],
-  ['REPORTING', 'Reporting', 'module', 'Pilotage', 12, false],
+  ['REPORTING', 'Rapports', 'module', 'Pilotage', 12, false],
   // 2. Cuisine et menus (au site)
   ['RECETTES', 'Recettes (fiches techniques)', 'module', 'Cuisine et menus', 20, false],
   ['MENUS', 'Menus et bons de sortie', 'module', 'Cuisine et menus', 21, false],
@@ -84,6 +86,7 @@ const MODULES_ = [
   ['PORTAIL_RECEPTIONS', 'Réceptions du site', 'module', 'Commandes et livraisons', 32, false],
   ['OPS_RECEPTIONS', 'Réceptions et litiges', 'module', 'Commandes et livraisons', 33, false],
   ['DEMANDES_ACHAT', 'Demandes d\'achat', 'module', 'Commandes et livraisons', 34, false],
+  ['CAISSE', 'Caisse du site (achats locaux)', 'module', 'Commandes et livraisons', 36, false],
   ['OPS_CESSIONS', 'Cessions inter-sites', 'module', 'Commandes et livraisons', 35, false],
   // 4. Achats et stock
   ['CATALOGUE', 'Catalogue produits', 'module', 'Achats et stock', 40, false],
@@ -107,16 +110,24 @@ const MODULES_ = [
 // Acheteur : génère et suit les bons de commande, réceptionne et expédie vers les sites ; aucun paiement (pas de VOIR_FINANCES).
 // DAF : visibilité financière globale, seul à enregistrer les paiements (module PAIEMENTS).
 const ROLE_DEFAULTS_ = {
-  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS', 'RECETTES', 'MENUS'],
-    view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT', 'PREVISIONS'] },
+  // DOP : valide les commandes des sites, les bons de commande, les inventaires et les demandes de caisse
+  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS', 'RECETTES', 'MENUS', 'CAISSE'],
+    view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT', 'PREVISIONS', 'PORTAIL_EFFECTIFS'] },
+  // Coordinateur / Superviseur : contrôle les bases, audite, analyse les rapports ; traite les anomalies de réception
+  SUPERVISEUR: { edit: ['OPS_RECEPTIONS'],
+    view: ['DASHBOARD', 'REPORTING', 'PREVISIONS', 'RECETTES', 'MENUS', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'ATTACHEMENTS', 'OPS_COMMANDES', 'OPS_INVENTAIRES', 'OPS_CESSIONS', 'MAGASIN', 'CAISSE', 'DEMANDES_ACHAT'] },
   ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'OPS_COMMANDES'],
-    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS', 'RECETTES', 'PREVISIONS'] },
+    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS', 'RECETTES', 'PREVISIONS', 'CAISSE'] },
+  // DAF : visibilité financière globale, seul à enregistrer les paiements et à verser les alimentations de caisse
   DAF: { edit: ['PAIEMENTS', 'ATTACHEMENTS'],
-    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING', 'PREVISIONS',
+    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING', 'PREVISIONS', 'CAISSE',
       'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'EXPORT_DONNEES'] },
-  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS', 'MENUS'], view: ['PORTAIL_PRJ', 'RECETTES', 'PREVISIONS'] },
-  // Chef cuisinier : crée les menus et signe les bons de sortie ; le Gérant ajuste ses droits compte par compte
-  CHEF: { edit: ['MENUS'], view: ['RECETTES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'PREVISIONS'] }
+  // Responsable de base / Intendant : effectifs, repas, stocks, commandes, réceptions, inventaires, caisse et rapport quotidien de son site
+  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS', 'MENUS', 'CAISSE'], view: ['PORTAIL_PRJ', 'RECETTES', 'PREVISIONS', 'REPORTING'] },
+  // Chef de cuisine : crée les menus et signe les bons de sortie ; le Gérant ajuste ses droits compte par compte
+  CHEF: { edit: ['MENUS'], view: ['RECETTES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'PREVISIONS'] },
+  // Magasinier : réceptions, stockage, sorties, inventaires et signalement des ruptures de son site
+  MAGASINIER: { edit: ['PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_INVENTAIRES'], view: ['MENUS', 'PORTAIL_COMMANDES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'RECETTES', 'CAISSE'] }
 };
 
 function setup() {
@@ -352,6 +363,29 @@ function migrateV11() {
   });
   Db_.update('Parametres', 'cle', 'previsionnel_a_commander', { valeur: 1 });
   Logger.log('Migration v11 terminée : ' + MODULES_.length + ' modules regroupés par thème ; « À commander » alimenté par les menus.');
+}
+
+// Migration v12 : signataires nominatifs, caisse du site, onglet Rapports, rôles du manuel de procédures (Superviseur, Magasinier).
+// À exécuter une seule fois ; sans effet sur les données. Ne retire aucun droit existant : les droits manquants sont ajoutés.
+function migrateV12() {
+  ensureAttSheets_();
+  MODULES_.forEach(function (m) {
+    if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
+    else Db_.update('Modules', 'code', m[0], { libelle: m[1], groupe: m[3], ordre: m[4] });
+  });
+  const roles = Object.keys(ROLE_DEFAULTS_), rd = [];
+  roles.forEach(function (role) {
+    const d = ROLE_DEFAULTS_[role];
+    d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
+    d.view.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: false }); });
+  });
+  Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
+  // Utilisateurs existants : uniquement les nouveaux modules (CAISSE, REPORTING) selon leur rôle
+  Db_.all('Users').forEach(function (u) {
+    const d = ROLE_DEFAULTS_[u.role]; if (!d) return;
+    ['CAISSE', 'REPORTING'].forEach(function (c) { if (d.edit.indexOf(c) >= 0) ensurePerm_(u.user_id, c, true); else if (d.view.indexOf(c) >= 0) ensurePerm_(u.user_id, c, false); });
+  });
+  Logger.log('Migration v12 terminée : caisse du site, rapports, signataires nominatifs, rôles Superviseur et Magasinier (' + roles.length + ' rôles).');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

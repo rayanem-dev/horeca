@@ -6,15 +6,17 @@
 // Codes internes conservés (ils sont enregistrés dans la base) : ADMIN = Gérant, OPERATIONS = Cellule Opération,
 // ACHAT = Acheteur, DAF = Service Financier, INTENDANT = Intendant de site.
 const ROLES_ = {
-  ADMIN: 'Gérant',
-  OPERATIONS: 'Cellule Opération (Siège)',
+  ADMIN: 'Gérant (Direction Générale)',
+  OPERATIONS: 'Directeur / Responsable des Opérations (DOP)',
+  SUPERVISEUR: 'Coordinateur Opérations / Superviseur',
   ACHAT: 'Acheteur (Achat & Magasin Central)',
   DAF: 'DAF — Service Financier',
-  INTENDANT: 'Intendant (site)',
-  CHEF: 'Chef cuisinier (site)'
+  INTENDANT: 'Responsable de base / Intendant (site)',
+  CHEF: 'Chef de cuisine (site)',
+  MAGASINIER: 'Magasinier (site)'
 };
 // Rôles rattachés à un ou plusieurs sites : ils ne voient que ces sites
-const SITE_ROLES_ = ['INTENDANT', 'CHEF'];
+const SITE_ROLES_ = ['INTENDANT', 'CHEF', 'MAGASINIER'];
 
 // Contrôle de rôle pour les étapes du circuit de validation et des paiements (le module ne suffit pas :
 // deux profils peuvent voir le même écran sans avoir le droit d'y agir).

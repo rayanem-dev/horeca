@@ -121,6 +121,54 @@ const Commandes_ = {
     return { opsView: opsView, sites: sites.map(function (x) { return { site_id: x.site_id, nom: x.nom }; }), produits: produits, commandes: commandes };
   },
 
+  // « Commande depuis le stock » : ce qu'il faut commander pour couvrir les prochains jours, produit par produit.
+  //   cible = le plus grand entre les besoins des menus à venir et la consommation moyenne des 28 derniers jours × jours de couverture
+  //   à commander = cible − stock du site − marchandise déjà en route ou commandée (arrondi au-dessus)
+  // Un produit épuisé (stock à zéro) qui se consomme normalement est donc toujours proposé.
+  proposition(s, p) {
+    const siteId = pickSite_(s, p), site = Db_.find('Sites', function (x) { return x.site_id === siteId; });
+    const jours = Math.min(30, Math.max(1, Math.round(Number(p && p.jours) || Number(param_('couverture_stock_j', 7)) || 7)));
+    const today = today_(), depuis = addDaysStr_(today, -28), conso = {};
+    Db_.all('Mouvements_Stock').forEach(function (m) {
+      const d = String(m.date).slice(0, 10);
+      if (m.lieu_type === 'SITE' && m.site_id === siteId && m.type_mvt === 'SORTIE_CONSO' && d >= depuis && d <= today) conso[m.produit_id] = (conso[m.produit_id] || 0) + Math.abs(Number(m.quantite));
+    });
+    const menus = Previsions_.besoinsSite_(siteId, today, addDaysStr_(today, jours - 1)).besoins, bal = Stock_.balance('SITE', siteId), ent = Previsions_.entrant_()[siteId] || {};
+    const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = c; });
+    const lignes = [];
+    Db_.all('Catalogue_Produits').filter(function (x) { return toBool_(x.actif); }).forEach(function (pr) {
+      const cj = (conso[pr.produit_id] || 0) / 28, bm = menus[pr.produit_id] ? menus[pr.produit_id].besoin : 0, cible = Math.max(cj * jours, bm);
+      if (!(cible > 0)) return;
+      const stock = r3_(bal[pr.produit_id] || 0), en = r3_(ent[pr.produit_id] || 0), manque = cible - stock - en;
+      if (!(manque > 0.0005)) return;
+      const entier = ['KG', 'G', 'L'].indexOf(pr.unite) < 0, q = entier ? Math.ceil(manque - 0.0005) : Math.ceil(manque * 10 - 0.005) / 10;
+      lignes.push({ produit_id: pr.produit_id, code: pr.code, designation: pr.designation, designation_ar: pr.designation_ar || '', unite: pr.unite, categorie: (cats[pr.categorie_id] || {}).libelle || '',
+        stock: stock, en_route: en, conso_jour: r3_(cj), besoin_menus: r3_(bm), quantite: q, motif: stock <= 0 ? 'Stock épuisé' : (bm > cj * jours ? 'Menus à venir' : 'Consommation') });
+    });
+    lignes.sort(function (a, b) { return a.categorie < b.categorie ? -1 : a.categorie > b.categorie ? 1 : a.designation < b.designation ? -1 : 1; });
+    return { site_id: siteId, site_nom: site ? site.nom : '', jours: jours, lignes: lignes, epuises: lignes.filter(function (l) { return l.motif === 'Stock épuisé'; }).length };
+  },
+
+  // Un seul clic : calcule la proposition et envoie la commande du site (statut « en attente » de validation par la Cellule Opération)
+  genererDepuisStock(s, p) {
+    const pr = this.proposition(s, p);
+    if (!pr.lignes.length) fail_('Rien à commander : le stock du site couvre les ' + pr.jours + ' prochains jours (consommation moyenne et menus à venir).');
+    const r = this.create(s, { site_id: pr.site_id, date_livraison: p.date_livraison, commentaire: 'Générée depuis le stock (couverture ' + pr.jours + ' j) : ' + pr.lignes.length + ' produit(s), dont ' + pr.epuises + ' épuisé(s).' + (str_(p.commentaire) ? ' ' + str_(p.commentaire) : ''),
+      lignes: pr.lignes.map(function (l) { return { produit_id: l.produit_id, qte_demandee: l.quantite }; }) });
+    return Object.assign({ nb: pr.lignes.length, epuises: pr.epuises }, r);
+  },
+
+  // Fiche « Inventaire / Commande » (formulaire papier) : tous les produits par famille, avec le stock du site et la quantité proposée
+  fiche(s, p) {
+    const pr = this.proposition(s, p), prop = {}; pr.lignes.forEach(function (l) { prop[l.produit_id] = l.quantite; });
+    const bal = Stock_.balance('SITE', pr.site_id), cats = {}, ordre = [];
+    Db_.all('Categories').sort(function (a, b) { return Number(a.ordre) - Number(b.ordre); }).forEach(function (c) { cats[c.categorie_id] = { libelle: c.libelle, produits: [] }; ordre.push(c.categorie_id); });
+    Db_.all('Catalogue_Produits').filter(function (x) { return toBool_(x.actif); }).sort(function (a, b) { return String(a.code) < String(b.code) ? -1 : 1; }).forEach(function (x) {
+      if (cats[x.categorie_id]) cats[x.categorie_id].produits.push({ produit_id: x.produit_id, designation: x.designation, designation_ar: x.designation_ar || '', unite: x.unite, stock: r3_(bal[x.produit_id] || 0), commande: prop[x.produit_id] || '' });
+    });
+    return { site_id: pr.site_id, site_nom: pr.site_nom, jours: pr.jours, date: today_(), familles: ordre.map(function (id) { return cats[id]; }).filter(function (c) { return c.produits.length; }) };
+  },
+
   create(s, p) {
     const siteId = str_(p.site_id);
     if (!Db_.find('Sites', function (x) { return x.site_id === siteId; })) fail_('Site invalide.');
@@ -135,8 +183,10 @@ const Commandes_ = {
       seen[pr.produit_id] = true;
       return { produit_id: pr.produit_id, qte_demandee: pos_(l.qte_demandee, 'Ligne ' + (i + 1) + ' : la quantité'), stock_site: round2_(bal[pr.produit_id] || 0) };
     });
+    ensureColumns_('Commandes', ['date_livraison']);
+    const livr = str_(p.date_livraison); if (livr && !isDate_(livr)) fail_('La date de livraison prévue est invalide.');
     const id = newId_('CMD'), numero = 'CMD-' + pad_(nextSeq_(Db_.all('Commandes'), 'numero', 'CMD-'), 6);
-    Db_.insert('Commandes', { commande_id: id, numero: numero, site_id: siteId, date: today_(), statut: 'EN_ATTENTE', demandeur_id: s.user_id, commentaire: str_(p.commentaire) });
+    Db_.insert('Commandes', { commande_id: id, numero: numero, site_id: siteId, date: today_(), statut: 'EN_ATTENTE', demandeur_id: s.user_id, commentaire: str_(p.commentaire), date_livraison: livr });
     Db_.insertMany('Commandes_Lignes', lignes.map(function (l) { return Object.assign({ ligne_id: newId_('CL'), commande_id: id, qte_validee: '', motif_ajustement: '' }, l); }));
     audit_(s, 'CREATE', 'Commandes', id, { site: siteId, lignes: lignes.length });
     return { commande_id: id, numero: numero };

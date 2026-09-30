@@ -26,7 +26,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
   DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI',
-  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI' };
+  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI', CAISSE: 'Caisse_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -71,6 +71,23 @@ const ACTIONS_ = {
   'paiements.bootstrap':  { module: 'PAIEMENTS', level: 'view', droit: 'VOIR_FINANCES', fn: function (s) { return Paiements_.bootstrap(s); } },
   'achats.cancel':        { admin: true, module: 'ACHATS', level: 'edit', fn: function (s, p) { return Achats_.cancel(s, p); } },
   'fournisseurs.save':    { module: 'ACHATS', level: 'edit', droit: 'VOIR_PRIX_ACHAT', fn: function (s, p) { return Fournisseurs_.save(s, p); } },
+  // Caisse du site : demande d'alimentation → validation (Opération) → versement (DAF) → achats locaux → clôture ; les contrôles de rôle sont refaits dans le service
+  'caisse.bootstrap':       { module: 'CAISSE', level: 'view', fn: function (s) { return Caisse_.bootstrap(s); } },
+  'caisse.signataires':     { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.signataires(s, p); } },
+  'caisse.demander':        { module: 'CAISSE', level: 'edit', fn: function (s, p) { return Caisse_.demander(s, p); } },
+  'caisse.valider':         { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.valider(s, p); } },
+  'caisse.rejeter':         { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.rejeter(s, p); } },
+  'caisse.verser':          { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.verser(s, p); } },
+  'caisse.depenser':        { module: 'CAISSE', level: 'edit', fn: function (s, p) { return Caisse_.depenser(s, p); } },
+  'caisse.annulerDepense':  { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.annulerDepense(s, p); } },
+  'caisse.demanderCloture': { module: 'CAISSE', level: 'edit', fn: function (s, p) { return Caisse_.demanderCloture(s, p); } },
+  'caisse.validerCloture':  { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.validerCloture(s, p); } },
+  'caisse.rouvrirCloture':  { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.rouvrirCloture(s, p); } },
+
+  // Rapports : un seul écran, le service revérifie le module propre à chaque rapport
+  'rapports.bootstrap':     { module: 'REPORTING', level: 'view', fn: function (s) { return Hub_.bootstrap(s); } },
+  'rapports.run':           { module: 'REPORTING', level: 'view', fn: function (s, p) { return Hub_.run(s, p); } },
+
   'magasin.stock':        { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.stock(s); } },
   'magasin.global':       { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.global(s); } },
   'magasin.export':       { module: 'MAGASIN', level: 'view', fn: function (s) { return Magasin_.exportData(s); } },
@@ -95,6 +112,9 @@ const ACTIONS_ = {
   // Commandes / Réceptions : bootstrap sans garde de module (accessible aux deux menus qui y mènent) ;
   // le service vérifie lui-même PORTAIL_* ou OPS_* selon Auth_.can_. Les actions d'écriture, elles, sont bien gardées.
   'commandes.bootstrap':  { fn: function (s) { return Commandes_.bootstrap(s); } },
+  'commandes.proposition': { module: 'PORTAIL_COMMANDES', level: 'view', fn: function (s, p) { return Commandes_.proposition(s, p); } },
+  'commandes.fiche':      { module: 'PORTAIL_COMMANDES', level: 'view', fn: function (s, p) { return Commandes_.fiche(s, p); } },
+  'commandes.depuisStock': { module: 'PORTAIL_COMMANDES', level: 'edit', fn: function (s, p) { return Commandes_.genererDepuisStock(s, p); } },
   'commandes.save':       { module: 'PORTAIL_COMMANDES', level: 'edit', fn: function (s, p) { return Commandes_.create(s, p); } },
   'commandes.validate':   { module: 'OPS_COMMANDES', level: 'edit', fn: function (s, p) { return Commandes_.validate(s, p); } },
   'commandes.cancelValidation': { module: 'OPS_COMMANDES', level: 'edit', fn: function (s, p) { return Commandes_.cancelValidation(s, p); } },

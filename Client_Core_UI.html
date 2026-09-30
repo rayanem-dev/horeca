@@ -184,6 +184,24 @@ function docBL(bl, siteNom, cmdNumero) {
     signatures: ['Livré par (Magasin Central) — nom et signature', 'Reçu par (intendant du site) — nom, date, signature'] };
 }
 
+
+// Bloc « qui signe » (nom + poste) : liste de choix (personnel signataire du site + utilisateur) qui pré-remplit les deux champs, modifiables.
+// sigBlock(id, titre, liste, valeur) → html ; sigWire(racine, id, liste) ; sigRead(racine, id) → { nom, poste }
+function sigBlock(id, titre, liste, val) {
+  val = val || {}; liste = liste || [];
+  const opts = liste.map(function (x, i) { return '<option value="' + i + '">' + esc(x.nom) + (x.poste ? ' — ' + esc(x.poste) : '') + '</option>'; }).join('');
+  return '<fieldset class="mb-3" style="border:1px solid var(--line);border-radius:.5rem;padding:.6rem .8rem"><legend class="label" style="padding:0 .3rem;margin:0">' + esc(titre) + '</legend>' +
+    (liste.length ? '<div class="mb-2"><label class="label" for="' + id + '-c">Choisir dans la liste</label><select class="input" id="' + id + '-c"><option value="">—</option>' + opts + '</select></div>' : '') +
+    '<div class="grid grid-cols-2 gap-3"><div><label class="label" for="' + id + '-n">Nom et prénom</label><input class="input" id="' + id + '-n" value="' + esc(val.nom || '') + '"></div>' +
+    '<div><label class="label" for="' + id + '-p">Poste / fonction</label><input class="input" id="' + id + '-p" value="' + esc(val.poste || '') + '"></div></div></fieldset>';
+}
+function sigWire(root, id, liste) {
+  const c = root.querySelector('#' + id + '-c'); if (!c) return;
+  c.onchange = function () { const x = (liste || [])[c.value]; if (x) { root.querySelector('#' + id + '-n').value = x.nom; root.querySelector('#' + id + '-p').value = x.poste; } };
+  if (!root.querySelector('#' + id + '-n').value && liste && liste.length) { root.querySelector('#' + id + '-n').value = liste[liste.length - 1].nom; root.querySelector('#' + id + '-p').value = liste[liste.length - 1].poste; }
+}
+function sigRead(root, id) { return { nom: root.querySelector('#' + id + '-n').value, poste: root.querySelector('#' + id + '-p').value }; }
+
 // Bouton « Imprimer / PDF » à placer dans le pied d'une fenêtre : printBtn('id') puis onPrint(panel, 'id', function () { return spec; })
 function printBtn(id, label) { return '<button type="button" class="btn" id="' + id + '" title="Télécharge le document au format PDF (A4)">' + (label || 'Télécharger PDF') + '</button>'; }
 function onPrint(panel, id, specFn) {

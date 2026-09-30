@@ -11,7 +11,7 @@
 (function () {
   let D = null, tab = 'entreprise', selSite = null;
   const TABS = [['entreprise', 'Entreprise'], ['sites', 'Sites et personnel'], ['clients', 'Clients'], ['users', 'Utilisateurs et droits'], ['finance', 'Finance'], ['tarifs', 'Tarifs de vente'], ['apparence', 'Apparence'], ['bdd', 'Base de données']];
-  const SITE_ROLES = ['INTENDANT', 'CHEF']; // rôles rattachés à des sites
+  const SITE_ROLES = ['INTENDANT', 'CHEF', 'MAGASINIER']; // rôles rattachés à des sites
   const FONCTIONS = ['Intendant 1', 'Intendant 2', 'Chef cuisinier', 'Chef de salle', 'Chef de rang', 'Responsable de site'];
   const panel = function () { return document.getElementById('cfg-panel'); };
   const isOn = function (v) { return v === true || v === 1 || String(v).toLowerCase() === 'true'; };

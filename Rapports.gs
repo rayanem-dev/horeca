@@ -168,7 +168,7 @@ const ATT_COLS_MOIS_ = ['PDJ', 'DEJ', 'DIN', 'FTOUR', 'SHOUR']; // colonnes du f
 const ATT_SHEETS_VERIFIES_ = {};
 function ensureAttSheets_() {
   if (ATT_SHEETS_VERIFIES_.ok) return;
-  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Effectifs_Contrat', 'Recettes', 'Recettes_Lignes', 'Menus', 'Menus_Plats', 'Menus_Lignes']
+  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Effectifs_Contrat', 'Recettes', 'Recettes_Lignes', 'Menus', 'Menus_Plats', 'Menus_Lignes', 'Caisse_Demandes', 'Caisse_Depenses']
     .forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
   addColumnsIfMissing_('Effectifs_Journaliers', ['client_id']);
   // Repas des attachements clients absents des anciennes bases, et écart toléré des sorties de stock
@@ -181,8 +181,29 @@ function ensureAttSheets_() {
   if (!Db_.find('Parametres', function (x) { return x.cle === 'seuil_ecart_sortie_pct'; })) Db_.insert('Parametres', { cle: 'seuil_ecart_sortie_pct', valeur: 5, type: 'number', groupe: 'Exploitation', libelle: 'Écart toléré entre la sortie de stock et la recette (%) : au-delà, un motif est obligatoire' });
   // Bases déjà migrées en v6 : les attachements et les tarifs gagnent la colonne client_id
   ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Mois'].forEach(function (n) { addColumnsIfMissing_(n, ['client_id']); });
+  // Signataires nominatifs (nom + poste) des documents : client et représentant du prestataire, demandeur du menu, magasinier
+  addColumnsIfMissing_('Att_Client_Jours', ['signe_client_qualite', 'presta_nom', 'presta_poste']);
+  addColumnsIfMissing_('Att_Client_Mois', ['client_signataire', 'client_qualite', 'presta_nom', 'presta_poste', 'date_signature_mois']);
+  addColumnsIfMissing_('Menus', ['signe_nom', 'signe_poste', 'sorti_nom', 'sorti_poste']);
   ATT_SHEETS_VERIFIES_.ok = true;
 }
+
+// Représentants proposés pour signer un document du site : le personnel signataire du site, puis l'utilisateur connecté (avec son poste)
+const Signataires_ = {
+  liste(s, siteId) {
+    const out = [];
+    Db_.all('Personnel_Site').forEach(function (x) { if (x.site_id === siteId && toBool_(x.actif) && toBool_(x.est_signataire)) out.push({ nom: ((x.prenom || '') + ' ' + x.nom).trim(), poste: str_(x.fonction) }); });
+    const me = Db_.find('Users', function (u) { return u.user_id === s.user_id; }), nom = me ? ((me.prenom || '') + ' ' + me.nom).trim() : '';
+    if (nom && !out.some(function (x) { return x.nom === nom; })) out.push({ nom: nom, poste: (ROLES_[s.role] || '').replace(/\s*\(.*$/, '') });
+    return out;
+  },
+  // Nom et poste obligatoires : « qui signe, et à quel titre »
+  exiger(nom, poste, qui) {
+    nom = str_(nom); poste = str_(poste);
+    if (!nom || !poste) fail_('Indiquez le nom et le poste ' + qui + '.');
+    return { nom: nom, poste: poste };
+  }
+};
 
 // Chaque site sert au moins un client. Un attachement, un mois et un tarif se rattachent à UN client du site ;
 // une ligne sans client_id (données d'avant la v7) appartient au client principal du site.
@@ -266,7 +287,8 @@ const AttClient_ = {
     const users = Db_.all('Users');
     return { site_id: siteId, site_nom: site.nom, client_id: cli.client_id, client_nom: cli.nom, clients: clients, sites: siteList_(s), date: date, lignes: lignes, prerempli: !att && Object.keys(pre).length > 0, showPrix: showPrix,
       att: att ? { attc_id: att.attc_id, statut: att.statut, obs_client: att.obs_client, obs_prestataire: att.obs_prestataire, sortie_extra: att.sortie_extra,
-        signe_client_nom: att.signe_client_nom, date_signature: att.date_signature, signe_par_nom: userName_(users, att.signe_par) } : null,
+        signe_client_nom: att.signe_client_nom, signe_client_qualite: att.signe_client_qualite || '', presta_nom: att.presta_nom || '', presta_poste: att.presta_poste || '', date_signature: att.date_signature, signe_par_nom: userName_(users, att.signe_par) } : null,
+      signataires: Signataires_.liste(s, siteId),
       canWrite: Auth_.can_(s, 'ATTACHEMENTS', 'edit'), canReopen: this.staff_(s), verrouille: this.locked_(siteId, date.slice(0, 7), cli.client_id),
       total_repas: lignes.reduce(function (t, l) { return l.boisson ? t : t + l.nombre; }, 0), montant: showPrix && att && att.statut === 'SIGNE' ? round2_(lignes.reduce(function (t, l) { return t + (Number(l.montant) || 0); }, 0)) : null };
   },
@@ -304,6 +326,7 @@ const AttClient_ = {
     const mois = this.dateKey_(att.date).slice(0, 7);
     if (this.locked_(att.site_id, mois, cid)) fail_('Le mois est validé.');
     const nom = str_(p.signe_client_nom); if (!nom) fail_('Indiquez le nom de la personne qui a signé pour le client.');
+    const presta = Signataires_.exiger(p.presta_nom, p.presta_poste, 'du représentant du prestataire qui signe');
     const lignes = Db_.all('Att_Client_Lignes').filter(function (l) { return l.attc_id === att.attc_id; });
     if (!lignes.some(function (l) { return Number(l.nombre) > 0; })) fail_('Aucun repas à signer : saisissez au moins un nombre.');
     // Écart avec les préparés : le nombre de l'attachement fait foi, mais tout écart doit être expliqué dans l'observation de la ligne
@@ -318,7 +341,7 @@ const AttClient_ = {
       const pu = tarifs[l.repas_type] != null ? tarifs[l.repas_type] : '';
       return Object.assign({}, l, { prix_unitaire: pu, montant: pu === '' ? 0 : round2_(Number(l.nombre) * pu) });
     }));
-    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'SIGNE', signe_client_nom: nom, date_signature: now_(), signe_par: s.user_id, updated_at: now_() });
+    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'SIGNE', signe_client_nom: nom, signe_client_qualite: str_(p.signe_client_qualite), presta_nom: presta.nom, presta_poste: presta.poste, date_signature: now_(), signe_par: s.user_id, updated_at: now_() });
     this.syncEffectifs_(att, lignes, true);
     audit_(s, 'SIGN', 'Att_Client_Jours', att.attc_id, { client: nom });
     return this.day(s, { site_id: att.site_id, client_id: cid, date: this.dateKey_(att.date) });
@@ -331,7 +354,7 @@ const AttClient_ = {
     if (!att) fail_('Attachement introuvable.');
     const cid = this.rowClient_(att);
     if (this.locked_(att.site_id, this.dateKey_(att.date).slice(0, 7), cid)) fail_('Le mois est validé : réouvrez d\'abord le mois (Gérant).');
-    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', updated_at: now_() });
+    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'BROUILLON', signe_client_nom: '', signe_client_qualite: '', presta_nom: '', presta_poste: '', date_signature: '', signe_par: '', updated_at: now_() });
     this.syncEffectifs_(att, Db_.all('Att_Client_Lignes').filter(function (l) { return l.attc_id === att.attc_id; }), false);
     audit_(s, 'REOPEN', 'Att_Client_Jours', att.attc_id);
     return this.day(s, { site_id: att.site_id, client_id: cid, date: this.dateKey_(att.date) });
@@ -344,7 +367,8 @@ const AttClient_ = {
     const cli = this.client_(siteId, str_(p && p.client_id)), cid = cli.client_id;
     const rng = monthRange_(mois), self = this, rec = Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois && self.rowClient_(m) === cid; }), users = Db_.all('Users');
     const base = { site_id: siteId, site_nom: site.nom, client_id: cid, client_nom: cli.nom, clients: Clients_.forSite_(siteId), sites: siteList_(s), mois: mois, showPrix: showPrix, canValidate: this.staff_(s), isAdmin: s.role === 'ADMIN',
-      statut: rec ? rec.statut : 'BROUILLON', decision: rec ? rec.decision : '', date_validation: rec ? rec.date_validation : '', valide_par_nom: rec ? userName_(users, rec.valide_par) : '' };
+      statut: rec ? rec.statut : 'BROUILLON', decision: rec ? rec.decision : '', signataires: Signataires_.liste(s, siteId),
+      client_signataire: rec ? rec.client_signataire || '' : '', client_qualite: rec ? rec.client_qualite || '' : '', presta_nom: rec ? rec.presta_nom || '' : '', presta_poste: rec ? rec.presta_poste || '' : '', date_validation: rec ? rec.date_validation : '', valide_par_nom: rec ? userName_(users, rec.valide_par) : '' };
     if (rec && rec.statut === 'VALIDE') {
       const g = JSON.parse(rec.grille_json || '{}');
       return Object.assign(base, g, { montant: showPrix ? Number(rec.montant_total || 0) : null, figee: true });
@@ -379,9 +403,13 @@ const AttClient_ = {
     if (m.figee) fail_('Ce mois est déjà validé.');
     if (m.jours_brouillon > 0) fail_(m.jours_brouillon + ' jour(s) ne sont pas encore signés par le client : signez-les ou supprimez leurs nombres avant de valider.');
     if (m.jours_signes === 0) fail_('Aucun attachement signé pour ce mois.');
+    // L'attachement mensuel est signé des deux parties : le client et le représentant du prestataire, chacun avec son nom et son poste
+    const cl = Signataires_.exiger(p.client_signataire, p.client_qualite, 'du signataire du client (attachement mensuel)');
+    const pr = Signataires_.exiger(p.presta_nom, p.presta_poste, 'du représentant du prestataire (attachement mensuel)');
     const rec = { mois: mois, site_id: siteId, client_id: cid, statut: 'VALIDE', total_repas: m.total_repas, montant_total: m.montant_interne,
       grille_json: JSON.stringify({ colonnes: m.colonnes, grille: m.grille, totaux: m.totaux, total_repas: m.total_repas, jours_signes: m.jours_signes, jours_brouillon: 0 }),
-      valide_par: s.user_id, date_validation: now_(), decision: str_(p.decision), genere_par: s.user_id, updated_at: now_() };
+      valide_par: s.user_id, date_validation: now_(), decision: str_(p.decision), genere_par: s.user_id, updated_at: now_(),
+      client_signataire: cl.nom, client_qualite: cl.poste, presta_nom: pr.nom, presta_poste: pr.poste, date_signature_mois: now_() };
     const self = this, ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === siteId && x.mois === mois && self.rowClient_(x) === cid; });
     if (ex) Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, rec); else Db_.insert('Att_Client_Mois', Object.assign({ attm_id: newId_('ATM') }, rec));
     audit_(s, 'VALIDATE', 'Att_Client_Mois', ex ? ex.attm_id : '', { site: siteId, client: m.client_nom, mois: mois });
@@ -394,7 +422,7 @@ const AttClient_ = {
     const self = this, cid = this.client_(p.site_id, str_(p.client_id)).client_id;
     const ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === p.site_id && x.mois === p.mois && self.rowClient_(x) === cid; });
     if (!ex) fail_('Ce mois n\'est pas validé.');
-    Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, { client_id: cid, statut: 'BROUILLON', valide_par: '', date_validation: '', updated_at: now_() });
+    Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, { client_id: cid, statut: 'BROUILLON', valide_par: '', date_validation: '', client_signataire: '', client_qualite: '', presta_nom: '', presta_poste: '', date_signature_mois: '', updated_at: now_() });
     audit_(s, 'REOPEN', 'Att_Client_Mois', ex.attm_id);
     return this.month(s, { site_id: p.site_id, client_id: cid, mois: p.mois });
   }

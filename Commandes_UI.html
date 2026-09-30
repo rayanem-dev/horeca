@@ -1,7 +1,9 @@
 <div id="cmd-root">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <div><h1 class="display text-2xl" id="cmd-title"></h1><p class="hint" id="cmd-sub"></p></div>
-    <button class="btn btn-primary hidden" id="cmd-new">Nouvelle commande</button>
+    <div class="flex flex-wrap gap-2"><button class="btn hidden" id="cmd-fiche" title="Formulaire papier Inventaire / Commande, prérempli avec le stock du site">Fiche inventaire / commande (PDF)</button>
+      <button class="btn hidden" id="cmd-auto" title="Calcule ce qu'il faut commander (stock épuisé, menus à venir, consommation) et envoie la commande">Générer la commande depuis le stock</button>
+      <button class="btn btn-primary hidden" id="cmd-new">Nouvelle commande</button></div>
   </div>
   <div id="cmd-tabs" role="tablist" class="hidden flex flex-wrap border-b mb-5" style="border-color:var(--line)"></div>
   <div id="cmd-panel"></div>
@@ -26,7 +28,10 @@
     $c('cmd-title').textContent = ops ? 'Commandes des sites' : 'Mes commandes';
     $c('cmd-sub').textContent = ops ? 'Validez les expressions de besoin et expédiez depuis le Magasin Central.' : 'Suivez vos commandes et leur validation par le siège.';
     const nb = $c('cmd-new');
-    if (!ops && canEdit && D.sites.length) { nb.classList.remove('hidden'); nb.onclick = newCommande; } else nb.classList.add('hidden');
+    if (!ops && canEdit && D.sites.length) { nb.classList.remove('hidden'); nb.onclick = function () { newCommande(); }; } else nb.classList.add('hidden');
+    const au = $c('cmd-auto'), fi = $c('cmd-fiche');
+    if (!ops && D.sites.length) { fi.classList.remove('hidden'); fi.onclick = function (ev) { uiGuard(ev.target, ficheInv); }; } else fi.classList.add('hidden');
+    if (!ops && canEdit && D.sites.length) { au.classList.remove('hidden'); au.onclick = function (ev) { uiGuard(ev.target, depuisStock); }; } else au.classList.add('hidden');
     if (ops) {
       $c('cmd-tabs').classList.remove('hidden');
       $c('cmd-tabs').innerHTML = [['attente', role() === 'ACHAT' ? 'À expédier aux sites' : 'À traiter'], ['historique', 'Historique']]
@@ -50,14 +55,50 @@
     document.querySelectorAll('#cmd-body [data-c]').forEach(function (b) { b.onclick = function () { detail(D.commandes.find(function (c) { return c.commande_id === b.dataset.c; })); }; });
   }
 
-  function newCommande() {
+  // Fiche « Inventaire / Commande » : tous les produits par famille, stock du site prérempli et quantité proposée
+  async function ficheInv() {
+    const F = await api('commandes.fiche', { site_id: D.sites.length > 1 ? (await choisirSite()) : D.sites[0].site_id });
+    await ficheInventaireDownload(F);
+  }
+  function choisirSite() {
+    if (D.sites.length < 2) return Promise.resolve(D.sites[0].site_id);
+    return new Promise(function (resolve) {
+      const m = openModal({ title: 'Quel site ?', body: '<div class="py-2">' + uiSel('Site', 'cs-s', D.sites.map(function (x) { return [x.site_id, x.nom]; }), D.sites[0].site_id) + '</div>', footer: '<button class="btn btn-primary" id="cs-ok">Continuer</button>' });
+      m.querySelector('[data-close]').onclick = function () { closeModal(); resolve(D.sites[0].site_id); };
+      m.querySelector('#cs-ok').onclick = function () { const v = m.querySelector('#cs-s').value; closeModal(); resolve(v); };
+    });
+  }
+
+  // Un seul clic : proposition calculée depuis le stock, contrôle rapide, envoi
+  async function depuisStock() {
+    const sid = D.sites.length > 1 ? await choisirSite() : D.sites[0].site_id;
+    let jours = 7, P = await api('commandes.proposition', { site_id: sid, jours: jours });
+    const afficher = function () {
+      const m = openModal({ title: 'Commande depuis le stock — ' + P.site_nom, wide: true,
+        body: '<div class="flex flex-wrap items-end gap-3 mb-3">' + uiFld('Couverture (jours)', 'ds-j', P.jours, { type: 'number', cls: 'w-32' }) + uiFld('Date de livraison prévue', 'ds-d', '', { type: 'date' }) + '<button class="btn btn-sm" id="ds-calc">Recalculer</button></div>' +
+          (P.lignes.length ? '<p class="hint mb-2"><b>' + P.lignes.length + '</b> produit(s) à commander, dont <b>' + P.epuises + '</b> épuisé(s). Quantité = besoin des menus à venir ou consommation moyenne × jours, moins le stock et ce qui est déjà en route.</p>' +
+            '<div class="overflow-x-auto" style="max-height:20rem"><table class="tbl"><thead><tr><th>Produit</th><th class="text-right">Stock</th><th class="text-right">En route</th><th>Raison</th><th class="text-right">À commander</th></tr></thead><tbody>' +
+            P.lignes.map(function (l) { return '<tr><td>' + esc(l.designation) + '</td><td class="text-right">' + esc(l.stock) + '</td><td class="text-right">' + esc(l.en_route || '') + '</td><td>' + esc(l.motif) + '</td><td class="text-right font-semibold">' + esc(l.quantite) + ' ' + esc(l.unite) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+            : '<p class="py-6 text-center hint">Rien à commander : le stock couvre les ' + P.jours + ' prochains jours.</p>'),
+        footer: '<button class="btn" data-no>Annuler</button>' + (P.lignes.length ? '<button class="btn" id="ds-edit">Modifier avant d\'envoyer</button><button class="btn btn-primary" id="ds-go">Envoyer la commande</button>' : '') });
+      m.querySelector('[data-no]').onclick = closeModal;
+      m.querySelector('#ds-calc').onclick = function (ev) { uiGuard(ev.target, async function () { jours = Number(m.querySelector('#ds-j').value) || 7; P = await api('commandes.proposition', { site_id: sid, jours: jours }); afficher(); }); };
+      if (P.lignes.length) {
+        m.querySelector('#ds-edit').onclick = function () { closeModal(); newCommande({ site_id: sid, date_livraison: m.querySelector('#ds-d').value, commentaire: 'Générée depuis le stock (couverture ' + P.jours + ' j)', lignes: P.lignes.map(function (l) { return { produit_id: l.produit_id, quantite: l.quantite }; }) }); };
+        m.querySelector('#ds-go').onclick = function (ev) { uiGuard(ev.target, async function () { const r = await api('commandes.depuisStock', { site_id: sid, jours: P.jours, date_livraison: m.querySelector('#ds-d').value }); closeModal(); toast('Commande ' + r.numero + ' envoyée (' + r.nb + ' produits).'); await reload(); }); };
+      }
+    };
+    afficher();
+  }
+
+  function newCommande(preset) {
     if (!D.produits.length) { toast('Le catalogue est vide : demandez au Gérant d\'ajouter des produits.', 'error'); return; }
-    const site = D.sites[0];
+    preset = preset || null; const site = preset ? (D.sites.find(function (x) { return x.site_id === preset.site_id; }) || D.sites[0]) : D.sites[0];
     const siteField = D.sites.length > 1 ? uiSel('Site', 'k_site', D.sites.map(function (s) { return [s.site_id, s.nom]; }), site.site_id) : '';
     const byLabel = {}; D.produits.forEach(function (p) { byLabel[p.code + ' - ' + p.designation] = p; });
     const p = openModal({ title: 'Nouvelle commande', wide: true,
       body: '<datalist id="dl-cprod">' + D.produits.map(function (x) { return '<option value="' + esc(x.code + ' - ' + x.designation) + '">'; }).join('') + '</datalist><form novalidate>' +
-        '<div class="grid md:grid-cols-2 gap-4 mb-3">' + siteField + uiFld('Commentaire (facultatif)', 'k_com', '') + '</div>' +
+        '<div class="grid md:grid-cols-3 gap-4 mb-3">' + siteField + uiFld('Date de livraison prévue', 'k_livr', preset ? preset.date_livraison : '', { type: 'date' }) + uiFld('Commentaire (facultatif)', 'k_com', preset ? preset.commentaire : '') + '</div>' +
         '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Produit</th><th style="width:8rem">Quantité demandée</th><th></th></tr></thead><tbody id="k-body"></tbody></table></div>' +
         '<button type="button" class="btn btn-sm mt-2" id="k-add">Ajouter une ligne</button></form>',
       footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-primary" id="k-save">Envoyer la commande</button>' });
@@ -70,7 +111,8 @@
       tr.querySelector('.k-p').onchange = function (e) { const pr = byLabel[e.target.value]; tr.querySelector('.k-un').textContent = pr ? 'Unité : ' + pr.unite : ''; };
       tr.querySelector('.k-x').onclick = function () { tr.remove(); };
     }
-    addLine(); addLine(); addLine();
+    if (preset) preset.lignes.forEach(function (l) { addLine(); const tr = p.querySelector('#k-body').lastChild, pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; }); if (pr) { tr.querySelector('.k-p').value = pr.code + ' - ' + pr.designation; tr.querySelector('.k-un').textContent = 'Unité : ' + pr.unite; } tr.querySelector('.k-q').value = l.quantite; });
+    else { addLine(); addLine(); addLine(); }
     p.querySelector('#k-add').onclick = addLine;
     p.querySelector('#k-save').onclick = function (ev) {
       uiGuard(ev.target, async function () {
@@ -82,7 +124,7 @@
           lignes.push({ produit_id: pr.produit_id, qte_demandee: qv });
         });
         const siteId = D.sites.length > 1 ? p.querySelector('#k_site').value : site.site_id;
-        await api('commandes.save', { site_id: siteId, commentaire: p.querySelector('#k_com').value, lignes: lignes });
+        await api('commandes.save', { site_id: siteId, commentaire: p.querySelector('#k_com').value, date_livraison: p.querySelector('#k_livr').value, lignes: lignes });
         closeModal(); toast('Commande envoyée.'); await reload();
       });
     };
@@ -92,7 +134,7 @@
   function docCommande(c) {
     const validated = c.statut !== 'EN_ATTENTE';
     return { titre: 'Commande', numero: c.numero, fichier: docFileName('CMD', c.numero), date: c.date, statut: (STAT[c.statut] || [c.statut])[0],
-      meta: [['Site', c.site_nom]].concat(clientMeta(c.site_nom), [['Demandeur', c.demandeur_nom], ['Validée par', c.valide_par_nom]]),
+      meta: [['Site', c.site_nom]].concat(clientMeta(c.site_nom), [['Demandeur', c.demandeur_nom], ['Validée par', c.valide_par_nom]], c.date_livraison ? [['Livraison prévue', dateFr(c.date_livraison)]] : []),
       cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Demandé', r: true }].concat(validated ? [{ h: 'Validé', r: true }, { h: 'Motif de l\'écart' }] : []),
       rows: c.lignes.map(function (l) {
         const pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; }) || {}, u = ' ' + (pr.unite || '');

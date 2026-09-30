@@ -224,8 +224,11 @@ function pdfDocument_(spec, ctx) {
   // ── Signatures (jamais coupées entre deux pages)
   if ((spec.signatures || []).length) {
     const n = spec.signatures.length, gap = 14, bw = (CW - gap * (n - 1)) / n; ensure(92); y += 10;
-    spec.signatures.forEach(function (label, i) {
-      rect(ML + i * (bw + gap), y, bw, 74); pdfWrap_(label, bw - 12, false, 8.5).forEach(function (ln, j) { text(ML + i * (bw + gap) + 6, y + 13 + j * 10.5, ln, { size: 8.5, color: GRIS }); });
+    spec.signatures.forEach(function (sg, i) {
+      const label = typeof sg === 'string' ? sg : sg.label, x0 = ML + i * (bw + gap);
+      rect(x0, y, bw, 74); pdfWrap_(label, bw - 12, false, 8.5).forEach(function (ln, j) { text(x0 + 6, y + 13 + j * 10.5, ln, { size: 8.5, color: GRIS }); });
+      // Signataire nominatif : nom (gras) et poste, en bas de la case
+      if (typeof sg !== 'string' && sg.nom) { text(x0 + 6, y + 58, pdfWrap_(sg.nom, bw - 12, true, 9)[0] || '', { size: 9, bold: true }); if (sg.poste) text(x0 + 6, y + 69, pdfWrap_(sg.poste, bw - 12, false, 8)[0] || '', { size: 8, color: GRIS }); }
     });
     y += 78;
   }
@@ -466,10 +469,16 @@ function formFooter_(c, ent) {
   const mentions = ['R.C. : ' + (ent.rc || ''), 'M.F. : ' + (ent.identifiant_fiscal || ''), 'Article d\'Imposition : ' + (ent.article_imposition || ''), ent.email || ''].filter(function (x) { return !/: $/.test(x) && x; }).join('   ');
   formWrap_(c, mentions, 620, 1692, 1100, 24, { s: 18, a: 'center', col: '#444' });
 }
-function formSignatures_(c, y, gauche, droite, note) {
+function formSignatures_(c, y, gauche, droite, note, g, dr) {
   formText_(c, gauche, 60, y, { s: 24, b: true }); formText_(c, droite, 1180, y, { s: 24, b: true, a: 'right' });
   c.beginPath(); c.moveTo(60, y + 14); c.lineTo(60 + c.measureText(gauche).width, y + 14); c.stroke();
-  if (note) formText_(c, note, 60, y + 40, { s: 18, i: true, col: '#444', max: 700 });
+  // Signataires nominatifs (nom + poste) sous chaque libellé : { nom, poste }
+  [[g, 60, 'left'], [dr, 1180, 'right']].forEach(function (x) {
+    if (!x[0] || !x[0].nom) return;
+    formText_(c, x[0].nom, x[1], y + 44, { s: 21, b: true, a: x[2], max: 520 });
+    if (x[0].poste) formText_(c, x[0].poste, x[1], y + 72, { s: 19, i: true, col: '#333', a: x[2], max: 520 });
+  });
+  if (note) formText_(c, note, 60, y + 110, { s: 18, i: true, col: '#444', max: 700 });
 }
 
 // Attachement journalier : d = réponse de attclient.day, ent = entreprise
@@ -497,7 +506,8 @@ async function formJour_(d, ent) {
   formWrap_(c, (a.obs_client ? 'Client : ' + a.obs_client + '\n' : '') + (a.obs_prestataire ? 'SARL Horeca : ' + a.obs_prestataire : ''), 644, y + 74, 520, 28, { s: 21 });
   y += 286 + 64;
   formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)',
-    a.statut === 'SIGNE' ? 'Signé pour le client : ' + a.signe_client_nom + ' — enregistré le ' + dateFr(a.date_signature) : '');
+    a.statut === 'SIGNE' ? 'Signé le ' + dateFr(a.date_signature) : '',
+    a.statut === 'SIGNE' ? { nom: a.signe_client_nom, poste: a.signe_client_qualite } : null, a.statut === 'SIGNE' ? { nom: a.presta_nom, poste: a.presta_poste } : null);
   formFooter_(c, ent);
   return formJpeg_(f.cv);
 }
@@ -528,9 +538,58 @@ async function formMois_(d, ent) {
   cols.forEach(function (col, i) { formText_(c, d.totaux[col.code] || 0, 60 + wDate + wc * i + wc / 2, y + 21, { s: 22, b: true, a: 'center' }); });
   formText_(c, 'Total repas : ' + d.total_repas, 1180 - wObs + 8, y + 21, { s: 18, b: true, max: wObs - 14 });
   y += 40 + 52;
-  formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)', '');
+  formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)', '',
+    d.client_signataire ? { nom: d.client_signataire, poste: d.client_qualite } : null, d.presta_nom ? { nom: d.presta_nom, poste: d.presta_poste } : null);
   formFooter_(c, ent);
   return formJpeg_(f.cv);
+}
+
+
+// Fiche « Inventaire / Commande » (formulaire papier du site) : produits par famille avec nom arabe, unité, stock (gris) et quantité à commander.
+// F = réponse de commandes.fiche ; renvoie la liste des pages JPEG (le nombre de pages dépend du catalogue).
+async function formInventaire_(F, ent) {
+  const pages = [], ROW = 40, FAM = 48, LIM = 1630;
+  const xs = [60, 640, 800, 990, 1180];
+  const head = function (c, y) {
+    c.fillStyle = '#e8edf2'; c.fillRect(60, y, 1120, 54); c.strokeRect(60, y, 1120, 54); xs.slice(1, 4).forEach(function (x) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 54); c.stroke(); });
+    formText_(c, 'Désignation', 350, y + 28, { s: 24, b: true, a: 'center' }); formText_(c, 'Unité', 720, y + 28, { s: 24, b: true, a: 'center' });
+    formText_(c, 'Inventaire', 895, y + 28, { s: 24, b: true, a: 'center' }); formText_(c, 'Commande', 1085, y + 28, { s: 24, b: true, a: 'center' });
+    return y + 54;
+  };
+  const first = formNew_(); pages.push(first);
+  let c = first.c, y = await formHeader_(c, ent, 'INVENTAIRE / COMMANDE', 'Réf. INV-' + docSlug(F.site_nom) + '-' + F.date);
+  y = formInfo_(c, y, [['Site  (الموقع)', F.site_nom], ['Date prévue de livraison :', ''], ['Date de l\'inventaire :', dateFr(F.date)]]) + 20;
+  y = head(c, y);
+  const newPage = async function () {
+    const f = formNew_(); pages.push(f); c = f.c; const logo = await formLogo_();
+    if (logo) { const k = Math.min(160 / logo.naturalWidth, 80 / logo.naturalHeight); c.drawImage(logo, 60, 40, logo.naturalWidth * k, logo.naturalHeight * k); }
+    formText_(c, 'INVENTAIRE / COMMANDE — ' + F.site_nom, 1180, 70, { s: 26, b: true, a: 'right', max: 900 }); y = head(c, 130);
+  };
+  for (const fam of F.familles) {
+    if (y + FAM + ROW > LIM) await newPage();
+    c.fillStyle = '#f4f6f8'; c.fillRect(60, y, 1120, FAM); c.lineWidth = 3; c.strokeRect(60, y, 1120, FAM); c.lineWidth = 2; formText_(c, fam.libelle, 620, y + 25, { s: 28, b: true, a: 'center', max: 1000 }); y += FAM;
+    for (const p of fam.produits) {
+      if (y + ROW > LIM) { await newPage(); }
+      c.strokeRect(60, y, 1120, ROW); xs.slice(1, 4).forEach(function (x) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + ROW); c.stroke(); });
+      formText_(c, p.designation + (p.designation_ar ? '  (' + p.designation_ar + ')' : ''), 70, y + 21, { s: 21, max: 560 });
+      formText_(c, p.unite, 720, y + 21, { s: 21, a: 'center', max: 150 });
+      if (p.stock > 0) formText_(c, p.stock, 895, y + 21, { s: 20, i: true, col: '#777', a: 'center', max: 170 });
+      if (p.commande) formText_(c, p.commande, 1085, y + 21, { s: 24, b: true, a: 'center', max: 170 });
+      y += ROW;
+    }
+  }
+  pages.forEach(function (f, i) {
+    f.c.textBaseline = 'middle'; formText_(f.c, 'Bon de Commande', 620, 1706, { s: 20, a: 'center', col: '#444' }); formText_(f.c, 'Page ' + (i + 1) + ' de ' + pages.length, 1180, 1706, { s: 20, a: 'right', col: '#444' });
+    formText_(f.c, [ent.raison_sociale, ent.adresse].filter(Boolean).join(' — '), 60, 1706, { s: 16, col: '#777', max: 460 });
+  });
+  return pages.map(function (f) { return formJpeg_(f.cv); });
+}
+async function ficheInventaireDownload(F) {
+  try {
+    const ent = (APP.ctx && APP.ctx.entreprise) || {}, pages = await formInventaire_(F, ent), name = 'INVENTAIRE-COMMANDE-' + docSlug(F.site_nom) + '-' + F.date + '.pdf';
+    saveBlob_(new Blob([pdfFromJpegPages_(pages, 'Inventaire / Commande ' + F.site_nom)], { type: 'application/pdf' }), name);
+    toast('PDF téléchargé : ' + name);
+  } catch (err) { toast('Création du PDF impossible : ' + err.message, 'error'); }
 }
 
 // Télécharge le formulaire : kind = 'jour' | 'mois'
