@@ -1,0 +1,690 @@
+{
+ "doit être supérieur à 0.": [
+  "must be greater than 0.",
+  "يجب أن يكون أكبر من 0."
+ ],
+ "Le grammage": [
+  "The grammage",
+  "الغرامة"
+ ],
+ "Le seuil d'alerte": [
+  "The alert threshold",
+  "حد التنبيه"
+ ],
+ "La quantité de réapprovisionnement": [
+  "The restocking quantity",
+  "كمية إعادة التموين"
+ ],
+ "Le prix de référence": [
+  "The reference price",
+  "السعر المرجعي"
+ ],
+ "L'import Excel du catalogue est réservé à la Cellule Opération, au DAF et au Gérant.": [
+  "The catalogue Excel import is reserved for the Operations cell, the CFO and the Manager.",
+  "استيراد كتالوج Excel مخصص لخلية العمليات والمدير المالي والمدير."
+ ],
+ "invalide («": [
+  "invalid («",
+  "غير صالح («"
+ ],
+ "(et pas de désignation pour le créer)": [
+  "(and no designation to create it)",
+  "(ولا توجد تسمية لإنشائه)"
+ ],
+ "(unités existantes :": [
+  "(existing units:",
+  "(الوحدات الموجودة:"
+ ],
+ "Famille obligatoire pour créer un produit.": [
+  "Family required to create a product.",
+  "العائلة إلزامية لإنشاء منتج."
+ ],
+ "ligne(s) en erreur : corrigez le fichier ou retirez ces lignes avant d'appliquer.": [
+  "line(s) in error: fix the file or remove these lines before applying.",
+  "سطر (أسطر) بها خطأ: صحّح الملف أو احذف هذه الأسطر قبل التطبيق."
+ ],
+ "Le délai de paiement": [
+  "The payment term",
+  "أجل الدفع"
+ ],
+ ": la quantité": [
+  ": the quantity",
+  ": الكمية"
+ ],
+ "Seul le service DAF peut enregistrer un paiement.": [
+  "Only the finance department can record a payment.",
+  "المصلحة المالية وحدها يمكنها تسجيل دفعة."
+ ],
+ "Le montant": [
+  "The amount",
+  "المبلغ"
+ ],
+ "Aucun achat enregistré. Ajoutez d'abord un fournisseur, puis saisissez votre premier achat.": [
+  "No purchase recorded. First add a supplier, then enter your first purchase.",
+  "لا توجد مشتريات مسجلة. أضف مورداً أولاً ثم أدخل أول عملية شراء."
+ ],
+ "Total :": [
+  "Total:",
+  "المجموع:"
+ ],
+ "Unité :": [
+  "Unit:",
+  "الوحدة:"
+ ],
+ "Aucun fournisseur. Ajoutez le premier pour pouvoir saisir des achats.": [
+  "No supplier. Add the first one to be able to enter purchases.",
+  "لا يوجد مورد. أضف الأول لتتمكن من إدخال المشتريات."
+ ],
+ "Régénérer un mois déjà existant (encore au statut Brouillon) recalcule et remplace ses chiffres.": [
+  "Regenerating an existing month (still in Draft status) recalculates and replaces its figures.",
+  "إعادة إنشاء شهر موجود (ما زال مسودة) يعيد احتساب أرقامه ويستبدلها."
+ ],
+ "Application non initialisée : exécutez setup().": [
+  "Application not initialised: run setup().",
+  "التطبيق غير مهيأ: نفّذ setup()."
+ ],
+ "Erreur serveur. Réessayez ou contactez l'administrateur.": [
+  "Server error. Try again or contact the administrator.",
+  "خطأ في الخادم. أعد المحاولة أو اتصل بالمسؤول."
+ ],
+ "Trop de tentatives. Réessayez dans 15 minutes.": [
+  "Too many attempts. Try again in 15 minutes.",
+  "محاولات كثيرة. أعد المحاولة بعد 15 دقيقة."
+ ],
+ "Identifiant ou mot de passe incorrect.": [
+  "Incorrect username or password.",
+  "اسم المستخدم أو كلمة المرور غير صحيحة."
+ ],
+ "Seuil d'alerte et menus": [
+  "Alert threshold and menus",
+  "حد التنبيه والقوائم"
+ ],
+ "Menus à venir": [
+  "Upcoming menus",
+  "القوائم القادمة"
+ ],
+ "Seuil d'alerte du stock": [
+  "Stock alert threshold",
+  "حد تنبيه المخزون"
+ ],
+ "Seul l'acheteur génère les bons de commande.": [
+  "Only the buyer generates purchase orders.",
+  "المشتري وحده ينشئ أوامر الشراء."
+ ],
+ "» figure déjà sur ce bon. Regroupez les quantités sur une seule ligne.": [
+  "» is already on this order. Combine the quantities on a single line.",
+  "» موجود مسبقاً في هذا الأمر. اجمع الكميات في سطر واحد."
+ ],
+ ": prix unitaire invalide.": [
+  ": invalid unit price.",
+  ": سعر الوحدة غير صالح."
+ ],
+ "Seul l'acheteur crée ou modifie un bon de commande.": [
+  "Only the buyer creates or edits a purchase order.",
+  "المشتري وحده ينشئ أمر الشراء أو يعدله."
+ ],
+ "Seul l'acheteur supprime un brouillon.": [
+  "Only the buyer deletes a draft.",
+  "المشتري وحده يحذف المسودة."
+ ],
+ "Seul l'acheteur soumet un bon à la cellule opération.": [
+  "Only the buyer submits an order to the Operations cell.",
+  "المشتري وحده يرسل الأمر إلى خلية العمليات."
+ ],
+ ": choisissez le fournisseur avant de soumettre.": [
+  ": choose the supplier before submitting.",
+  ": اختر المورد قبل الإرسال."
+ ],
+ ": renseignez les prix, le montant doit être supérieur à 0 pour être validé.": [
+  ": enter the prices, the amount must be greater than 0 to be approved.",
+  ": أدخل الأسعار، يجب أن يكون المبلغ أكبر من 0 للمصادقة."
+ ],
+ "Seul l'acheteur soumet des bons à la cellule opération.": [
+  "Only the buyer submits orders to the Operations cell.",
+  "المشتري وحده يرسل الأوامر إلى خلية العمليات."
+ ],
+ "Seule la cellule opération valide un bon soumis par l'acheteur.": [
+  "Only the Operations cell approves an order submitted by the buyer.",
+  "خلية العمليات وحدها تصادق على أمر أرسله المشتري."
+ ],
+ "Seul le Gérant approuve un bon dont le montant dépasse le seuil.": [
+  "Only the Manager approves an order whose amount exceeds the threshold.",
+  "المدير وحده يوافق على أمر يتجاوز مبلغه الحد."
+ ],
+ "Seule la cellule opération renvoie un bon en validation.": [
+  "Only the Operations cell sends an order back for approval.",
+  "خلية العمليات وحدها تعيد الأمر إلى المصادقة."
+ ],
+ "Seul le Gérant renvoie un bon en attente de son approbation.": [
+  "Only the Manager sends an order back to await his approval.",
+  "المدير وحده يعيد الأمر إلى انتظار موافقته."
+ ],
+ "Seul l'acheteur rappelle un bon en brouillon.": [
+  "Only the buyer recalls an order to draft.",
+  "المشتري وحده يعيد الأمر إلى مسودة."
+ ],
+ "Seul l'acheteur transmet un bon au fournisseur.": [
+  "Only the buyer sends an order to the supplier.",
+  "المشتري وحده يرسل الأمر إلى المورد."
+ ],
+ "et approbation du Gérant (montant supérieur au seuil).": [
+  "and Manager approval (amount above the threshold).",
+  "وموافقة المدير (المبلغ أعلى من الحد)."
+ ],
+ "Seul l'acheteur annule un bon.": [
+  "Only the buyer cancels an order.",
+  "المشتري وحده يلغي الأمر."
+ ],
+ "Seul l'acheteur réceptionne la marchandise des bons de commande.": [
+  "Only the buyer receives the goods of purchase orders.",
+  "المشتري وحده يستلم بضاعة أوامر الشراء."
+ ],
+ ": la quantité reçue": [
+  ": the received quantity",
+  ": الكمية المستلمة"
+ ],
+ "Seul l'acheteur clôture le reliquat d'un bon.": [
+  "Only the buyer closes the balance of an order.",
+  "المشتري وحده يغلق المتبقي من الأمر."
+ ],
+ "Seul l'acheteur définit les fournisseurs habituels.": [
+  "Only the buyer sets the usual suppliers.",
+  "المشتري وحده يحدد الموردين المعتادين."
+ ],
+ "Famille introuvable.": [
+  "Family not found.",
+  "العائلة غير موجودة."
+ ],
+ "Le montant demandé": [
+  "The requested amount",
+  "المبلغ المطلوب"
+ ],
+ "Le montant validé": [
+  "The approved amount",
+  "المبلغ المصادق عليه"
+ ],
+ "Le montant versé": [
+  "The amount paid out",
+  "المبلغ المدفوع"
+ ],
+ "Aucune caisse alimentée": [
+  "No funded cash box",
+  "لا يوجد صندوق مموَّل"
+ ],
+ "un premier produit.": [
+  "a first product.",
+  "منتجاً أولاً."
+ ],
+ "En-têtes introuvables : la première ligne doit contenir au moins « Code » ou « Désignation » et une autre colonne (voir « Exporter Excel »).": [
+  "Headers not found: the first row must contain at least « Code » or « Designation » and another column (see « Export Excel »).",
+  "لم يتم العثور على العناوين: يجب أن يحتوي السطر الأول على « الرمز » أو « التسمية » على الأقل وعمود آخر (انظر « تصدير Excel »)."
+ ],
+ "Pré-remplit le prix lors d'un achat.": [
+  "Pre-fills the price when purchasing.",
+  "يملأ السعر مسبقاً عند الشراء."
+ ],
+ "Session expirée. Veuillez vous reconnecter.": [
+  "Session expired. Please sign in again.",
+  "انتهت الجلسة. يرجى تسجيل الدخول من جديد."
+ ],
+ "Changez votre mot de passe pour continuer.": [
+  "Change your password to continue.",
+  "غيّر كلمة المرور للمتابعة."
+ ],
+ "Accès réservé au Gérant.": [
+  "Access reserved for the Manager.",
+  "الدخول مخصص للمدير."
+ ],
+ "Vous n'avez pas le droit requis pour cette action.": [
+  "You do not have the required right for this action.",
+  "ليس لديك الصلاحية اللازمة لهذا الإجراء."
+ ],
+ "Vous n'avez pas le droit d'effectuer cette action.": [
+  "You are not allowed to perform this action.",
+  "غير مسموح لك بتنفيذ هذا الإجراء."
+ ],
+ "Ce module sera livré à l'étape suivante.": [
+  "This module will be delivered in the next step.",
+  "سيتم تسليم هذه الوحدة في المرحلة التالية."
+ ],
+ "Formulaire papier Inventaire / Commande, prérempli avec le stock du site": [
+  "Paper Inventory / Order form, pre-filled with the site's stock",
+  "نموذج ورقي للجرد / الطلب، معبأ مسبقاً بمخزون الموقع"
+ ],
+ "Aucune commande. Créez la première.": [
+  "No order. Create the first one.",
+  "لا توجد طلبات. أنشئ الأول."
+ ],
+ "Rejeter entièrement cette commande ?": [
+  "Reject this order entirely?",
+  "رفض هذا الطلب بالكامل؟"
+ ],
+ "Aucun site. Créez le premier pour commencer.": [
+  "No site. Create the first one to begin.",
+  "لا يوجد موقع. أنشئ الأول للبدء."
+ ],
+ "Aucun client enregistré : saisissez le premier ci-dessous.": [
+  "No client recorded: enter the first one below.",
+  "لا يوجد عميل مسجل: أدخل الأول أدناه."
+ ],
+ "Nombre de personnes attendues par repas. Ils pré-remplissent les « prévus » de chaque journée, puis les préparés et l'attachement ; ils restent modifiables au jour le jour.": [
+  "Number of people expected per meal. They pre-fill the « planned » of each day, then the prepared and the statement; they remain editable day by day.",
+  "عدد الأشخاص المتوقع لكل وجبة. يملأون مسبقاً « المتوقع » لكل يوم ثم المحضَّر والكشف؛ ويبقون قابلين للتعديل يوماً بيوم."
+ ],
+ "Laissez vide pour en générer un. L'utilisateur devra le changer à sa première connexion.": [
+  "Leave empty to generate one. The user will have to change it at first sign-in.",
+  "اتركه فارغاً لإنشاء واحدة. سيتعين على المستخدم تغييرها عند أول دخول."
+ ],
+ "Notez ces identifiants maintenant : le mot de passe ne sera plus affiché. L'utilisateur devra le changer à sa première connexion.": [
+  "Write these credentials down now: the password will not be shown again. The user will have to change it at first sign-in.",
+  "دوّن هذه البيانات الآن: لن تظهر كلمة المرور مرة أخرى. سيتعين على المستخدم تغييرها عند أول دخول."
+ ],
+ "Santé et optimisation de la base": [
+  "Database health and optimisation",
+  "سلامة قاعدة البيانات وتحسينها"
+ ],
+ "Google Sheets accepte 10 millions de cellules par classeur et ralentit quand les onglets grossissent. L'application ne lit chaque onglet qu'une seule fois par requête ; l'optimisation retire ce qui alourdit inutilement le classeur, sans toucher à vos données métier.": [
+  "Google Sheets accepts 10 million cells per workbook and slows down as tabs grow. The application reads each tab only once per request; optimisation removes what needlessly weighs down the workbook, without touching your business data.",
+  "يقبل Google Sheets 10 ملايين خلية لكل مصنف ويبطؤ عندما تكبر الأوراق. يقرأ التطبيق كل ورقة مرة واحدة فقط لكل طلب؛ ويزيل التحسين ما يثقل المصنف دون داعٍ، دون المساس ببياناتك المهنية."
+ ],
+ "Base en bonne santé": [
+  "Database in good health",
+  "قاعدة البيانات بحالة جيدة"
+ ],
+ "À optimiser": [
+  "To optimise",
+  "تحتاج إلى تحسين"
+ ],
+ "cellules utilisées sur": [
+  "cells used out of",
+  "خلية مستخدمة من"
+ ],
+ "Onglet le plus volumineux": [
+  "Largest tab",
+  "أكبر ورقة"
+ ],
+ "Lignes / colonnes vides en excès": [
+  "Excess empty rows / columns",
+  "أسطر / أعمدة فارغة زائدة"
+ ],
+ "Onglet(s) de plus de 20 000 lignes :": [
+  "Tab(s) with more than 20,000 rows:",
+  "ورقة (أوراق) تتجاوز 20 000 سطر:"
+ ],
+ "Garder le journal d'audit (jours)": [
+  "Keep the audit log (days)",
+  "الاحتفاظ بسجل التدقيق (أيام)"
+ ],
+ "Une sauvegarde de sécurité est créée avant. Purge du journal ancien, suppression des lignes vides et des lignes / colonnes en excès.": [
+  "A safety backup is created first. Purges the old log, removes empty rows and excess rows / columns.",
+  "تُنشأ نسخة احتياطية أمنية قبل ذلك. تنظيف السجل القديم وحذف الأسطر الفارغة والأسطر / الأعمدة الزائدة."
+ ],
+ "Optimisation terminée :": [
+  "Optimisation complete:",
+  "اكتمل التحسين:"
+ ],
+ "ligne(s) de journal purgée(s),": [
+  "log line(s) purged,",
+  "سطر (أسطر) من السجل تم تنظيفها،"
+ ],
+ "cellule(s) libérée(s).": [
+  "cell(s) freed.",
+  "خلية (خلايا) تم تحريرها."
+ ],
+ "Optimiser maintenant": [
+  "Optimise now",
+  "حسّن الآن"
+ ],
+ "Prévus : effectif par défaut du site, modifiable chaque jour. Préparés : pré-remplis avec les prévus, ils servent de base aux sorties de stock et à l'attachement du client. Servis et facturés : repris automatiquement de l'attachement signé.": [
+  "Planned: the site's default headcount, editable each day. Prepared: pre-filled with the planned figures, they are the basis for stock issues and the client statement. Served and invoiced: taken automatically from the signed statement.",
+  "المتوقع: العدد الافتراضي للموقع، قابل للتعديل كل يوم. المحضَّر: معبأ مسبقاً بالمتوقع، وهو أساس صرف المخزون وكشف العميل. المقدَّم والمفوتر: يؤخذ تلقائياً من الكشف الموقَّع."
+ ],
+ ": produit invalide.": [
+  ": invalid product.",
+  ": منتج غير صالح."
+ ],
+ ": type de repas invalide.": [
+  ": invalid meal type.",
+  ": نوع وجبة غير صالح."
+ ],
+ "La première feuille du classeur est introuvable.": [
+  "The first sheet of the workbook was not found.",
+  "لم يتم العثور على الورقة الأولى من المصنف."
+ ],
+ "du déclarant": [
+  "of the reporter",
+  "المُبلِّغ"
+ ],
+ "Ex. stock minimum mal défini": [
+  "E.g. minimum stock poorly defined",
+  "مثال: الحد الأدنى للمخزون غير محدد جيداً"
+ ],
+ ": produit hors de cette famille.": [
+  ": product outside this family.",
+  ": منتج خارج هذه العائلة."
+ ],
+ ": la quantité comptée": [
+  ": the counted quantity",
+  ": الكمية المعدودة"
+ ],
+ ": quantité comptée obligatoire.": [
+  ": counted quantity required.",
+  ": الكمية المعدودة إلزامية."
+ ],
+ "Feuille à remplir à la main, avec le stock théorique": [
+  "Sheet to fill in by hand, with the theoretical stock",
+  "ورقة تُملأ يدوياً، مع المخزون النظري"
+ ],
+ "Validez les comptages et les écarts de stock remontés par les sites.": [
+  "Approve the counts and stock variances reported by the sites.",
+  "صادق على الجرود وفروقات المخزون المرفوعة من المواقع."
+ ],
+ "Aucun inventaire. Lancez le premier comptage.": [
+  "No inventory. Start the first count.",
+  "لا يوجد جرد. ابدأ أول عملية عدّ."
+ ],
+ "En préparation chez l'acheteur": [
+  "Being prepared by the buyer",
+  "قيد الإعداد لدى المشتري"
+ ],
+ "En validation (cellule opération)": [
+  "Awaiting approval (Operations cell)",
+  "قيد المصادقة (خلية العمليات)"
+ ],
+ "Validé, à envoyer au fournisseur": [
+  "Approved, to be sent to the supplier",
+  "تمت المصادقة، للإرسال إلى المورد"
+ ],
+ "Commandé au fournisseur": [
+  "Ordered from the supplier",
+  "تم الطلب من المورد"
+ ],
+ "Livraison partielle du fournisseur": [
+  "Partial delivery from the supplier",
+  "تسليم جزئي من المورد"
+ ],
+ "prochains jours (consommation moyenne et menus à venir).": [
+  "coming days (average consumption and upcoming menus).",
+  "الأيام القادمة (متوسط الاستهلاك والقوائم القادمة)."
+ ],
+ "épuisé(s).": [
+  "out of stock.",
+  "نفد من المخزون."
+ ],
+ "» est en double dans la commande.": [
+  "» appears twice in the order.",
+  "» مكرر في الطلب."
+ ],
+ "Seule la cellule opération valide les commandes des sites.": [
+  "Only the Operations cell approves site orders.",
+  "خلية العمليات وحدها تصادق على طلبات المواقع."
+ ],
+ "La quantité validée": [
+  "The approved quantity",
+  "الكمية المصادق عليها"
+ ],
+ "Seule la cellule opération peut annuler la validation d'une commande.": [
+  "Only the Operations cell can cancel the approval of an order.",
+  "خلية العمليات وحدها يمكنها إلغاء المصادقة على طلب."
+ ],
+ "Seuls la cellule opération et l'acheteur expédient vers les sites.": [
+  "Only the Operations cell and the buyer ship to the sites.",
+  "خلية العمليات والمشتري فقط يشحنان إلى المواقع."
+ ],
+ "Il n'y a rien à expédier : cette commande est déjà entièrement couverte par une livraison, ou en attente d'une demande d'achat déjà en cours.": [
+  "There is nothing to ship: this order is already fully covered by a delivery, or awaiting a purchase request already in progress.",
+  "لا يوجد ما يُشحن: هذا الطلب مغطى بالكامل بتسليم، أو ينتظر طلب شراء قيد المعالجة."
+ ],
+ "Réservé à la cellule opération et au Gérant.": [
+  "Reserved for the Operations cell and the Manager.",
+  "مخصص لخلية العمليات والمدير."
+ ],
+ ": produit hors de ce bon de livraison.": [
+  ": product not on this delivery note.",
+  ": منتج غير موجود في سند التسليم هذا."
+ ],
+ ": la quantité conforme": [
+  ": the compliant quantity",
+  ": الكمية المطابقة"
+ ],
+ ": quantités obligatoires.": [
+  ": quantities required.",
+  ": الكميات إلزامية."
+ ],
+ ": la quantité conforme ne peut pas dépasser la quantité reçue.": [
+  ": the compliant quantity cannot exceed the received quantity.",
+  ": لا يمكن أن تتجاوز الكمية المطابقة الكمية المستلمة."
+ ],
+ ": précisez le motif de l'écart (retour, avarie, manquant…).": [
+  ": state the reason for the variance (return, damage, shortage…).",
+  ": حدد سبب الفارق (إرجاع، تلف، نقص…)."
+ ],
+ "» figure deux fois : regroupez les quantités.": [
+  "» appears twice: combine the quantities.",
+  "» مكرر: اجمع الكميات."
+ ],
+ ": la quantité doit être supérieure à 0.": [
+  ": the quantity must be greater than 0.",
+  ": يجب أن تكون الكمية أكبر من 0."
+ ],
+ "» dépasse la recette de plus de": [
+  "» exceeds the recipe by more than",
+  "» يتجاوز الوصفة بأكثر من"
+ ],
+ "% : indiquez le motif": [
+  "%: state the reason",
+  "%: حدد السبب"
+ ],
+ "signé : rouvrez-le pour le modifier.": [
+  "signed: reopen it to edit it.",
+  "موقَّع: أعد فتحه لتعديله."
+ ],
+ "sorti du stock.": [
+  "issued from stock.",
+  "صُرف من المخزون."
+ ],
+ "avant de signer": [
+  "before signing",
+  "قبل التوقيع"
+ ],
+ "du demandeur qui signe le bon": [
+  "of the requester signing the slip",
+  "طالب السند الذي يوقّعه"
+ ],
+ "La sortie de stock est faite : ce bon ne peut plus être rouvert.": [
+  "The stock issue is done: this slip can no longer be reopened.",
+  "تم صرف المخزون: لا يمكن إعادة فتح هذا السند."
+ ],
+ "Ce bon n'est pas signé.": [
+  "This slip is not signed.",
+  "هذا السند غير موقَّع."
+ ],
+ "La sortie est déjà faite.": [
+  "The issue has already been done.",
+  "تم الصرف مسبقاً."
+ ],
+ "Le bon doit d'abord être signé par le chef.": [
+  "The slip must first be signed by the chef.",
+  "يجب أن يوقّع الطباخ الرئيسي السند أولاً."
+ ],
+ "pour valider la sortie": [
+  "to confirm the issue",
+  "لتأكيد الصرف"
+ ],
+ "Aucun repas attendu cette semaine : renseignez les effectifs par défaut du site (Configuration) ou créez un premier menu dans l'onglet Jour.": [
+  "No meal expected this week: enter the site's default headcount (Configuration) or create a first menu in the Day tab.",
+  "لا توجد وجبات متوقعة هذا الأسبوع: أدخل العدد الافتراضي للموقع (الإعدادات) أو أنشئ أول قائمة في تبويب اليوم."
+ ],
+ "Référence du virement ou du chèque.": [
+  "Transfer or cheque reference.",
+  "مرجع التحويل أو الشيك."
+ ],
+ "Plat préparé non servi": [
+  "Prepared dish not served",
+  "طبق محضَّر لم يُقدَّم"
+ ],
+ "Déclarez ce qui est jeté ou perdu (périmé, retours assiettes, erreur de préparation…) ou un plat préparé non servi, avec son motif. Un produit perdu fait baisser le stock du site et son coût entre dans le PRJ ; un plat non servi est chiffré à la portion selon sa recette (ses denrées sont déjà comptées dans le PRJ).": [
+  "Declare what is thrown away or lost (expired, plate returns, preparation error…) or a prepared dish that was not served, with its reason. A lost product lowers the site's stock and its cost enters the PRJ; an unserved dish is valued per portion according to its recipe (its ingredients are already counted in the PRJ).",
+  "صرّح بما رُمي أو فُقد (منتهي الصلاحية، مرتجعات الأطباق، خطأ في التحضير…) أو بطبق محضَّر لم يُقدَّم، مع سببه. المنتج المفقود يخفض مخزون الموقع وتدخل كلفته في PRJ؛ أما الطبق غير المقدَّم فيُقيَّم بالحصة حسب وصفته (موادّه محتسبة أصلاً في PRJ)."
+ ],
+ "Produit ou plat non servi": [
+  "Product or unserved dish",
+  "منتج أو طبق غير مقدَّم"
+ ],
+ "Un produit ne peut pas dépasser le stock du site ; pour un plat préparé non servi, indiquez le nombre de portions. Le motif « Autre » demande une précision.": [
+  "A product cannot exceed the site's stock; for a prepared dish not served, enter the number of portions. The « Other » reason requires details.",
+  "لا يمكن أن يتجاوز المنتج مخزون الموقع؛ وبالنسبة لطبق محضَّر لم يُقدَّم، أدخل عدد الحصص. سبب « أخرى » يتطلب توضيحاً."
+ ],
+ "Choisissez chaque produit ou plat dans la liste proposée.": [
+  "Choose each product or dish from the list provided.",
+  "اختر كل منتج أو طبق من القائمة المقترحة."
+ ],
+ "Commande prévisionnelle : menus du": [
+  "Forecast order: menus from",
+  "طلب تقديري: قوائم من"
+ ],
+ "Plat supprimé": [
+  "Dish deleted",
+  "طبق محذوف"
+ ],
+ "Cette proposition est désactivée : « previsionnel_a_commander » vaut 0 (Configuration → Finance).": [
+  "This proposal is disabled: « previsionnel_a_commander » is 0 (Configuration → Finance).",
+  "هذا الاقتراح معطل: « previsionnel_a_commander » يساوي 0 (الإعدادات ← المالية)."
+ ],
+ "Responsable de base — nom, poste et signature": [
+  "Site manager — name, position and signature",
+  "مسؤول القاعدة — الاسم والمنصب والتوقيع"
+ ],
+ "Petit Déjeuner": [
+  "Breakfast",
+  "فطور الصباح"
+ ],
+ "Spécial Jours Fériés (Amélioré)": [
+  "Public holidays special (enhanced)",
+  "خاص بالأعياد (محسَّن)"
+ ],
+ "Eau Minérale (0,5 Litres)": [
+  "Mineral water (0.5 L)",
+  "ماء معدني (0.5 لتر)"
+ ],
+ "Eau Minérale (1,5 Litres)": [
+  "Mineral water (1.5 L)",
+  "ماء معدني (1.5 لتر)"
+ ],
+ "Horizon des besoins prévisionnels (jours)": [
+  "Forecast needs horizon (days)",
+  "أفق الاحتياجات التقديرية (أيام)"
+ ],
+ "du représentant du prestataire qui signe": [
+  "of the provider's representative who signs",
+  "ممثل المقدِّم الذي يوقّع"
+ ],
+ "sur l'attachement pour": [
+  "on the statement for",
+  "على الكشف عن"
+ ],
+ "préparés. Indiquez le motif de l'écart dans l'observation de la ligne.": [
+  "prepared. State the reason for the variance in the line's remark.",
+  "المحضَّر. اذكر سبب الفارق في ملاحظة السطر."
+ ],
+ "jour(s) ne sont pas encore signés par le client : signez-les ou supprimez leurs nombres avant de valider.": [
+  "day(s) are not yet signed by the client: sign them or remove their numbers before approving.",
+  "يوم (أيام) لم يوقّعها العميل بعد: وقّعها أو احذف أرقامها قبل المصادقة."
+ ],
+ "du signataire du client (attachement mensuel)": [
+  "of the client's signatory (monthly statement)",
+  "موقّع العميل (الكشف الشهري)"
+ ],
+ "du représentant du prestataire (attachement mensuel)": [
+  "of the provider's representative (monthly statement)",
+  "ممثل المقدِّم (الكشف الشهري)"
+ ],
+ "Petit-déj.": [
+  "Breakfast",
+  "فطور"
+ ],
+ "Créez la première recette avec « Nouveau plat ».": [
+  "Create the first recipe with « New dish ».",
+  "أنشئ أول وصفة بواسطة « طبق جديد »."
+ ],
+ "caractères.": [
+  "characters.",
+  "حرفاً."
+ ],
+ "Ma société": [
+  "My company",
+  "شركتي"
+ ],
+ "Stock :": [
+  "Stock:",
+  "المخزون:"
+ ],
+ "Utilisez « Importer Excel » avec Catalogue_Mise_a_jour.xlsx, ou ajoutez": [
+  "Use « Import Excel » with Catalogue_Mise_a_jour.xlsx, or add",
+  "استخدم « استيراد Excel » مع Catalogue_Mise_a_jour.xlsx، أو أضف"
+ ],
+ "Aucun fournisseur actif : créez-en d'abord dans « Achats fournisseurs » &gt; Fournisseurs.": [
+  "No active supplier: first create one in « Supplier purchases » > Suppliers.",
+  "لا يوجد مورد نشط: أنشئ واحداً أولاً في « مشتريات الموردين » > الموردون."
+ ],
+ "Retirer une ligne remet les demandes des sites correspondantes dans « À commander ». Modifier une quantité ne change pas les demandes d'origine.": [
+  "Removing a line puts the corresponding site requests back in « To order ». Changing a quantity does not change the original requests.",
+  "حذف سطر يعيد طلبات المواقع المقابلة إلى « للطلب ». تعديل الكمية لا يغيّر الطلبات الأصلية."
+ ],
+ "Voici le stock manquant, avec les quantités par défaut : les demandes des sites (additionnées) et les produits sous leur seuil d'alerte. Un bon par fournisseur selon vos règles ; sans règle, un bon par famille où vous choisirez le fournisseur. Rien ne part chez le fournisseur avant la validation de la cellule opération": [
+  "Here is the missing stock, with default quantities: the sites' requests (added together) and the products below their alert threshold. One order per supplier according to your rules; without a rule, one order per family where you will choose the supplier. Nothing goes to the supplier before the Operations cell approves it",
+  "هذا هو المخزون الناقص بالكميات الافتراضية: طلبات المواقع (مجمّعة) والمنتجات التي تحت حد التنبيه. أمر لكل مورد حسب قواعدك؛ وبدون قاعدة، أمر لكل عائلة تختار لها المورد. لا يُرسل شيء إلى المورد قبل مصادقة خلية العمليات"
+ ],
+ "et facturé : cela crée l'achat du Magasin Central et fait entrer les produits en stock. S'il manque des quantités, le bon reste ouvert : vous réceptionnerez la suite plus tard. Vous pourrez ensuite expédier vers les sites depuis « Traitement des commandes ». Le paiement du fournisseur est enregistré par le service DAF.": [
+  "and invoiced: this creates the Central Warehouse purchase and brings the products into stock. If quantities are missing, the order stays open: you will receive the rest later. You can then ship to the sites from « Order processing ». The supplier payment is recorded by the finance department.",
+  "ومفوتر: يُنشئ هذا شراء المخزن المركزي ويُدخل المنتجات إلى المخزون. إذا نقصت كميات يبقى الأمر مفتوحاً: تستلم الباقي لاحقاً. ويمكنك بعد ذلك الشحن إلى المواقع من « معالجة الطلبات ». يسجّل دفع المورد من المصلحة المالية."
+ ],
+ "sera remplacé par celui de «": [
+  "will be replaced by that of «",
+  "سيُستبدل بمحتوى «"
+ ],
+ "Fournisseur pour": [
+  "Supplier for",
+  "المورد لـ"
+ ],
+ "Quantité validée pour": [
+  "Approved quantity for",
+  "الكمية المصادق عليها لـ"
+ ],
+ "Quantité comptée pour": [
+  "Counted quantity for",
+  "الكمية المعدودة لـ"
+ ],
+ "Quantité demandée": [
+  "Requested quantity",
+  "الكمية المطلوبة"
+ ],
+ "Quantité sortie": [
+  "Issued quantity",
+  "الكمية المصروفة"
+ ],
+ "Quantité reçue pour": [
+  "Received quantity for",
+  "الكمية المستلمة لـ"
+ ],
+ "Quantité conforme pour": [
+  "Compliant quantity for",
+  "الكمية المطابقة لـ"
+ ],
+ "Modifier :": [
+  "Edit:",
+  "تعديل:"
+ ],
+ "Majoration": [
+  "Surcharge",
+  "زيادة"
+ ],
+ "plat inconnu.": [
+  "unknown dish.",
+  "طبق غير معروف."
+ ],
+ "Ligne": [
+  "Line",
+  "السطر"
+ ]
+}

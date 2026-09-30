@@ -317,3 +317,10 @@ plutôt qu'au coût moyen actuel.
 - Pertes et gaspillage : on peut déclarer un **plat préparé non servi** (nombre de portions × coût par portion de la recette). Aucun mouvement de stock (les denrées sont déjà sorties avec le menu, donc déjà dans le PRJ) : pas de double comptage.
 - Performance : chaque onglet n'est lu qu'une fois par requête (cache d'exécution invalidé à chaque écriture) ; les onglets se agrandissent automatiquement.
 - Configuration → Base de données → **Santé et optimisation** : cellules utilisées / 10 millions, onglets les plus lourds, bouton « Optimiser maintenant » (purge du journal d'audit ancien, lignes vides, lignes/colonnes en excès ; sauvegarde de sécurité avant). « Vider » couvre aussi caisse, incidents, pertes, rapports quotidiens.
+
+## v15b — Traductions de chaque nouvelle page (anglais / arabe)
+- 171 textes ajoutés au dictionnaire de `I18n_UI.html` (messages d'erreur, aides, Base de données, Pertes, bons de commande…).
+- **À chaque nouvelle page ou fonction**, deux commandes garantissent qu'aucun texte ne reste en français :
+  1. `node outils/i18n_manquants.cjs --liste` : liste les textes français sans traduction (pages, scripts et messages serveur) ;
+  2. ajoutez-les avec leurs deux traductions dans `outils/i18n_ajouts.json` (`"texte": ["English", "العربية"]`), puis `node outils/i18n_appliquer.cjs` met à jour `I18n_UI.html`.
+  Le compte doit revenir à « 0 texte(s) sans traduction ». Les données saisies (noms de produits, clients…) ne sont jamais traduites. Mise à jour : remplacer `I18n_UI.html` ; nouveau déploiement.
