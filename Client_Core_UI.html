@@ -89,34 +89,60 @@ function enterApp(ctx) {
   $('#user-role').textContent = ctx.user.role_label;
   renderMenu();
   const mods = ctx.modules.filter(function (m) { return m.type === 'module'; });
-  // Le Gérant arrive directement sur le tableau de bord ; les autres profils gardent leur premier module.
-  const first = (ctx.user.role === 'ADMIN' && mods.find(function (m) { return m.code === 'DASHBOARD'; })) || mods.find(function (m) { return m.code === 'CONFIG'; }) || mods[0];
+  // Chaque profil arrive sur son tableau de bord (accueil)
+  const first = mods.find(function (m) { return m.code === 'ACCUEIL'; }) || mods.find(function (m) { return m.code === 'CONFIG'; }) || mods[0];
   if (first) openModule(first.code);
   else $('#content').innerHTML = '<p class="py-20 text-center text-stone-500">Aucun module ne vous est ouvert pour le moment. Contactez le Gérant.</p>';
 }
 
+// Menu latéral : « Tableau de bord » en tête, puis les thèmes repliés. Un thème se déplie d'un clic ; ses écrans qui ont une pastille
+// (nouveau, à traiter) restent toujours visibles, et le thème de l'écran affiché reste ouvert. L'état ouvert / fermé est mémorisé.
+function menuOpen_() { try { return JSON.parse(localStorage.getItem('menu_open') || '{}'); } catch (e) { return {}; } }
+function menuOpenSave_(o) { try { localStorage.setItem('menu_open', JSON.stringify(o)); } catch (e) {} }
+function navItem_(m) { return '<button class="nav-item" data-mod="' + esc(m.code) + '">' + esc(m.libelle) + '</button>'; }
 function renderMenu() {
-  const groups = [], byGroup = {};
-  APP.ctx.modules.filter(function (m) { return m.type === 'module'; }).forEach(function (m) {
+  const groups = [], byGroup = {}, open = menuOpen_();
+  const mods = APP.ctx.modules.filter(function (m) { return m.type === 'module' && !m.hidden; });
+  const home = mods.find(function (m) { return m.code === 'ACCUEIL'; });
+  mods.forEach(function (m) {
+    if (m === home) return;
     if (!byGroup[m.groupe]) { byGroup[m.groupe] = []; groups.push(m.groupe); }
     byGroup[m.groupe].push(m);
   });
-  $('#menu').innerHTML = groups.map(function (g) {
-    return '<div><div class="px-3 pb-1 text-xs" style="color:#8ea093">' + esc(g) + '</div>' +
-      byGroup[g].map(function (m) { return '<button class="nav-item" data-mod="' + esc(m.code) + '">' + esc(m.libelle) + '</button>'; }).join('') + '</div>';
+  $('#menu').innerHTML = (home ? '<div>' + navItem_(home) + '</div>' : '') + groups.map(function (g, i) {
+    if (byGroup[g].length === 1) return '<div>' + navItem_(byGroup[g][0]) + '</div>'; // un seul écran : pas d'en-tête à déplier
+    return '<div class="nav-group' + (open[g] ? '' : ' closed') + '" data-g="' + esc(g) + '"><button type="button" class="nav-ghead" aria-expanded="' + (open[g] ? 'true' : 'false') + '"><span>' + esc(g) + '</span><span class="nav-gbadge" hidden></span><span class="nav-chev" aria-hidden="true">▸</span></button>' +
+      '<div class="nav-gitems">' + byGroup[g].map(navItem_).join('') + '</div></div>';
   }).join('');
   document.querySelectorAll('#menu [data-mod]').forEach(function (b) { b.onclick = function () { openModule(b.dataset.mod); }; });
+  document.querySelectorAll('#menu .nav-ghead').forEach(function (h) {
+    h.onclick = function () {
+      const g = h.parentNode, o = menuOpen_(), closed = g.classList.toggle('closed');
+      o[g.dataset.g] = !closed; menuOpenSave_(o); h.setAttribute('aria-expanded', String(!closed));
+    };
+  });
   refreshBadges();
+}
+// Garde ouvert le thème de l'écran affiché
+function menuReveal_(code) {
+  const b = document.querySelector('#menu [data-mod="' + code + '"]'), g = b && b.closest('.nav-group');
+  if (g && g.classList.contains('closed')) { g.classList.remove('closed'); g.querySelector('.nav-ghead').setAttribute('aria-expanded', 'true'); const o = menuOpen_(); o[g.dataset.g] = true; menuOpenSave_(o); }
 }
 
 // Petits compteurs « à traiter » à côté du menu — jamais bloquant : une erreur ici reste silencieuse.
 async function refreshBadges() {
   let counts;
   try { counts = await api('notifications.counts'); } catch (e) { return; }
+  APP.counts = counts;
   document.querySelectorAll('#menu [data-mod]').forEach(function (b) {
     const existing = b.querySelector('.nav-badge'); if (existing) existing.remove();
     const n = counts[b.dataset.mod];
+    b.classList.toggle('has-badge', !!n);
     if (n) { const sp = document.createElement('span'); sp.className = 'nav-badge'; sp.textContent = n; sp.setAttribute('aria-label', n + ' en attente'); b.appendChild(sp); }
+  });
+  document.querySelectorAll('#menu .nav-group').forEach(function (g) { // total des pastilles sur l'en-tête du thème
+    const t = Array.prototype.reduce.call(g.querySelectorAll('[data-mod]'), function (s, b) { return s + (Number(counts[b.dataset.mod]) || 0); }, 0), bd = g.querySelector('.nav-gbadge');
+    bd.textContent = t || ''; bd.hidden = !t;
   });
 }
 
@@ -127,6 +153,7 @@ async function openModule(code) {
   const seq = APP.nav = (APP.nav || 0) + 1, host = $('#content');
   host.innerHTML = '<p class="py-20 text-center text-stone-500">Chargement…</p>';
   document.querySelectorAll('#menu [data-mod]').forEach(function (b) { if (b.dataset.mod === code) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  menuReveal_(code);
   const m = APP.ctx.modules.find(function (x) { return x.code === code; });
   $('#mobile-title').textContent = m ? m.libelle : '';
   if (window.innerWidth < 1024) { $('#sidebar').classList.add('hidden'); $('#sidebar').classList.remove('fixed', 'inset-y-0', 'z-30'); }

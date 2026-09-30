@@ -76,7 +76,8 @@ const TEXT_COLS_ = /^(telephone|code|login|numero|num_.*|salt|password_hash|cle)
 // [code, libellé, type, groupe, ordre, admin_only]
 const MODULES_ = [
   // 1. Pilotage
-  ['DASHBOARD', 'Tableau de bord', 'module', 'Pilotage', 10, false],
+  ['ACCUEIL', 'Tableau de bord', 'module', 'Pilotage', 9, false],
+  ['DASHBOARD', 'Tableau de bord financier (droit)', 'module', 'Pilotage', 10, false],
   ['PREVISIONS', 'Prévisions et écarts', 'module', 'Pilotage', 11, false],
   ['REPORTING', 'Rapports', 'module', 'Pilotage', 12, false],
   ['RAPPORT_JOUR', 'Rapport quotidien', 'module', 'Pilotage', 13, false],
@@ -400,6 +401,16 @@ function migrateV12() {
 
 // Migration v13 : incidents et réclamations, pertes et gaspillage, rapport quotidien (modules INCIDENTS, PERTES, RAPPORT_JOUR).
 // À exécuter une seule fois ; sans effet sur les données. Ne retire aucun droit existant.
+// v14 : tableau de bord d'accueil propre à chaque profil, menu replié par thème
+function migrateV14() {
+  ensureAttSheets_();
+  MODULES_.forEach(function (m) {
+    if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
+    else Db_.update('Modules', 'code', m[0], { libelle: m[1], groupe: m[3], ordre: m[4] });
+  });
+  Logger.log('Migration v14 terminée : tableau de bord d\'accueil pour chaque profil, menu replié par thème.');
+}
+
 function migrateV13() {
   ensureAttSheets_();
   MODULES_.forEach(function (m) {

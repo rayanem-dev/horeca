@@ -26,7 +26,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
   DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI',
-  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI', CAISSE: 'Caisse_UI', INCIDENTS: 'Incidents_UI', PERTES: 'Pertes_UI', RAPPORT_JOUR: 'RapportJour_UI', AIDE: 'Aide_UI' };
+  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI', CAISSE: 'Caisse_UI', INCIDENTS: 'Incidents_UI', PERTES: 'Pertes_UI', RAPPORT_JOUR: 'RapportJour_UI', AIDE: 'Aide_UI', ACCUEIL: 'Accueil_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -40,6 +40,7 @@ const ACTIONS_ = {
   'auth.context':        { fn: function (s) { return Auth_.context_(s); } },
   'auth.changePassword': { fn: function (s, p) { return Auth_.changePassword(s, p); } },
   'signataires.liste':   { fn: function (s, p) { Auth_.assertSite_(s, str_(p.site_id)); return Signataires_.liste(s, str_(p.site_id)); } },
+  'accueil.summary':     { fn: function (s) { return Accueil_.summary(s); } },
   'notifications.counts': { fn: function (s) { return Notifications_.counts(s); } },
 
   'config.bootstrap':       { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Config_.bootstrap(s); } },
@@ -227,8 +228,9 @@ function apiView(token, code) {
     if (!m) fail_('Module inconnu.');
     const allowed = toBool_(m.admin_only) ? s.role === 'ADMIN' : Auth_.can_(s, code, 'view');
     if (!allowed) fail_('Accès refusé à ce module.');
-    const html = VIEWS_[code]
-      ? include_(VIEWS_[code])
+    const vue = code === 'ACCUEIL' ? Accueil_.vue(s) : VIEWS_[code];
+    const html = vue
+      ? include_(vue)
       : '<div class="py-24 text-center text-stone-500"><h2 class="text-xl font-semibold text-stone-700">' + esc_(m.libelle) + '</h2><p class="mt-2">Ce module sera livré à l\'étape suivante.</p></div>';
     return { ok: true, data: { html: html, can_edit: Auth_.can_(s, code, 'edit') } };
   } catch (e) { return errorResult_(e); }

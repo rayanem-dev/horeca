@@ -56,6 +56,7 @@ async function main() {
     if (k.login) {
       await page.fill('#lg-login', k.login); await page.fill('#lg-pw', k.pw || 'Demo@2026'); await page.click('#lg-submit');
       await page.waitForSelector('#menu [data-mod]', { state: 'attached', timeout: 8000 });
+      if (!k.replie) await page.evaluate(() => document.querySelectorAll('#menu .nav-group.closed').forEach(g => g.classList.remove('closed')));
       if (k.menu) { await page.click('#menu >> text="' + k.menu + '"', { timeout: 5000 }).catch(async () => { await page.click('#menu >> text=' + k.menu); }); await page.waitForTimeout(600); }
       const hier = new Date(Date.now() - 864e5), iso = hier.getFullYear() + '-' + String(hier.getMonth() + 1).padStart(2, '0') + '-' + String(hier.getDate()).padStart(2, '0');
       for (const c0 of (k.clics || [])) {

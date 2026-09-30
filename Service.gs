@@ -110,7 +110,20 @@ function checkPassword_(pw) {
   if (String(pw).length < min) fail_('Le mot de passe doit contenir au moins ' + min + ' caractères.');
 }
 function modulesSorted_() {
-  return Db_.all('Modules').filter(function (m) { return toBool_(m.actif); }).sort(function (a, b) { return a.ordre - b.ordre; });
+  let all = Db_.all('Modules');
+  if (!all.some(function (m) { return m.code === 'ACCUEIL'; })) { // base migrée avant la v14 : la page d'accueil s'ajoute toute seule
+    Db_.insert('Modules', { code: 'ACCUEIL', libelle: 'Tableau de bord', type: 'module', groupe: 'Pilotage', ordre: 9, admin_only: false, actif: true }); all = Db_.all('Modules');
+  }
+  const vu = {}; // jamais deux fois le même module dans le menu
+  return all.filter(function (m) { if (!toBool_(m.actif) || vu[m.code]) return false; vu[m.code] = true; return true; }).sort(function (a, b) { return a.ordre - b.ordre; });
+}
+// Modules gardés pour les droits mais retirés du menu : le tableau de bord financier (l'accueil le remplace) et, pour le personnel central,
+// les écrans « site » dont l'équivalent central est déjà présent (commandes, réceptions, inventaires).
+function menuMasque_(code, mods, s) {
+  const has = function (c) { return mods.some(function (m) { return m.code === c; }); };
+  if (code === 'DASHBOARD') return has('ACCUEIL');
+  if (!s.sites) return (code === 'PORTAIL_COMMANDES' && has('OPS_COMMANDES')) || (code === 'PORTAIL_RECEPTIONS' && has('OPS_RECEPTIONS')) || (code === 'PORTAIL_INVENTAIRES' && has('OPS_INVENTAIRES'));
+  return false;
 }
 function publicUser_(u) { const c = Object.assign({}, u); delete c.password_hash; delete c.salt; return c; }
 function audit_(s, action, entite, id, detail) {
@@ -491,6 +504,20 @@ const Notifications_ = {
       try {
         const ids = Auth_.visibleSites_(s).map(function (x) { return x.site_id; }), ouverts = Db_.all('Incidents').filter(function (i) { return i.statut !== 'CLOS' && ids.indexOf(i.site_id) >= 0; });
         out.INCIDENTS = hasRole_(s, ['OPERATIONS', 'SUPERVISEUR', 'ADMIN']) ? ouverts.filter(function (i) { return i.statut === 'A_CONTROLER'; }).length : ouverts.length;
+      } catch (e) { /* onglets absents : pas de pastille */ }
+    }
+    if (Auth_.can_(s, 'CAISSE', 'view')) {
+      try {
+        const ids = Auth_.visibleSites_(s).map(function (x) { return x.site_id; }), dm = Db_.all('Caisse_Demandes').filter(function (d) { return ids.indexOf(d.site_id) >= 0; });
+        const ops = hasRole_(s, ['OPERATIONS', 'ADMIN']), daf = hasRole_(s, ['DAF', 'ADMIN']);
+        out.CAISSE = dm.filter(function (d) { return (ops && (d.statut === 'DEMANDEE' || d.statut === 'A_CLOTURER')) || (daf && d.statut === 'VALIDEE') || (!!s.sites && d.statut === 'ALIMENTEE' && d.recu_nom && !d.recu_confirme_par && Signataires_.liste(s, d.site_id).some(function (x) { return x.user_id === s.user_id && ESign_.norm_(x.nom) === ESign_.norm_(d.recu_nom); })); }).length;
+      } catch (e) { /* onglets absents : pas de pastille */ }
+    }
+    if (Auth_.can_(s, 'RAPPORT_JOUR', 'view')) {
+      try {
+        const hier = addDaysStr_(today_(), -1), sites = Auth_.visibleSites_(s).filter(function (x) { return toBool_(x.actif); }), fait = {};
+        Db_.all('Rapports_Jour').forEach(function (r) { if (String(r.date).slice(0, 10) === hier && r.statut === 'TRANSMIS') fait[r.site_id] = true; });
+        out.RAPPORT_JOUR = sites.filter(function (x) { return !fait[x.site_id]; }).length;
       } catch (e) { /* onglets absents : pas de pastille */ }
     }
     if (Auth_.can_(s, 'PAIEMENTS', 'view') && Auth_.can_(s, 'VOIR_FINANCES', 'view')) {

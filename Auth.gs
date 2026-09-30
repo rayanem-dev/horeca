@@ -80,7 +80,7 @@ const Auth_ = {
   // ── Permissions ──
   can_(s, code, level) {
     if (s.role === 'ADMIN') return true;
-    if (code === 'AIDE') return level !== 'edit'; // l'aide est ouverte à tous les comptes
+    if (code === 'AIDE' || code === 'ACCUEIL') return level !== 'edit'; // l'aide est ouverte à tous les comptes
     const p = s.perms[code];
     return !!p && (level === 'edit' ? p.edit : p.view);
   },
@@ -101,7 +101,7 @@ const Auth_ = {
     if (s.mustChange) return base;
     const mods = modulesSorted_().filter(function (m) { return self.can_(s, m.code, 'view') && (s.role === 'ADMIN' || !toBool_(m.admin_only)); });
     return Object.assign(base, {
-      modules: mods.map(function (m) { return { code: m.code, libelle: m.libelle, type: m.type, groupe: m.groupe }; }),
+      modules: mods.map(function (m) { return { code: m.code, libelle: m.libelle, type: m.type, groupe: m.groupe, hidden: !!menuMasque_(m.code, mods, s) }; }),
       sites: this.visibleSites_(s).filter(function (x) { return toBool_(x.actif); })
         .map(function (x) { return { site_id: x.site_id, code: x.code, nom: x.nom, objectif_prj: x.objectif_prj, client_nom: Clients_.label_(x.site_id) || x.client_nom || '', clients: Clients_.forSite_(x.site_id).map(function (c) { return c.nom; }) }; }),
       entreprise: { raison_sociale: ent.raison_sociale || '', raison_sociale_ar: ent.raison_sociale_ar || '', devise: ent.devise || 'DZD',

@@ -910,5 +910,177 @@
  "Ce compte est déjà lié à une autre personne.": [
   "This account is already linked to another person.",
   "هذا الحساب مرتبط بشخص آخر."
+ ],
+ "commande(s) de site à traiter": [
+  "site order(s) to process",
+  "طلب (طلبات) موقع للمعالجة"
+ ],
+ "demande(s) d'achat à approuver": [
+  "purchase request(s) to approve",
+  "طلب (طلبات) شراء للموافقة"
+ ],
+ "inventaire(s) à valider": [
+  "inventory count(s) to approve",
+  "جرد (جرود) للمصادقة"
+ ],
+ "livraison(s) à réceptionner": [
+  "delivery(ies) to receive",
+  "تسليم (تسليمات) للاستلام"
+ ],
+ "bon(s) de commande à traiter": [
+  "purchase order(s) to process",
+  "أمر (أوامر) شراء للمعالجة"
+ ],
+ "incident(s) ou réclamation(s) à suivre": [
+  "incident(s) or complaint(s) to follow up",
+  "حادث (حوادث) أو شكوى (شكاوى) للمتابعة"
+ ],
+ "demande(s) de caisse à traiter": [
+  "cash request(s) to process",
+  "طلب (طلبات) صندوق للمعالجة"
+ ],
+ "rapport(s) quotidien(s) à transmettre ou à consulter": [
+  "daily report(s) to submit or review",
+  "تقرير (تقارير) يومي للإرسال أو الاطلاع"
+ ],
+ "Toutes les bases ont transmis": [
+  "All sites have submitted",
+  "جميع القواعد أرسلت تقاريرها"
+ ],
+ "à contrôler": [
+  "to check",
+  "للمراقبة"
+ ],
+ "Commandes de sites en cours": [
+  "Site orders in progress",
+  "طلبات المواقع الجارية"
+ ],
+ "à valider": [
+  "to approve",
+  "للمصادقة"
+ ],
+ "Demandes de caisse en attente": [
+  "Pending cash requests",
+  "طلبات الصندوق المعلّقة"
+ ],
+ "Magasin Central sous le seuil": [
+  "Central Warehouse below threshold",
+  "المخزن المركزي تحت الحد"
+ ],
+ "produit(s) sous le seuil d'alerte au Magasin Central": [
+  "product(s) below the alert threshold at the Central Warehouse",
+  "منتج (منتجات) تحت حد التنبيه في المخزن المركزي"
+ ],
+ "Bons de commande à traiter": [
+  "Purchase orders to process",
+  "أوامر الشراء للمعالجة"
+ ],
+ "Livraisons à réceptionner": [
+  "Deliveries to receive",
+  "تسليمات للاستلام"
+ ],
+ "Produits sous le seuil": [
+  "Products below threshold",
+  "منتجات تحت الحد"
+ ],
+ "produit(s) sous le seuil d'alerte": [
+  "product(s) below the alert threshold",
+  "منتج (منتجات) تحت حد التنبيه"
+ ],
+ "Solde de caisse": [
+  "Cash balance",
+  "رصيد الصندوق"
+ ],
+ "Pertes du mois": [
+  "Losses this month",
+  "خسائر الشهر"
+ ],
+ "déclaration(s)": [
+  "declaration(s)",
+  "تصريح (تصريحات)"
+ ],
+ "Le rapport d'hier n'est pas transmis :": [
+  "Yesterday's report has not been submitted:",
+  "تقرير الأمس لم يُرسل:"
+ ],
+ "Aucun menu créé pour aujourd'hui": [
+  "No menu created for today",
+  "لا توجد قائمة لليوم"
+ ],
+ "Menu du jour non signé : signez le bon de sortie": [
+  "Today's menu is not signed: sign the issue slip",
+  "قائمة اليوم غير موقَّعة: وقّع سند الصرف"
+ ],
+ "Rapport d'hier non transmis :": [
+  "Yesterday's report not submitted:",
+  "تقرير الأمس غير مُرسل:"
+ ],
+ "Caisse": [
+  "Cash box",
+  "الصندوق"
+ ],
+ "Perte déclarée —": [
+  "Loss declared —",
+  "خسارة مصرَّح بها —"
+ ],
+ "Rien n'attend votre action pour le moment.": [
+  "Nothing is waiting for your action at the moment.",
+  "لا شيء ينتظر إجراءك حالياً."
+ ],
+ "Aucune alerte.": [
+  "No alerts.",
+  "لا توجد تنبيهات."
+ ],
+ "Aucun mouvement récent.": [
+  "No recent activity.",
+  "لا توجد حركات حديثة."
+ ],
+ "Situation des bases": [
+  "Site overview",
+  "وضع القواعد"
+ ],
+ "Bonjour": [
+  "Hello",
+  "مرحباً"
+ ],
+ "Vos chiffres": [
+  "Your figures",
+  "أرقامك"
+ ],
+ "Derniers mouvements": [
+  "Latest activity",
+  "آخر الحركات"
+ ],
+ "Alertes": [
+  "Alerts",
+  "التنبيهات"
+ ],
+ "Repas servis hier": [
+  "Meals served yesterday",
+  "الوجبات المقدَّمة أمس"
+ ],
+ "PRJ d'hier": [
+  "Yesterday's PRJ",
+  "PRJ الأمس"
+ ],
+ "Objectif": [
+  "Target",
+  "الهدف"
+ ],
+ "Incidents ouverts": [
+  "Open incidents",
+  "حوادث مفتوحة"
+ ],
+ "Rapport d'hier": [
+  "Yesterday's report",
+  "تقرير الأمس"
+ ],
+ "Tableau de bord financier (droit)": [
+  "Financial dashboard (right)",
+  "لوحة القيادة المالية (صلاحية)"
+ ],
+ "Non transmis": [
+  "Not submitted",
+  "غير مُرسل"
  ]
 }
