@@ -39,7 +39,7 @@ const Auth_ = {
     Db_.all('Permissions').filter(function (p) { return p.user_id === u.user_id; }).forEach(function (p) {
       perms[p.module_code] = { view: toBool_(p.can_view), edit: toBool_(p.can_edit) };
     });
-    const sites = u.role === 'INTENDANT'
+    const sites = SITE_ROLES_.indexOf(u.role) >= 0
       ? Db_.all('User_Sites').filter(function (x) { return x.user_id === u.user_id; }).map(function (x) { return x.site_id; })
       : null; // null = tous les sites
     return { user_id: u.user_id, login: u.login, nom: u.nom, prenom: u.prenom, role: u.role, perms: perms, sites: sites,

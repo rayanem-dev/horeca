@@ -25,7 +25,8 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   PORTAIL_SORTIES: 'Sorties_UI', PORTAIL_EFFECTIFS: 'Effectifs_UI', PORTAIL_PRJ: 'PRJ_UI',
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
-  DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI' };
+  DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI',
+  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -106,6 +107,16 @@ const ACTIONS_ = {
 
   'sorties.bootstrap':   { module: 'PORTAIL_SORTIES', level: 'view', fn: function (s, p) { return Sorties_.bootstrap(s, p); } },
   'sorties.save':        { module: 'PORTAIL_SORTIES', level: 'edit', fn: function (s, p) { return Sorties_.save(s, p); } },
+  'recettes.bootstrap':  { module: 'RECETTES', level: 'view', fn: function (s) { return Recettes_.bootstrap(s); } },
+  'recettes.save':       { module: 'RECETTES', level: 'edit', fn: function (s, p) { return Recettes_.save(s, p); } },
+  'recettes.remove':     { module: 'RECETTES', level: 'edit', fn: function (s, p) { return Recettes_.remove(s, p); } },
+  'menus.day':           { module: 'MENUS', level: 'view', fn: function (s, p) { return Menus_.day(s, p); } },
+  'menus.save':          { module: 'MENUS', level: 'edit', fn: function (s, p) { return Menus_.save(s, p); } },
+  'menus.sign':          { module: 'MENUS', level: 'edit', fn: function (s, p) { return Menus_.sign(s, p); } },
+  'menus.reopen':        { module: 'MENUS', level: 'edit', fn: function (s, p) { return Menus_.reopen(s, p); } },
+  'menus.remove':        { module: 'MENUS', level: 'edit', fn: function (s, p) { return Menus_.remove(s, p); } },
+  'menus.sortir':        { module: 'PORTAIL_SORTIES', level: 'edit', fn: function (s, p) { return Menus_.sortir(s, p); } },
+  'config.saveEffectifsContrat': { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveEffectifsContrat(s, p); } },
   'effectifs.bootstrap': { module: 'PORTAIL_EFFECTIFS', level: 'view', fn: function (s, p) { return Effectifs_.bootstrap(s, p); } },
   'effectifs.save':      { module: 'PORTAIL_EFFECTIFS', level: 'edit', fn: function (s, p) { return Effectifs_.save(s, p); } },
   'prj.gauge':           { module: 'PORTAIL_PRJ', level: 'view', fn: function (s, p) { return PRJ_.gauge(s, p); } },

@@ -10,8 +10,11 @@ const ROLES_ = {
   OPERATIONS: 'Cellule Opération (Siège)',
   ACHAT: 'Acheteur (Achat & Magasin Central)',
   DAF: 'DAF — Service Financier',
-  INTENDANT: 'Intendant (site)'
+  INTENDANT: 'Intendant (site)',
+  CHEF: 'Chef cuisinier (site)'
 };
+// Rôles rattachés à un ou plusieurs sites : ils ne voient que ces sites
+const SITE_ROLES_ = ['INTENDANT', 'CHEF'];
 
 // Contrôle de rôle pour les étapes du circuit de validation et des paiements (le module ne suffit pas :
 // deux profils peuvent voir le même écran sans avoir le droit d'y agir).
@@ -187,6 +190,8 @@ const Config_ = {
       tarifs: (function () { ensureAttSheets_(); Clients_.sync_(); return Db_.all('Tarifs_Repas'); })(),
       clients: Db_.all('Clients'),
       siteClients: Db_.all('Site_Clients'),
+      effectifsContrat: Db_.all('Effectifs_Contrat'),
+      repas: Db_.all('Types_Repas').filter(function (x) { return toBool_(x.actif); }).sort(function (a, b) { return a.ordre - b.ordre; }),
       designations: ATT_DESIGNATIONS_,
       sites: Db_.all('Sites'),
       personnel: Db_.all('Personnel_Site'),
@@ -240,6 +245,22 @@ const Config_ = {
     }
     rec.client_id = newId_('CLI'); Db_.insert('Clients', rec); audit_(s, 'CREATE', 'Clients', rec.client_id);
     return rec.client_id;
+  },
+
+  // Effectif prévu par défaut, par site, par client et par repas : il pré-remplit les prévus de chaque journée
+  saveEffectifsContrat(s, p) {
+    ensureAttSheets_();
+    const repas = {}; Db_.all('Types_Repas').forEach(function (t) { repas[t.code] = true; });
+    const siteId = str_(p.site_id); if (!Db_.find('Sites', function (x) { return x.site_id === siteId; })) fail_('Site invalide.');
+    const rows = [];
+    (p.items || []).forEach(function (it) {
+      if (!repas[it.repas_type] || !Clients_.forSite_(siteId).some(function (c) { return c.client_id === it.client_id; })) return;
+      const v = num_(it.effectif, 'Effectif'); if (v === '' || v === 0) return;
+      rows.push({ id: newId_('EFC'), site_id: siteId, client_id: it.client_id, repas_type: it.repas_type, effectif: Math.round(v) });
+    });
+    Db_.replace('Effectifs_Contrat', function (o) { return o.site_id === siteId; }, rows);
+    audit_(s, 'UPDATE', 'Effectifs_Contrat', '', { lignes: rows.length });
+    return rows.length;
   },
 
   // Prix de vente par désignation et par site (attachements clients). Vide ou 0 : pas de prix, le repas n'est pas valorisé.
@@ -354,9 +375,9 @@ const Config_ = {
     }
     if (existing && existing.user_id === s.user_id && !actif) fail_('Vous ne pouvez pas désactiver votre propre compte.');
 
-    const siteIds = p.role === 'INTENDANT' ? (p.site_ids || []) : [];
-    if (p.role === 'INTENDANT') {
-      if (!siteIds.length) fail_('Un intendant doit être rattaché à au moins un site.');
+    const siteIds = SITE_ROLES_.indexOf(p.role) >= 0 ? (p.site_ids || []) : [];
+    if (SITE_ROLES_.indexOf(p.role) >= 0) {
+      if (!siteIds.length) fail_('Un intendant ou un chef cuisinier doit être rattaché à au moins un site.');
       const valid = Db_.all('Sites').map(function (x) { return x.site_id; });
       if (siteIds.some(function (id) { return valid.indexOf(id) < 0; })) fail_('Site invalide.');
     }

@@ -24,7 +24,7 @@ const TRANSACTIONAL_SHEETS_ = [
   'Receptions', 'Receptions_Lignes', 'Bons_Anomalies', 'Bons_Anomalies_Lignes',
   'Cessions', 'Cessions_Lignes', 'Inventaires', 'Inventaires_Lignes',
   'Mouvements_Stock', 'Effectifs_Journaliers',
-  'Attachements_Jour', 'Attachements_Mois', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Audit_Log'
+  'Menus', 'Menus_Plats', 'Menus_Lignes', 'Attachements_Jour', 'Attachements_Mois', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Audit_Log'
 ];
 
 function backupTimestamp_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd_HH-mm-ss'); }

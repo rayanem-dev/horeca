@@ -42,9 +42,15 @@ const SCHEMA_ = {
   "Inventaires": 'inventaire_id,date,site_id,categorie_id,statut,valide_par,total',
   "Inventaires_Lignes": 'ligne_id,inventaire_id,produit_id,qte_theorique,qte_comptee,ecart,pu',
   "Types_Repas": 'code,libelle,coeff_hj,ordre,actif',
-  "Effectifs_Journaliers": 'eff_id,date,site_id,repas_type,prevus,prepares,servis,factures,saisi_par,updated_at',
+  "Effectifs_Journaliers": 'eff_id,date,site_id,client_id,repas_type,prevus,prepares,servis,factures,saisi_par,updated_at',
   "PRJ_Journalier": 'prj_id,date,site_id,conso_denrees,conso_boissons,conso_pde,homme_jour,prj,objectif_prj,ecart',
   "Attachements_Jour": 'att_id,date,site_id,homme_jour,montant_denrees,montant_boissons,montant_pde,montant_total,prj,statut',
+  "Effectifs_Contrat": 'id,site_id,client_id,repas_type,effectif',
+  "Recettes": 'recette_id,nom,nom_ar,categorie,base_personnes,actif,note,created_by,updated_at',
+  "Recettes_Lignes": 'ligne_id,recette_id,produit_id,quantite',
+  "Menus": 'menu_id,numero,site_id,date,repas_type,personnes,statut,cree_par,date_creation,signe_par,date_signature,sorti_par,date_sortie,updated_at',
+  "Menus_Plats": 'id,menu_id,recette_id',
+  "Menus_Lignes": 'ligne_id,menu_id,produit_id,qte_theorique,qte_demandee,qte_sortie,pu,motif',
   "Clients": 'client_id,nom,contact,telephone,adresse,actif',
   "Site_Clients": 'id,site_id,client_id,principal',
   "Tarifs_Repas": 'tarif_id,site_id,client_id,repas_type,prix_vente',
@@ -73,10 +79,12 @@ const MODULES_ = [
   ['OPS_INVENTAIRES', 'Inventaires physiques', 'module', 'Opérations', 43, false],
   ['PORTAIL_COMMANDES', 'Mes commandes', 'module', 'Mon site', 50, false],
   ['PORTAIL_RECEPTIONS', 'Réceptions', 'module', 'Mon site', 51, false],
-  ['PORTAIL_SORTIES', 'Sorties par repas', 'module', 'Mon site', 52, false],
+  ['PORTAIL_SORTIES', 'Sortie libre', 'module', 'Mon site', 52, false],
   ['PORTAIL_EFFECTIFS', 'Effectifs', 'module', 'Mon site', 53, false],
   ['PORTAIL_INVENTAIRES', 'Inventaires', 'module', 'Mon site', 54, false],
   ['PORTAIL_PRJ', 'Jauge PRJ', 'module', 'Mon site', 55, false],
+  ['MENUS', 'Menus et bons de sortie', 'module', 'Mon site', 56, false],
+  ['RECETTES', 'Recettes (fiches techniques)', 'module', 'Opérations', 45, false],
   ['ATTACHEMENTS', 'Attachements', 'module', 'Reporting', 60, false],
   ['REPORTING', 'Reporting', 'module', 'Reporting', 61, false],
   ['VOIR_PRIX_ACHAT', 'Voir les prix d\'achat fournisseurs', 'droit', 'Droits spécifiques', 90, false],
@@ -89,14 +97,16 @@ const MODULES_ = [
 // Acheteur : génère et suit les bons de commande, réceptionne et expédie vers les sites ; aucun paiement (pas de VOIR_FINANCES).
 // DAF : visibilité financière globale, seul à enregistrer les paiements (module PAIEMENTS).
 const ROLE_DEFAULTS_ = {
-  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS'],
+  OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS', 'RECETTES', 'MENUS'],
     view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT'] },
   ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'OPS_COMMANDES'],
-    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS'] },
+    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS', 'RECETTES'] },
   DAF: { edit: ['PAIEMENTS', 'ATTACHEMENTS'],
     view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING',
       'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'EXPORT_DONNEES'] },
-  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS'], view: ['PORTAIL_PRJ'] }
+  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS', 'MENUS'], view: ['PORTAIL_PRJ', 'RECETTES'] },
+  // Chef cuisinier : crée les menus et signe les bons de sortie ; le Gérant ajuste ses droits compte par compte
+  CHEF: { edit: ['MENUS'], view: ['RECETTES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ'] }
 };
 
 function setup() {
@@ -126,6 +136,7 @@ function setup() {
     { cle: 'objectif_prj_defaut', valeur: 0, type: 'number', groupe: 'Finance', libelle: 'Objectif PRJ par défaut (par homme/jour)' },
     { cle: 'alerte_prj_pct', valeur: 90, type: 'number', groupe: 'Finance', libelle: 'Seuil d\'alerte PRJ (% de l\'objectif)' },
     { cle: 'seuil_approbation_gerant', valeur: 1000000, type: 'number', groupe: 'Finance', libelle: 'Seuil d\'approbation du Gérant pour un bon de commande (DA) : au-delà, le Gérant doit valider' },
+    { cle: 'seuil_ecart_sortie_pct', valeur: 5, type: 'number', groupe: 'Exploitation', libelle: 'Écart toléré entre la sortie de stock et la recette (%) : au-delà, un motif est obligatoire' },
     { cle: 'mdp_longueur_min', valeur: 8, type: 'number', groupe: 'Sécurité', libelle: 'Longueur minimale des mots de passe' }
   ]);
   seedIfEmpty_('Modules', MODULES_.map(function (m) {
@@ -149,7 +160,7 @@ function setup() {
   seedIfEmpty_('Unites', [['KG', 'Kilogramme'], ['G', 'Gramme'], ['L', 'Litre'], ['U', 'Unité'], ['BTE', 'Boîte'], ['PQT', 'Paquet'], ['CRT', 'Carton']]
     .map(function (u) { return { code: u[0], libelle: u[1] }; }));
   seedIfEmpty_('Types_Repas', [['PDJ', 'Petit-déjeuner'], ['DEJ', 'Déjeuner'], ['DIN', 'Dîner (+ repas emporté)'], ['GOU', 'Goûter'],
-    ['FTOUR', 'F\'tour'], ['CC', 'Casse-croûte'], ['SHOUR', 'S\'hour'], ['AUT', 'Autres']]
+    ['FTOUR', 'F\'tour'], ['CC', 'Casse-croûte'], ['SHOUR', 'S\'hour'], ['AUT', 'Autres'], ['SAND', 'Sandwich'], ['COL', 'Collation'], ['FERIE', 'Spécial jours fériés (amélioré)']]
     .map(function (t, i) { return { code: t[0], libelle: t[1], coeff_hj: 1, ordre: i + 1, actif: true }; }));
 
   if (!Db_.all('Users').length) {
@@ -272,6 +283,29 @@ function migrateV7() {
   Clients_.sync_();
   const sans = Db_.all('Sites').filter(function (x) { return toBool_(x.actif) && !Clients_.forSite_(x.site_id).length; });
   Logger.log('Migration v7 terminée : ' + Db_.all('Clients').length + ' client(s). ' + (sans.length ? 'Sites SANS client à renseigner (Configuration → Sites et personnel) : ' + sans.map(function (x) { return x.nom; }).join(', ') : 'Tous les sites actifs ont un client.'));
+}
+
+// Migration v8 : recettes, menus et bons de sortie, effectifs par client, rôle Chef cuisinier.
+// À exécuter une seule fois ; sans effet si relancée. Ne retire aucun droit.
+function migrateV8() {
+  ensureAttSheets_();
+  const roles = ['OPERATIONS', 'ACHAT', 'INTENDANT', 'CHEF'], rd = [];
+  ['RECETTES', 'MENUS'].forEach(function (code) {
+    const m = MODULES_.find(function (x) { return x[0] === code; });
+    if (m && !Db_.find('Modules', function (x) { return x.code === code; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
+  });
+  Db_.update('Modules', 'code', 'PORTAIL_SORTIES', { libelle: 'Sortie libre' }); // les sorties des repas passent par « Menus et bons de sortie »
+  roles.forEach(function (role) {
+    const d = ROLE_DEFAULTS_[role];
+    d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
+    d.view.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: false }); });
+  });
+  Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
+  Db_.all('Users').filter(function (u) { return roles.indexOf(u.role) >= 0; }).forEach(function (u) {
+    const d = ROLE_DEFAULTS_[u.role];
+    ['RECETTES', 'MENUS'].forEach(function (c) { if (d.edit.indexOf(c) >= 0) ensurePerm_(u.user_id, c, true); else if (d.view.indexOf(c) >= 0) ensurePerm_(u.user_id, c, false); });
+  });
+  Logger.log('Migration v8 terminée : recettes, menus, bons de sortie, effectifs par client, rôle Chef cuisinier.');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

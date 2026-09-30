@@ -11,6 +11,7 @@
 (function () {
   let D = null, tab = 'entreprise', selSite = null;
   const TABS = [['entreprise', 'Entreprise'], ['sites', 'Sites et personnel'], ['clients', 'Clients'], ['users', 'Utilisateurs et droits'], ['finance', 'Finance'], ['tarifs', 'Tarifs de vente'], ['apparence', 'Apparence'], ['bdd', 'Base de données']];
+  const SITE_ROLES = ['INTENDANT', 'CHEF']; // rôles rattachés à des sites
   const FONCTIONS = ['Intendant 1', 'Intendant 2', 'Chef cuisinier', 'Chef de salle', 'Chef de rang', 'Responsable de site'];
   const panel = function () { return document.getElementById('cfg-panel'); };
   const isOn = function (v) { return v === true || v === 1 || String(v).toLowerCase() === 'true'; };
@@ -220,13 +221,14 @@
         '<button class="btn btn-sm" id="site-edit">Modifier</button></div>' +
         '<dl class="grid grid-cols-2 gap-3 mt-4 text-sm"><div><dt class="hint">Objectif PRJ</dt><dd class="font-semibold">' + (s.objectif_prj === '' ? 'Valeur par défaut' : esc(s.objectif_prj) + ' ' + esc(D.entreprise.devise || '')) + '</dd></div>' +
         '<div><dt class="hint">Majoration Magasin Central</dt><dd class="font-semibold">' + (s.taux_majoration === '' ? 'Taux par défaut' : esc(s.taux_majoration) + ' %') + '</dd></div></dl></div>' +
-      '<div class="panel p-5"><div class="flex items-center justify-between mb-3"><h3 class="display text-lg">Personnel clé et signataires</h3><button class="btn btn-sm btn-primary" id="per-new">Ajouter une personne</button></div>' +
+      effectifsPanel(s) + '<div class="panel p-5"><div class="flex items-center justify-between mb-3"><h3 class="display text-lg">Personnel clé et signataires</h3><button class="btn btn-sm btn-primary" id="per-new">Ajouter une personne</button></div>' +
       (staff.length ? '<table class="tbl"><thead><tr><th>Nom</th><th>Fonction</th><th>Signataire</th><th></th></tr></thead><tbody>' +
         staff.map(function (p) {
           return '<tr><td>' + esc((p.prenom + ' ' + p.nom).trim()) + (isOn(p.actif) ? '' : ' <span class="badge badge-off">Inactif</span>') + '</td><td>' + esc(p.fonction) + '</td><td>' + (isOn(p.est_signataire) ? 'Oui' : 'Non') + '</td>' +
             '<td class="text-right whitespace-nowrap"><button class="btn btn-sm" data-pe="' + esc(p.personnel_id) + '">Modifier</button> <button class="btn btn-sm btn-danger" data-pd="' + esc(p.personnel_id) + '">Supprimer</button></td></tr>';
         }).join('') + '</tbody></table>' : '<p class="hint py-2">Aucune personne enregistrée pour ce site. Ajoutez l\'intendant et les chefs qui signent les bons.</p>') + '</div>';
     document.getElementById('site-edit').onclick = function () { siteModal(s); };
+    wireEffectifs(s);
     document.getElementById('per-new').onclick = function () { persModal(null); };
     document.querySelectorAll('[data-pe]').forEach(function (b) { b.onclick = function () { persModal(D.personnel.find(function (p) { return p.personnel_id === b.dataset.pe; })); }; });
     document.querySelectorAll('[data-pd]').forEach(function (b) {
@@ -248,6 +250,23 @@
       }).join('') + '</div>' : '<p class="hint mb-2">Aucun client enregistré : saisissez le premier ci-dessous.</p>') +
       fld('Nouveau client', 's_newcli', '', { ph: 'Nom du client à ajouter et à rattacher à ce site' }) +
       '<p class="hint">Le client principal figure en premier sur les documents du site. Chaque client a son propre attachement.</p></div>';
+  }
+
+  // Effectif prévu par défaut : par client et par repas, il pré-remplit les prévus de chaque journée (modifiables au jour le jour)
+  function effectifsPanel(s) {
+    const cl = clientsOf(s.site_id); if (!cl.length) return '';
+    const val = function (cid, code) { const x = (D.effectifsContrat || []).find(function (e) { return e.site_id === s.site_id && e.client_id === cid && e.repas_type === code; }); return x ? x.effectif : ''; };
+    return '<div class="panel p-5 mb-4"><h3 class="display text-lg mb-1">Effectifs prévus par défaut</h3><p class="hint mb-3">Nombre de personnes attendues par repas. Ils pré-remplissent les « prévus » de chaque journée, puis les préparés et l\'attachement ; ils restent modifiables au jour le jour.</p>' +
+      '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Repas</th>' + cl.map(function (c) { return '<th>' + esc(c.nom) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (D.repas || []).map(function (rp) { return '<tr><td>' + esc(rp.libelle) + '</td>' + cl.map(function (c) { return '<td style="min-width:7rem"><input class="input" type="number" min="0" step="1" data-ec="' + esc(c.client_id) + '" data-er="' + esc(rp.code) + '" value="' + esc(val(c.client_id, rp.code)) + '" aria-label="' + esc(rp.libelle + ' — ' + c.nom) + '"></td>'; }).join('') + '</tr>'; }).join('') +
+      '</tbody></table></div><div class="flex justify-end mt-3"><button class="btn btn-sm btn-primary" id="ec-save">Enregistrer les effectifs par défaut</button></div></div>';
+  }
+  function wireEffectifs(s) {
+    const b = document.getElementById('ec-save'); if (!b) return;
+    b.onclick = function () {
+      const items = Array.prototype.map.call(document.querySelectorAll('#site-detail input[data-ec]'), function (i) { return { client_id: i.dataset.ec, repas_type: i.dataset.er, effectif: i.value }; });
+      guard(b, async function () { await api('config.saveEffectifsContrat', { site_id: s.site_id, items: items }); toast('Effectifs par défaut enregistrés.'); await reload(); });
+    };
   }
 
   function siteModal(s) {
@@ -292,7 +311,7 @@
   // ───────────── Utilisateurs et droits ─────────────
   function viewUsers() {
     const rows = D.users.map(function (u) {
-      const sites = u.role === 'INTENDANT' ? D.userSites.filter(function (x) { return x.user_id === u.user_id; }).map(function (x) { return siteName(x.site_id); }).join(', ') || '—' : 'Tous';
+      const sites = SITE_ROLES.indexOf(u.role) >= 0 ? D.userSites.filter(function (x) { return x.user_id === u.user_id; }).map(function (x) { return siteName(x.site_id); }).join(', ') || '—' : 'Tous';
       return '<tr><td><span class="font-semibold">' + esc((u.prenom + ' ' + u.nom).trim()) + '</span><br><span class="hint">' + esc(u.login) + '</span></td><td>' + esc(D.roles[u.role] || u.role) + '</td><td>' + esc(sites) + '</td>' +
         '<td>' + (isOn(u.actif) ? '<span class="badge">Actif</span>' : '<span class="badge badge-off">Désactivé</span>') + '</td><td class="hint">' + fmtDate(u.last_login) + '</td>' +
         '<td class="text-right"><button class="btn btn-sm" data-u="' + esc(u.user_id) + '">Modifier</button></td></tr>';
@@ -346,7 +365,7 @@
     }
     function syncRole() {
       const role = roleSel.value;
-      p.querySelector('#u-sites-box').classList.toggle('hidden', role !== 'INTENDANT');
+      p.querySelector('#u-sites-box').classList.toggle('hidden', SITE_ROLES.indexOf(role) < 0);
       p.querySelector('#u-admin-note').classList.toggle('hidden', role !== 'ADMIN');
       p.querySelector('#u-matrix-box').classList.toggle('hidden', role === 'ADMIN');
       p.querySelector('#u-apply').classList.toggle('hidden', role === 'ADMIN');

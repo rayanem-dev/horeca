@@ -62,7 +62,7 @@ function hommeJour_(siteId, start, end) {
   const coeff = {}; Db_.all('Types_Repas').forEach(function (r) { coeff[r.code] = Number(r.coeff_hj) || 1; });
   let hj = 0, ecart = 0;
   Db_.all('Effectifs_Journaliers').filter(function (e) { return e.site_id === siteId && String(e.date).slice(0, 10) >= start && String(e.date).slice(0, 10) <= end; })
-    .forEach(function (e) { hj += Number(e.servis || 0) * (coeff[e.repas_type] || 1); ecart += Number(e.servis || 0) - Number(e.prevus || 0); });
+    .forEach(function (e) { const v = Number(e.servis) || Number(e.prepares) || 0; hj += v * (coeff[e.repas_type] || 1); ecart += v - Number(e.prevus || 0); });
   return { hj: round2_(hj), ecart: round2_(ecart) };
 }
 function objectifSite_(site) { return site.objectif_prj !== '' && site.objectif_prj != null ? Number(site.objectif_prj) : Number(param_('objectif_prj_defaut', 0)); }
@@ -151,24 +151,31 @@ const Attachements_ = {
 // Le journalier compte les repas par désignation et se signe avec le client ; le mensuel en est la grille par date. C'est la base de facturation.
 // Désignations du formulaire bilingue. src : type de repas de la base (Effectifs) dont le nombre est pré-rempli.
 const ATT_DESIGNATIONS_ = [
-  { code: 'PDJ', fr: 'Petit Déjeuner', ar: 'الفطور', src: 'PDJ' },
-  { code: 'DEJ', fr: 'Déjeuner', ar: 'الغداء', src: 'DEJ' },
-  { code: 'GOU', fr: 'Goûter', ar: 'وجبة خفيفة', src: 'GOU' },
-  { code: 'SAND', fr: 'Sandwich', ar: 'شطيرة', src: 'CC' },
-  { code: 'DIN', fr: 'Dîner', ar: 'العشاء', src: 'DIN' },
-  { code: 'COL', fr: 'Collation', ar: 'وجبة خفيفة', src: '' },
-  { code: 'FTOUR', fr: 'F\'Tour / Iftar', ar: 'الإفطار', src: 'FTOUR' },
-  { code: 'SHOUR', fr: 'S\'Hour / Suhoor', ar: 'السحور', src: 'SHOUR' },
-  { code: 'FERIE', fr: 'Spécial Jours Fériés (Amélioré)', ar: 'وجبة خاصة في الأعياد والعطل - محسنة', src: '' },
-  { code: 'EAU05', fr: 'Eau Minérale (0,5 Litres)', ar: 'مياه معدنية 0.5 لتر', src: '', boisson: true },
-  { code: 'EAU15', fr: 'Eau Minérale (1,5 Litres)', ar: 'مياه معدنية 1.5 لتر', src: '', boisson: true }
+  { code: 'PDJ', fr: 'Petit Déjeuner', ar: 'الفطور', src: ['PDJ'] },
+  { code: 'DEJ', fr: 'Déjeuner', ar: 'الغداء', src: ['DEJ'] },
+  { code: 'GOU', fr: 'Goûter', ar: 'وجبة خفيفة', src: ['GOU'] },
+  { code: 'SAND', fr: 'Sandwich', ar: 'شطيرة', src: ['SAND', 'CC'] },
+  { code: 'DIN', fr: 'Dîner', ar: 'العشاء', src: ['DIN'] },
+  { code: 'COL', fr: 'Collation', ar: 'وجبة خفيفة', src: ['COL'] },
+  { code: 'FTOUR', fr: 'F\'Tour / Iftar', ar: 'الإفطار', src: ['FTOUR'] },
+  { code: 'SHOUR', fr: 'S\'Hour / Suhoor', ar: 'السحور', src: ['SHOUR'] },
+  { code: 'FERIE', fr: 'Spécial Jours Fériés (Amélioré)', ar: 'وجبة خاصة في الأعياد والعطل - محسنة', src: ['FERIE'] },
+  { code: 'EAU05', fr: 'Eau Minérale (0,5 Litres)', ar: 'مياه معدنية 0.5 لتر', src: [], boisson: true },
+  { code: 'EAU15', fr: 'Eau Minérale (1,5 Litres)', ar: 'مياه معدنية 1.5 لتر', src: [], boisson: true }
 ];
 const ATT_COLS_MOIS_ = ['PDJ', 'DEJ', 'DIN', 'FTOUR', 'SHOUR']; // colonnes du formulaire mensuel papier ; les autres s'ajoutent si elles servent
 
 const ATT_SHEETS_VERIFIES_ = {};
 function ensureAttSheets_() {
   if (ATT_SHEETS_VERIFIES_.ok) return;
-  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Effectifs_Contrat', 'Recettes', 'Recettes_Lignes', 'Menus', 'Menus_Plats', 'Menus_Lignes']
+    .forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  addColumnsIfMissing_('Effectifs_Journaliers', ['client_id']);
+  // Repas des attachements clients absents des anciennes bases, et écart toléré des sorties de stock
+  [['SAND', 'Sandwich'], ['COL', 'Collation'], ['FERIE', 'Spécial jours fériés (amélioré)']].forEach(function (t) {
+    if (!Db_.find('Types_Repas', function (x) { return x.code === t[0]; })) Db_.insert('Types_Repas', { code: t[0], libelle: t[1], coeff_hj: 1, ordre: Db_.all('Types_Repas').length + 1, actif: true });
+  });
+  if (!Db_.find('Parametres', function (x) { return x.cle === 'seuil_ecart_sortie_pct'; })) Db_.insert('Parametres', { cle: 'seuil_ecart_sortie_pct', valeur: 5, type: 'number', groupe: 'Exploitation', libelle: 'Écart toléré entre la sortie de stock et la recette (%) : au-delà, un motif est obligatoire' });
   // Bases déjà migrées en v6 : les attachements et les tarifs gagnent la colonne client_id
   ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Mois'].forEach(function (n) { addColumnsIfMissing_(n, ['client_id']); });
   ATT_SHEETS_VERIFIES_.ok = true;
@@ -199,6 +206,38 @@ const AttClient_ = {
   dateKey_(d) { return String(d).slice(0, 10); },
   locked_(siteId, mois, clientId) { const self = this; return !!Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois && m.statut === 'VALIDE' && self.rowClient_(m) === clientId; }); },
   tarifs_(siteId, clientId) { const t = {}, self = this; Db_.all('Tarifs_Repas').forEach(function (x) { if (x.site_id === siteId && self.rowClient_(x) === clientId && x.prix_vente !== '') t[x.repas_type] = Number(x.prix_vente); }); return t; },
+  // Préparés (à défaut prévus) du client pour ce jour, par désignation : somme des types de repas sources
+  prepares_(siteId, clientId, date, avecDefaut) {
+    const par = {}, self = this, rows = [], defaut = {};
+    if (avecDefaut) Db_.all('Effectifs_Contrat').forEach(function (c) { if (c.site_id === siteId && c.client_id === clientId) defaut[c.repas_type] = Number(c.effectif); });
+    Db_.all('Effectifs_Journaliers').forEach(function (e) {
+      if (e.site_id === siteId && self.dateKey_(e.date) === date && self.rowClient_(e) === clientId) rows.push(e);
+    });
+    ATT_DESIGNATIONS_.forEach(function (d) {
+      let tot = null;
+      rows.forEach(function (e) {
+        if ((d.src || []).indexOf(e.repas_type) < 0) return;
+        const v = e.prepares !== '' && e.prepares != null ? Number(e.prepares) : (e.prevus !== '' && e.prevus != null ? Number(e.prevus) : null);
+        if (v != null) tot = (tot || 0) + v;
+      });
+      if (tot == null) (d.src || []).forEach(function (t) { if (defaut[t] != null) tot = (tot || 0) + defaut[t]; }); // effectif par défaut du site tant que rien n'est saisi
+      if (tot != null) par[d.code] = tot;
+    });
+    return par;
+  },
+  // À la signature, le nombre de l'attachement devient « servis » et « facturés » du registre des effectifs (un seul nombre) ; à la réouverture il est retiré.
+  syncEffectifs_(att, lignes, signe) {
+    const siteId = att.site_id, cid = this.rowClient_(att), date = this.dateKey_(att.date), self = this;
+    const nb = {}; lignes.forEach(function (l) { nb[l.repas_type] = Number(l.nombre) || 0; });
+    const rows = {}; Db_.all('Effectifs_Journaliers').forEach(function (e) { if (e.site_id === siteId && self.dateKey_(e.date) === date && self.rowClient_(e) === cid) rows[e.repas_type] = e; });
+    const codes = {}; Db_.all('Types_Repas').forEach(function (t) { codes[t.code] = true; });
+    ATT_DESIGNATIONS_.forEach(function (d) {
+      if (d.boisson || !codes[d.code]) return;
+      const v = signe ? (nb[d.code] || 0) : 0, ex = rows[d.code];
+      if (ex) Db_.update('Effectifs_Journaliers', 'eff_id', ex.eff_id, { client_id: cid, servis: v, factures: v, updated_at: now_() });
+      else if (signe && v > 0) Db_.insert('Effectifs_Journaliers', { eff_id: newId_('EFF'), date: date, site_id: siteId, client_id: cid, repas_type: d.code, prevus: '', prepares: '', servis: v, factures: v, saisi_par: '', updated_at: now_() });
+    });
+  },
   findDay_(siteId, clientId, date) { const self = this; return Db_.find('Att_Client_Jours', function (x) { return x.site_id === siteId && self.rowClient_(x) === clientId && self.dateKey_(x.date) === date; }); },
 
   // Chiffre d'affaires d'un site sur un mois, tous clients confondus : somme des jours signés, aux prix figés à la signature
@@ -214,15 +253,11 @@ const AttClient_ = {
     const siteId = pickSite_(s, p), date = pickDate_(p), site = this.site_(siteId), showPrix = this.showPrix_(s), cli = this.client_(siteId, str_(p && p.client_id));
     const clients = Clients_.forSite_(siteId), att = this.findDay_(siteId, cli.client_id, date), saved = {}, tarifs = this.tarifs_(siteId, cli.client_id), pre = {};
     if (att) Db_.all('Att_Client_Lignes').forEach(function (l) { if (l.attc_id === att.attc_id) saved[l.repas_type] = l; });
-    else if (clients.length === 1) { // les effectifs sont saisis par site : ils ne se répartissent seuls que s'il n'y a qu'un client
-      const bySrc = {}; Db_.all('Effectifs_Journaliers').forEach(function (e) {
-        if (e.site_id === siteId && AttClient_.dateKey_(e.date) === date) bySrc[e.repas_type] = (bySrc[e.repas_type] || 0) + (Number(e.factures) > 0 ? Number(e.factures) : Number(e.servis || 0));
-      });
-      ATT_DESIGNATIONS_.forEach(function (d) { if (d.src && bySrc[d.src]) pre[d.code] = bySrc[d.src]; });
-    }
+    const prep = this.prepares_(siteId, cli.client_id, date, true);
+    if (!att) ATT_DESIGNATIONS_.forEach(function (d) { if (prep[d.code] != null) pre[d.code] = prep[d.code]; });
     const lignes = ATT_DESIGNATIONS_.map(function (d) {
       const l = saved[d.code];
-      return { code: d.code, fr: d.fr, ar: d.ar, boisson: !!d.boisson, nombre: l ? Number(l.nombre) : (pre[d.code] || 0), observation: l ? l.observation : '',
+      return { code: d.code, fr: d.fr, ar: d.ar, boisson: !!d.boisson, nombre: l ? Number(l.nombre) : (pre[d.code] || 0), prepares: prep[d.code] != null ? prep[d.code] : null, observation: l ? l.observation : '',
         prix_unitaire: showPrix ? (l && l.prix_unitaire !== '' ? Number(l.prix_unitaire) : (tarifs[d.code] != null ? tarifs[d.code] : '')) : '', montant: showPrix && l ? Number(l.montant || 0) : '' };
     });
     const users = Db_.all('Users');
@@ -268,12 +303,20 @@ const AttClient_ = {
     const nom = str_(p.signe_client_nom); if (!nom) fail_('Indiquez le nom de la personne qui a signé pour le client.');
     const lignes = Db_.all('Att_Client_Lignes').filter(function (l) { return l.attc_id === att.attc_id; });
     if (!lignes.some(function (l) { return Number(l.nombre) > 0; })) fail_('Aucun repas à signer : saisissez au moins un nombre.');
+    // Écart avec les préparés : le nombre de l'attachement fait foi, mais tout écart doit être expliqué dans l'observation de la ligne
+    const prep = this.prepares_(att.site_id, cid, this.dateKey_(att.date)), parCode = {}; lignes.forEach(function (l) { parCode[l.repas_type] = l; });
+    ATT_DESIGNATIONS_.forEach(function (d) {
+      if (d.boisson || prep[d.code] == null) return;
+      const l = parCode[d.code], n = l ? Number(l.nombre) : 0;
+      if (n !== prep[d.code] && !str_(l ? l.observation : '')) fail_('« ' + d.fr + ' » : ' + n + ' sur l\'attachement pour ' + prep[d.code] + ' préparés. Indiquez le motif de l\'écart dans l\'observation de la ligne.');
+    });
     const tarifs = this.tarifs_(att.site_id, cid);
     Db_.replace('Att_Client_Lignes', function (o) { return o.attc_id === att.attc_id; }, lignes.map(function (l) {
       const pu = tarifs[l.repas_type] != null ? tarifs[l.repas_type] : '';
       return Object.assign({}, l, { prix_unitaire: pu, montant: pu === '' ? 0 : round2_(Number(l.nombre) * pu) });
     }));
     Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'SIGNE', signe_client_nom: nom, date_signature: now_(), signe_par: s.user_id, updated_at: now_() });
+    this.syncEffectifs_(att, lignes, true);
     audit_(s, 'SIGN', 'Att_Client_Jours', att.attc_id, { client: nom });
     return this.day(s, { site_id: att.site_id, client_id: cid, date: this.dateKey_(att.date) });
   },
@@ -286,6 +329,7 @@ const AttClient_ = {
     const cid = this.rowClient_(att);
     if (this.locked_(att.site_id, this.dateKey_(att.date).slice(0, 7), cid)) fail_('Le mois est validé : réouvrez d\'abord le mois (Gérant).');
     Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', updated_at: now_() });
+    this.syncEffectifs_(att, Db_.all('Att_Client_Lignes').filter(function (l) { return l.attc_id === att.attc_id; }), false);
     audit_(s, 'REOPEN', 'Att_Client_Jours', att.attc_id);
     return this.day(s, { site_id: att.site_id, client_id: cid, date: this.dateKey_(att.date) });
   },
@@ -471,7 +515,7 @@ const Dashboard_ = {
     safe('Effectifs_Journaliers').forEach(function (e) {
       const d = String(e.date).slice(0, 10);
       if (d < debut || d > auj || visIds.indexOf(e.site_id) < 0) return;
-      hj[d] = (hj[d] || 0) + Number(e.servis || 0) * (coeff[e.repas_type] || 1);
+      hj[d] = (hj[d] || 0) + (Number(e.servis) || Number(e.prepares) || 0) * (coeff[e.repas_type] || 1);
     });
     const jours = [];
     for (let i = 0; i < 14; i++) {
