@@ -108,6 +108,15 @@ Fichiers mis en forme : en-têtes en gras, largeur des colonnes ajustée, volets
 | Finances et paiements | Exporter Excel | `FINANCES-<date>.xlsx` : synthèse, dettes, paiements, engagements, par fournisseur, valorisation du stock |
 | Reporting | Télécharger Excel | `MOUVEMENTS-<du>_<au>.xlsx` : **mouvements de stock** et **réceptions par site** (mêmes filtres site / famille / période) |
 
+### Tableau de bord de pilotage (page d'accueil du Gérant)
+À la connexion, le **Gérant arrive directement sur le tableau de bord** (les autres profils gardent leur premier module). Il regroupe :
+- **Situation financière** : achats du mois, dettes ouvertes, échéances dépassées, engagements de dépenses, valeur du stock, payé du mois, reste à financer, seuil d'approbation (visible avec le droit « Voir règlements et dettes »).
+- **Jauges** : dette échue, paiements du mois, santé du stock central (seuils d'alerte), conformité des réceptions, PRJ du dernier jour face à l'objectif.
+- **À traiter maintenant** : bons à commander / valider / approuver / envoyer, commandes de sites, inventaires, écarts de réception, factures en retard ; chaque case ouvre l'écran concerné.
+- **Graphiques** : achats et paiements sur 6 mois, dettes par ancienneté, reste à payer par fournisseur, valeur du stock par lieu, prochaines échéances, courbe PRJ sur 14 jours, produits à réapprovisionner.
+- Le tableau par site (PRJ, objectif, effectifs) reste en bas, avec choix de période.
+Nouvelle action serveur `dashboard.pilotage` (lecture seule) : remplacez `Code.gs`, `Rapports.gs`, `Client_Core_UI.html`, `Dashboard_UI.html`, puis créez une nouvelle version du déploiement. Aucune migration.
+
 ### Mise à jour d'une installation existante (après la v4)
 1. Remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Logistique.gs`, `Achats.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs`, `BonsCommande.gs` et **toutes** les vues `_UI.html`.
 2. Ajoutez les nouveaux fichiers `Finance.gs`, `Paiements_UI.html` et `Export_UI.html`.

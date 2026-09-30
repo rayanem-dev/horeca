@@ -123,6 +123,7 @@ const ACTIONS_ = {
   'attachements.commentMonth':   { module: 'ATTACHEMENTS', level: 'view', fn: function (s, p) { return Attachements_.commentMonth(s, p); } },
 
   'dashboard.summary':  { module: 'DASHBOARD', level: 'view', fn: function (s, p) { return Dashboard_.summary(s, p); } },
+  'dashboard.pilotage': { module: 'DASHBOARD', level: 'view', fn: function (s) { return Dashboard_.pilotage(s); } },
   'reporting.bootstrap': { module: 'REPORTING', level: 'view', fn: function (s) { return { sites: Auth_.visibleSites_(s).filter(function (x) { return toBool_(x.actif); }).map(function (x) { return { site_id: x.site_id, nom: x.nom }; }),
     categories: Db_.all('Categories').filter(function (c) { return toBool_(c.actif); }).sort(function (a, b) { return a.ordre - b.ordre; }) }; } },
   'reporting.export':   { module: 'REPORTING', level: 'view', fn: function (s, p) { return Dashboard_.exportCsv(s, p); } },
