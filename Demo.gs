@@ -25,14 +25,14 @@ function demoData() {
   [['S1', 'C1', true], ['S2', 'C1', true], ['S2', 'C2', false]].forEach(function (l, i) { ins('Site_Clients', { id: D + 'SC' + i, site_id: D + l[0], client_id: D + l[1], principal: l[2] }); });
   [['S1', 'C1', 'PDJ', 120], ['S1', 'C1', 'DEJ', 200], ['S1', 'C1', 'DIN', 180], ['S2', 'C1', 'DEJ', 150], ['S2', 'C2', 'DEJ', 80], ['S2', 'C1', 'DIN', 100]].forEach(function (e, i) { ins('Effectifs_Contrat', { id: D + 'EC' + i, site_id: D + e[0], client_id: D + e[1], repas_type: e[2], effectif: e[3] }); });
   [['S1', 'Martin', 'Claire', 'Responsable de base'], ['S1', 'Durand', 'Paul', 'Chef de cuisine'], ['S1', 'Bernard', 'Sam', 'Magasinier'], ['S2', 'Petit', 'Camille', 'Responsable de base'], ['S2', 'Roux', 'Alex', 'Chef de cuisine']]
-    .forEach(function (x, i) { ins('Personnel_Site', { personnel_id: D + 'PS' + i, site_id: D + x[0], nom: x[1], prenom: x[2], fonction: x[3], est_signataire: true, actif: true }); });
+    .forEach(function (x, i) { ins('Personnel_Site', { personnel_id: D + 'PS' + i, site_id: D + x[0], nom: x[1], prenom: x[2], fonction: x[3], est_signataire: true, actif: true, user_id: [D + 'U4', D + 'U5', D + 'U6', D + 'U7', ''][i] }); });
 
   // Comptes : un par rôle, mêmes droits que les modèles du Gérant
   const salt = Utilities.getUuid(), hash = Auth_.hash_(DEMO_PW_, salt);
   [['dop', 'OPERATIONS', 'Directeur des opérations', ''], ['superviseur', 'SUPERVISEUR', 'Superviseur', ''], ['achat', 'ACHAT', 'Acheteur', ''], ['daf', 'DAF', 'Directeur financier', ''], ['rb1', 'INTENDANT', 'Responsable site Nord', 'S1'],
     ['chef1', 'CHEF', 'Chef cuisine Nord', 'S1'], ['mag1', 'MAGASINIER', 'Magasinier Nord', 'S1'], ['rb2', 'INTENDANT', 'Responsable site Sud', 'S2']].forEach(function (u, i) {
     const uid = D + 'U' + i, def = ROLE_DEFAULTS_[u[1]];
-    ins('Users', { user_id: uid, login: 'demo.' + u[0], nom: u[2], prenom: 'Démo', email: '', role: u[1], password_hash: hash, salt: salt, actif: true, must_change_pw: false, last_login: '', created_at: now_(), created_by: 'demo' });
+    ins('Users', { user_id: uid, login: 'demo.' + u[0], nom: ({ 4: 'Martin', 5: 'Durand', 6: 'Bernard', 7: 'Petit' })[i] || u[2], prenom: ({ 4: 'Claire', 5: 'Paul', 6: 'Sam', 7: 'Camille' })[i] || 'Démo', email: '', role: u[1], password_hash: hash, salt: salt, actif: true, must_change_pw: false, last_login: '', created_at: now_(), created_by: 'demo' });
     if (u[3]) ins('User_Sites', { id: D + 'US' + i, user_id: uid, site_id: D + u[3] });
     def.edit.forEach(function (c, k) { ins('Permissions', { perm_id: D + 'PE' + i + '-' + k, user_id: uid, module_code: c, can_view: true, can_edit: true }); });
     def.view.forEach(function (c, k) { ins('Permissions', { perm_id: D + 'PV' + i + '-' + k, user_id: uid, module_code: c, can_view: true, can_edit: false }); });

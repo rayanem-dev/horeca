@@ -98,7 +98,7 @@
           rows: ms.map(function (m) { return [lib(m.repas_type), m.plat_ids.map(recName).join(' · ') || '—', String(m.personnes), STAT[m.statut]]; }) }]
         .concat(ms.map(function (m) { return { titre: '2 - Sorties de la journée : ' + lib(m.repas_type), cols: [{ h: 'Désignation' }, { h: 'Unité' }, { h: 'Qté', r: true }],
           rows: m.lignes.filter(function (l) { return Number(m.statut === 'SORTI' ? l.qte_sortie : l.qte_demandee) > 0; }).map(function (l) { return [l.designation, l.unite, n3(m.statut === 'SORTI' ? l.qte_sortie : l.qte_demandee)]; }) }; })),
-      signatures: [{ label: 'Demandeur — nom, poste et signature', nom: dem.signe_nom, poste: dem.signe_poste }, { label: 'Intendant / magasinier — nom, poste et signature', nom: mag.sorti_nom, poste: mag.sorti_poste }] };
+      signatures: [{ label: 'Demandeur — nom, poste et signature', nom: dem.signe_nom, poste: dem.signe_poste, sceau: sceauTxt(D.sceaux, 'menu', dem.menu_id, 'demandeur') }, { label: 'Intendant / magasinier — nom, poste et signature', nom: mag.sorti_nom, poste: mag.sorti_poste, sceau: sceauTxt(D.sceaux, 'menu', mag.menu_id, 'sortie') }] };
   }
 
   function empty(r) {
@@ -157,20 +157,20 @@
     act('recalc', async function () { done(await api('menus.save', base), 'Quantités recalculées depuis les recettes.'); });
     act('sign', async function () {
       await api('menus.save', Object.assign({}, base, { lignes: gather('dem') }));
-      const mo = openModal({ title: 'Signer le bon de sortie', body: '<p class="hint mb-3">Le bon est signé par le demandeur : chef cuisinier, responsable de base, intendant… Choisissez qui signe ; son nom et son poste figureront sur le bon.</p>' + sigBlock('mn-dem', 'Demandeur', D.signataires),
+      const mo = openModal({ title: 'Signer le bon de sortie', body: '<p class="hint mb-3">Le bon est signé par le demandeur : chef cuisinier, responsable de base, intendant… Choisissez qui signe ; son nom et son poste figureront sur le bon.</p>' + sigBlock('mn-dem', 'Demandeur', D.signataires, null, true),
         footer: '<button class="btn" data-no>Annuler</button><button class="btn btn-primary" id="mn-sg-ok">Signer le bon</button>' });
       sigWire(mo, 'mn-dem', D.signataires);
       mo.querySelector('[data-no]').onclick = function () { closeModal(); render(); };
-      mo.querySelector('#mn-sg-ok').onclick = function (e2) { uiGuard(e2.target, async function () { const g = sigRead(mo, 'mn-dem'); const r2 = await api('menus.sign', { menu_id: m.menu_id, signe_nom: g.nom, signe_poste: g.poste }); closeModal(); done(r2, 'Bon signé.'); }); };
+      mo.querySelector('#mn-sg-ok').onclick = function (e2) { uiGuard(e2.target, async function () { const g = sigRead(mo, 'mn-dem'); const r2 = await api('menus.sign', { menu_id: m.menu_id, signe_nom: g.nom, signe_poste: g.poste, esign_pw: g.pw }); closeModal(); done(r2, 'Bon signé.'); }); };
     });
     act('reopen', async function () { done(await api('menus.reopen', { menu_id: m.menu_id }), 'Bon rouvert.'); });
     act('sortir', async function () {
       const lignes = gather('sor');
-      const mo = openModal({ title: 'Valider la sortie du stock', body: '<p class="hint mb-3">Le stock du site sera déduit des quantités sorties. Indiquez qui valide la sortie (intendant, magasinier…).</p>' + sigBlock('mn-mag', 'Magasinier / intendant', D.signataires),
+      const mo = openModal({ title: 'Valider la sortie du stock', body: '<p class="hint mb-3">Le stock du site sera déduit des quantités sorties. Indiquez qui valide la sortie (intendant, magasinier…).</p>' + sigBlock('mn-mag', 'Magasinier / intendant', D.signataires, null, true),
         footer: '<button class="btn" data-no>Annuler</button><button class="btn btn-primary" id="mn-so-ok">Valider la sortie</button>' });
       sigWire(mo, 'mn-mag', D.signataires);
       mo.querySelector('[data-no]').onclick = closeModal;
-      mo.querySelector('#mn-so-ok').onclick = function (e2) { uiGuard(e2.target, async function () { const g = sigRead(mo, 'mn-mag'); const r2 = await api('menus.sortir', { menu_id: m.menu_id, lignes: lignes, sorti_nom: g.nom, sorti_poste: g.poste }); closeModal(); done(r2, 'Sortie de stock enregistrée.'); }); };
+      mo.querySelector('#mn-so-ok').onclick = function (e2) { uiGuard(e2.target, async function () { const g = sigRead(mo, 'mn-mag'); const r2 = await api('menus.sortir', { menu_id: m.menu_id, lignes: lignes, sorti_nom: g.nom, sorti_poste: g.poste, esign_pw: g.pw }); closeModal(); done(r2, 'Sortie de stock enregistrée.'); }); };
     });
     const del = box.querySelector('[data-act="del"]');
     if (del) del.onclick = async function (ev) { if (!(await ask('Supprimer ce menu ?', 'Supprimer'))) return; uiGuard(ev.target, async function () { done(await api('menus.remove', { menu_id: m.menu_id }), 'Menu supprimé.'); }); };
@@ -190,7 +190,7 @@
         cols: [{ h: 'Produit' }, { h: 'Recette', r: true }, { h: 'Demandé', r: true }].concat(sortie ? [{ h: 'Sorti', r: true }] : [], [{ h: 'Motif' }]),
         rows: m.lignes.map(function (l) { return [l.designation, n3(l.qte_theorique) + ' ' + l.unite, n3(l.qte_demandee) + ' ' + l.unite].concat(sortie ? [n3(l.qte_sortie) + ' ' + l.unite] : [], [l.motif || '']); }),
         totaux: m.cout_total != null ? [['Coût total', money(m.cout_total)], ['Coût par personne', money(m.cout_personne)]] : [],
-        signatures: [{ label: 'Demandeur (chef cuisinier, responsable de base…) — nom, poste et signature', nom: m.signe_nom, poste: m.signe_poste }, { label: 'Intendant / magasinier — nom, poste et signature', nom: m.sorti_nom, poste: m.sorti_poste }] };
+        signatures: [{ label: 'Demandeur (chef cuisinier, responsable de base…) — nom, poste et signature', nom: m.signe_nom, poste: m.signe_poste, sceau: sceauTxt(D.sceaux, 'menu', m.menu_id, 'demandeur') }, { label: 'Intendant / magasinier — nom, poste et signature', nom: m.sorti_nom, poste: m.sorti_poste, sceau: sceauTxt(D.sceaux, 'menu', m.menu_id, 'sortie') }] };
     });
   }
 

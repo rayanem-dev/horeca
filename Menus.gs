@@ -152,7 +152,7 @@ const Menus_ = {
       produits: Object.keys(prods).map(function (k) { return prods[k]; }).filter(function (x) { return toBool_(x.actif); }).map(function (x) { return { produit_id: x.produit_id, code: x.code, designation: x.designation, unite: x.unite }; }),
       recettes: actifs, categories: RECETTE_CATEGORIES_, prepares: this.prepares_(siteId, date), menus: menus, showPrix: showPrix, seuil_ecart: seuilEcart_(),
       cout_jour_personne: showPrix ? r3_(coutJour) : null, objectif_prj: objectifSite_(site),
-      signataires: Signataires_.liste(s, siteId), canEdit: Auth_.can_(s, 'MENUS', 'edit'), canSortir: Auth_.can_(s, 'PORTAIL_SORTIES', 'edit') };
+      sceaux: ESign_.tous('menu'), signataires: Signataires_.liste(s, siteId), canEdit: Auth_.can_(s, 'MENUS', 'edit'), canSortir: Auth_.can_(s, 'PORTAIL_SORTIES', 'edit') };
   },
 
   // Planning de la semaine (lundi à dimanche) d'un site : pour chaque jour et chaque repas, le menu prévu et l'effectif attendu
@@ -244,9 +244,10 @@ const Menus_ = {
     if (!ls.some(function (l) { return Number(l.qte_demandee) > 0; })) fail_('Le bon de sortie est vide.');
     const prods = {}; Db_.all('Catalogue_Produits').forEach(function (x) { prods[x.produit_id] = x; });
     this.verifierMotifs_(ls, 'qte_demandee', prods, 'avant de signer');
-    const dem = Signataires_.exiger(p.signe_nom, p.signe_poste, 'du demandeur qui signe le bon');
+    const dem = ESign_.exiger(s, p, m.site_id, 'signe_nom', 'signe_poste', 'le demandeur qui signe le bon');
     const numero = m.numero || numeroAnnuel_('BS', Db_.all('Menus'));
     Db_.update('Menus', 'menu_id', m.menu_id, { statut: 'SIGNE', numero: numero, signe_par: s.user_id, signe_nom: dem.nom, signe_poste: dem.poste, date_signature: now_(), updated_at: now_() });
+    ESign_.sceller(s, dem, 'menu', m.menu_id, 'demandeur');
     audit_(s, 'SIGN', 'Menus', m.menu_id, { numero: numero });
     return this.day(s, { site_id: m.site_id, date: String(m.date).slice(0, 10) });
   },
@@ -276,6 +277,7 @@ const Menus_ = {
     const m = this.menu_(p.menu_id); this.assertSite_(s, m.site_id);
     if (m.statut !== 'SIGNE') fail_(m.statut === 'SORTI' ? 'La sortie est déjà faite.' : 'Le bon doit d\'abord être signé par le chef.');
     const date = String(m.date).slice(0, 10); if (date > today_()) fail_('La sortie ne peut pas être faite avant la date du repas.');
+    const mag = ESign_.exiger(s, p, m.site_id, 'sorti_nom', 'sorti_poste', 'le magasinier qui valide la sortie');
     const ls = Db_.all('Menus_Lignes').filter(function (l) { return l.menu_id === m.menu_id; }), saisie = {};
     (p.lignes || []).forEach(function (l) { saisie[l.produit_id] = l; });
     const prods = {}; Db_.all('Catalogue_Produits').forEach(function (x) { prods[x.produit_id] = x; });
@@ -301,7 +303,8 @@ const Menus_ = {
       const mv = sorties.find(function (x) { return x.produit_id === l.produit_id; });
       return Object.assign({}, l, { pu: mv ? mv.prix_unitaire : '' });
     }));
-    Db_.update('Menus', 'menu_id', m.menu_id, { statut: 'SORTI', sorti_par: s.user_id, sorti_nom: str_(p.sorti_nom) || userName_(Db_.all('Users'), s.user_id), sorti_poste: str_(p.sorti_poste), date_sortie: now_(), updated_at: now_() });
+    Db_.update('Menus', 'menu_id', m.menu_id, { statut: 'SORTI', sorti_par: s.user_id, sorti_nom: mag.nom, sorti_poste: mag.poste, date_sortie: now_(), updated_at: now_() });
+    ESign_.sceller(s, mag, 'menu', m.menu_id, 'sortie');
     audit_(s, 'SORTIE', 'Menus', m.menu_id, { numero: m.numero, lignes: sorties.length });
     return this.day(s, { site_id: m.site_id, date: date });
   }

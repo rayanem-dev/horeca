@@ -186,9 +186,20 @@ function docBL(bl, siteNom, cmdNumero) {
 
 
 // Bloc « qui signe » (nom + poste) : liste de choix (personnel signataire du site + utilisateur) qui pré-remplit les deux champs, modifiables.
-// sigBlock(id, titre, liste, valeur) → html ; sigWire(racine, id, liste) ; sigRead(racine, id) → { nom, poste }
-function sigBlock(id, titre, liste, val) {
+// sigBlock(id, titre, liste, valeur, esign) → html ; sigWire(racine, id, liste) ; sigRead(racine, id) → { nom, poste, pw }
+// esign = true : SIGNATURE ÉLECTRONIQUE. On ne choisit que dans la liste des signataires ; seule la personne dont c'est le compte peut signer
+// (les autres lignes sont grisées) et elle confirme son mot de passe. Sans esign : nom et poste libres (signataire extérieur, ex. le client).
+function sigBlock(id, titre, liste, val, esign) {
   val = val || {}; liste = liste || [];
+  const me = (APP.ctx && APP.ctx.user && APP.ctx.user.user_id) || '';
+  if (esign) {
+    const opts = liste.map(function (x, i) { const ok = !!x.user_id && x.user_id === me; return '<option value="' + i + '"' + (ok ? '' : ' disabled') + '>' + esc(x.nom) + (x.poste ? ' — ' + esc(x.poste) : '') + (ok ? '' : x.user_id ? ' (signe avec son propre compte)' : ' (sans compte)') + '</option>'; }).join('');
+    return '<fieldset class="mb-3" data-esign style="border:1px solid var(--line);border-radius:.5rem;padding:.6rem .8rem"><legend class="label" style="padding:0 .3rem;margin:0">' + esc(titre) + ' — signature électronique</legend>' +
+      '<div class="mb-2"><label class="label" for="' + id + '-c">Signataire</label><select class="input" id="' + id + '-c">' + opts + '</select></div>' +
+      '<input type="hidden" id="' + id + '-n" value=""><input type="hidden" id="' + id + '-p" value="">' +
+      '<div><label class="label" for="' + id + '-pw">Mot de passe de votre compte</label><input class="input" type="password" autocomplete="current-password" id="' + id + '-pw"></div>' +
+      '<p class="hint mt-1">Vous signez avec votre compte : le nom, le poste, la date et un code de sceau seront enregistrés et imprimés sur le document.</p></fieldset>';
+  }
   const opts = liste.map(function (x, i) { return '<option value="' + i + '">' + esc(x.nom) + (x.poste ? ' — ' + esc(x.poste) : '') + '</option>'; }).join('');
   return '<fieldset class="mb-3" style="border:1px solid var(--line);border-radius:.5rem;padding:.6rem .8rem"><legend class="label" style="padding:0 .3rem;margin:0">' + esc(titre) + '</legend>' +
     (liste.length ? '<div class="mb-2"><label class="label" for="' + id + '-c">Choisir dans la liste</label><select class="input" id="' + id + '-c"><option value="">—</option>' + opts + '</select></div>' : '') +
@@ -197,10 +208,19 @@ function sigBlock(id, titre, liste, val) {
 }
 function sigWire(root, id, liste) {
   const c = root.querySelector('#' + id + '-c'); if (!c) return;
-  c.onchange = function () { const x = (liste || [])[c.value]; if (x) { root.querySelector('#' + id + '-n').value = x.nom; root.querySelector('#' + id + '-p').value = x.poste; } };
-  if (!root.querySelector('#' + id + '-n').value && liste && liste.length) { root.querySelector('#' + id + '-n').value = liste[liste.length - 1].nom; root.querySelector('#' + id + '-p').value = liste[liste.length - 1].poste; }
+  const fill = function (x) { if (x) { root.querySelector('#' + id + '-n').value = x.nom; root.querySelector('#' + id + '-p').value = x.poste; } };
+  if (root.querySelector('#' + id + '-pw')) { // signature électronique : le compte connecté est présélectionné
+    const me = (APP.ctx && APP.ctx.user && APP.ctx.user.user_id) || '', i = (liste || []).findIndex(function (x) { return x.user_id === me; });
+    if (i >= 0) { c.value = String(i); fill(liste[i]); } else { c.value = ''; }
+    c.onchange = function () { fill((liste || [])[c.value]); };
+    return;
+  }
+  c.onchange = function () { fill((liste || [])[c.value]); };
+  if (!root.querySelector('#' + id + '-n').value && liste && liste.length) fill(liste[liste.length - 1]);
 }
-function sigRead(root, id) { return { nom: root.querySelector('#' + id + '-n').value, poste: root.querySelector('#' + id + '-p').value }; }
+function sigRead(root, id) { const pw = root.querySelector('#' + id + '-pw'); return { nom: root.querySelector('#' + id + '-n').value, poste: root.querySelector('#' + id + '-p').value, pw: pw ? pw.value : '' }; }
+// Sceau d'une signature électronique sur un document : sceauTxt(D.sceaux, 'menu', id, 'demandeur') → « Signé électroniquement le … · code … » ou ''
+function sceauTxt(map, type, id, role) { const x = map && map[type + ':' + id + ':' + role]; return x ? 'Signé électroniquement le ' + dateFr(x.date) + ' · code ' + x.code : ''; }
 
 // Bouton « Imprimer / PDF » à placer dans le pied d'une fenêtre : printBtn('id') puis onPrint(panel, 'id', function () { return spec; })
 function printBtn(id, label) { return '<button type="button" class="btn" id="' + id + '" title="Télécharge le document au format PDF (A4)">' + (label || 'Télécharger PDF') + '</button>'; }

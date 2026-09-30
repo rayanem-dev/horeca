@@ -25,9 +25,9 @@ const Caisse_ = {
     return { depense: round2_(dep), reste: ['ALIMENTEE', 'A_CLOTURER'].indexOf(d.statut) >= 0 ? round2_(verse - dep) : 0, verse: round2_(verse), restitue: round2_(rest) };
   },
 
-  view_(d, deps, sitesById, users) {
+  view_(s, d, deps, sitesById, users) {
     const c = this.calc_(d, deps);
-    return { caisse_id: d.caisse_id, numero: d.numero, site_id: d.site_id, site_nom: (sitesById[d.site_id] || {}).nom || d.site_id, date: String(d.date).slice(0, 10), statut: d.statut, statut_lib: CAISSE_STATUTS_[d.statut] || d.statut,
+    return { caisse_id: d.caisse_id, numero: d.numero, site_id: d.site_id, site_nom: (sitesById[d.site_id] || {}).nom || d.site_id, date: String(d.date).slice(0, 10), statut: d.statut, statut_lib: CAISSE_STATUTS_[d.statut] || d.statut, recu_confirme: !!d.recu_confirme_par, peut_confirmer: !!d.recu_nom && !d.recu_confirme_par && Signataires_.liste(s, d.site_id).some(function (x) { return x.user_id === s.user_id && ESign_.norm_(x.nom) === ESign_.norm_(d.recu_nom); }),
       montant_demande: Number(d.montant_demande || 0), montant_valide: d.montant_valide === '' || d.montant_valide == null ? '' : Number(d.montant_valide), motif: d.motif,
       demandeur_nom: d.demandeur_nom, demandeur_poste: d.demandeur_poste, valide_par_nom: userName_(users, d.valide_par), date_validation: d.date_validation, motif_rejet: d.motif_rejet,
       montant_verse: c.verse, verse_par_nom: userName_(users, d.verse_par), date_versement: d.date_versement, mode_versement: d.mode_versement, num_piece: d.num_piece, recu_nom: d.recu_nom, recu_poste: d.recu_poste,
@@ -48,7 +48,7 @@ const Caisse_ = {
     Db_.all('Sites').forEach(function (x) { sitesById[x.site_id] = x; });
     const users = Db_.all('Users'), allDeps = Db_.all('Caisse_Depenses').filter(function (x) { return ids.indexOf(x.site_id) >= 0; }), self = this;
     const demandes = Db_.all('Caisse_Demandes').filter(function (d) { return ids.indexOf(d.site_id) >= 0; }).sort(function (a, b) { return String(b.numero) < String(a.numero) ? -1 : 1; })
-      .map(function (d) { return self.view_(d, allDeps, sitesById, users); });
+      .map(function (d) { return self.view_(s, d, allDeps, sitesById, users); });
     const depenses = allDeps.sort(function (a, b) { return String(b.date) < String(a.date) ? -1 : 1; }).slice(0, 400).map(function (x) {
       return { dep_id: x.dep_id, caisse_id: x.caisse_id, site_id: x.site_id, site_nom: (sitesById[x.site_id] || {}).nom || '', date: String(x.date).slice(0, 10), fournisseur_nom: x.fournisseur_nom, num_piece: x.num_piece,
         total: Number(x.total || 0), lignes: x.resume, statut: x.statut, saisi_par_nom: userName_(users, x.saisi_par), achat_id: x.achat_id, numero_demande: (demandes.find(function (d) { return d.caisse_id === x.caisse_id; }) || {}).numero || '' };
@@ -66,7 +66,7 @@ const Caisse_ = {
     });
     const four = Db_.all('Fournisseurs').filter(function (f) { return toBool_(f.actif); }).map(function (f) { return { fournisseur_id: f.fournisseur_id, nom: f.nom }; });
     const showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view');
-    return { statuts: CAISSE_STATUTS_, sites: sites.map(function (x) { return { site_id: x.site_id, nom: x.nom }; }), demandes: demandes, depenses: depenses, soldes: soldes, fournisseurs: four,
+    return { sceaux: ESign_.tous('caisse'), moi: s.user_id, statuts: CAISSE_STATUTS_, sites: sites.map(function (x) { return { site_id: x.site_id, nom: x.nom }; }), demandes: demandes, depenses: depenses, soldes: soldes, fournisseurs: four,
       produits: Db_.all('Catalogue_Produits').filter(function (p) { return toBool_(p.actif); }).map(function (p) { return { produit_id: p.produit_id, code: p.code, designation: p.designation, unite: p.unite, prix_reference: showPrix ? p.prix_reference : '' }; }),
       modes: PAY_MODES_, canEdit: Auth_.can_(s, 'CAISSE', 'edit'), canValidate: hasRole_(s, ['OPERATIONS', 'ADMIN']), canPay: hasRole_(s, ['DAF', 'ADMIN']), canCancel: hasRole_(s, ['OPERATIONS', 'DAF', 'ADMIN']),
       signataires: (sites[0] ? Signataires_.liste(s, sites[0].site_id) : []), mois: mois };
@@ -81,12 +81,13 @@ const Caisse_ = {
     const siteId = str_(p.site_id); if (!Db_.find('Sites', function (x) { return x.site_id === siteId && toBool_(x.actif); })) fail_('Site invalide.');
     Auth_.assertSite_(s, siteId);
     const montant = round2_(pos_(p.montant, 'Le montant demandé')), motif = str_(p.motif); if (!motif) fail_('Indiquez le motif de la demande (achats locaux prévus).');
-    const dem = Signataires_.exiger(p.demandeur_nom, p.demandeur_poste, 'du demandeur');
+    const dem = ESign_.exiger(s, p, siteId, 'demandeur_nom', 'demandeur_poste', 'le demandeur');
     const numero = numeroAnnuel_('CAI', Db_.all('Caisse_Demandes'));
     const d = { caisse_id: newId_('CAI'), numero: numero, site_id: siteId, date: today_(), statut: 'DEMANDEE', montant_demande: montant, motif: motif, demandeur_id: s.user_id, demandeur_nom: dem.nom, demandeur_poste: dem.poste,
       montant_valide: '', valide_par: '', date_validation: '', motif_rejet: '', montant_verse: '', verse_par: '', date_versement: '', mode_versement: '', num_piece: '', recu_nom: '', recu_poste: '',
       reliquat_restitue: '', justification: '', cloture_demandee_par: '', date_demande_cloture: '', cloture_par: '', date_cloture: '', created_at: now_() };
     Db_.insert('Caisse_Demandes', d);
+    ESign_.sceller(s, dem, 'caisse', d.caisse_id, 'demandeur');
     audit_(s, 'CREATE', 'Caisse_Demandes', d.caisse_id, { numero: numero, site: siteId, montant: montant });
     return d.caisse_id;
   },
@@ -98,6 +99,7 @@ const Caisse_ = {
     const m = p.montant === undefined || p.montant === '' ? Number(d.montant_demande) : round2_(pos_(p.montant, 'Le montant validé'));
     if (m > Number(d.montant_demande) + 0.005) fail_('Le montant validé ne peut pas dépasser le montant demandé.');
     Db_.update('Caisse_Demandes', 'caisse_id', d.caisse_id, { statut: 'VALIDEE', montant_valide: m, valide_par: s.user_id, date_validation: now_() });
+    ESign_.sceller(s, ESign_.moi(s), 'caisse', d.caisse_id, 'validation');
     audit_(s, 'APPROVE', 'Caisse_Demandes', d.caisse_id, { montant: m });
     return true;
   },
@@ -123,7 +125,20 @@ const Caisse_ = {
     if (m > Number(d.montant_valide) + 0.005) fail_('Le montant versé ne peut pas dépasser le montant validé (' + d.montant_valide + ').');
     const rec = Signataires_.exiger(p.recu_nom, p.recu_poste, 'de la personne qui reçoit les fonds');
     Db_.update('Caisse_Demandes', 'caisse_id', d.caisse_id, { statut: 'ALIMENTEE', montant_verse: m, verse_par: s.user_id, date_versement: date, mode_versement: str_(p.mode), num_piece: str_(p.num_piece), recu_nom: rec.nom, recu_poste: rec.poste });
+    ESign_.sceller(s, ESign_.moi(s), 'caisse', d.caisse_id, 'versement');
     audit_(s, 'PAYMENT', 'Caisse_Demandes', d.caisse_id, { montant: m });
+    return true;
+  },
+
+  // La personne qui a reçu les fonds le confirme elle-même, avec son compte : signature électronique du reçu
+  confirmerReception(s, p) {
+    this.ensure_();
+    const d = this.get_(s, p.caisse_id); if (['ALIMENTEE', 'A_CLOTURER', 'CLOTUREE'].indexOf(d.statut) < 0) fail_('Aucun versement à confirmer.');
+    if (d.recu_confirme_par) fail_('La réception des fonds est déjà confirmée.');
+    const sig = ESign_.exiger(s, { recu_nom: d.recu_nom, esign_pw: p.esign_pw }, d.site_id, 'recu_nom', 'recu_poste', 'la personne qui a reçu les fonds');
+    Db_.update('Caisse_Demandes', 'caisse_id', d.caisse_id, { recu_confirme_par: s.user_id, recu_confirme_le: now_() });
+    ESign_.sceller(s, sig, 'caisse', d.caisse_id, 'recu');
+    audit_(s, 'CONFIRM', 'Caisse_Demandes', d.caisse_id, {});
     return true;
   },
 

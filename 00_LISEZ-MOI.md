@@ -329,3 +329,11 @@ plutôt qu'au coût moyen actuel.
 - Dans Rapports, cliquer sur une ligne ouvre la fiche du document (réception / bon de livraison, commande, bon de commande, bon de sortie, inventaire, achat, attachement jour ou mois, incident ou action, demande de caisse, rapport quotidien) avec ses lignes, et **Télécharger PDF**.
 - Le serveur (`rapports.document`) revérifie les droits : module du rapport, sites de l'utilisateur, montants selon les droits prix / finances.
 - **Mise à jour :** remplacer `RapportsHub.gs`, `Code.gs`, `Reporting_UI.html`, `I18n_UI.html` ; nouveau déploiement (aucune migration).
+
+## v16 — Signature électronique
+- Chaque signature de personne (demandeur du bon de sortie, magasinier, prestataire sur l'attachement jour et mois, demandeur de caisse, déclarant d'incident, rédacteur du rapport quotidien) se fait **avec le compte de la personne choisie** et la confirmation de son mot de passe. Le poste vient de la fiche du signataire.
+- Configuration → Sites et personnel : nouveau champ « Compte de connexion » (colonne `user_id` de `Personnel_Site`). Sans compte lié, la personne ne peut pas signer électroniquement. Le signataire du client reste nominatif (nom + poste).
+- Onglet `Signatures` (créé tout seul) : document, rôle, signataire, date, empreinte HMAC et code de sceau imprimé sur les PDF. Rapports → « Vérifier une signature électronique » recalcule l'empreinte.
+- Caisse : validation et versement sont scellés automatiquement (compte connecté) ; la personne qui reçoit les fonds les confirme avec son propre compte.
+- Anti-devinette : 5 mots de passe erronés de suite bloquent la signature 15 minutes.
+- **Mise à jour :** tous les fichiers .gs et *_UI.html modifiés (surtout `Rapports.gs`, `Menus.gs`, `Caisse.gs`, `Incidents.gs`, `RapportJour.gs`, `RapportsHub.gs`, `Service.gs`, `Auth.gs`, `Setup.gs`, `Bdd.gs`, `Code.gs`, `Client_Core_UI`, `Export_UI`, `I18n_UI` et les écrans concernés) ; aucune migration (onglet et colonnes créés au premier usage) ; nouveau déploiement. Base de démonstration : relancez `demoClear` puis `demoData` pour lier les comptes aux personnes.

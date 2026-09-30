@@ -47,15 +47,15 @@
     onPrint($r('rj-pdf-box'), 'rj-pdf', function () {
       return { titre: 'Rapport quotidien de la base', fichier: 'RAPPORT-JOUR-' + docSlug(D.site_nom) + '-' + D.date, date: D.date, statut: ST[st][0], meta: [['Site', D.site_nom]].concat(clientMeta(D.site_id), [['Journée du', dateFr(D.date)]]),
         cols: [{ h: 'Indicateur' }, { h: 'Résultat' }], rows: lignes(), notes: [(s.absents_detail ? 'Absents : ' + s.absents_detail : ''), (s.commentaire ? 'Commentaire : ' + s.commentaire : ''), (s.actions ? 'Actions correctives : ' + s.actions : '')].filter(Boolean).join('\n'),
-        signatures: [{ label: 'Responsable de base — nom, poste et signature', nom: s.redige_nom, poste: s.redige_poste }, { label: 'Direction des opérations — visa' }] };
+        signatures: [{ label: 'Responsable de base — nom, poste et signature', nom: s.redige_nom, poste: s.redige_poste, sceau: sceauTxt(D.sceaux, 'rapport_jour', s.rj_id, 'redacteur') }, { label: 'Direction des opérations — visa' }] };
     });
     const payload = function () { return { site_id: D.site_id, date: D.date, personnel_absent: $r('rj-abs').value, absents_detail: $r('rj-absd').value, commentaire: $r('rj-com').value, actions: $r('rj-act').value }; };
     if ($r('rj-save')) $r('rj-save').onclick = function (ev) { uiGuard(ev.target, async function () { D = await api('rapportJour.save', payload()); toast('Brouillon enregistré.'); render(); }); };
     if ($r('rj-send')) $r('rj-send').onclick = function (ev) { uiGuard(ev.target, async function () {
-      const m = openModal({ title: 'Transmettre le rapport', body: '<p class="hint mb-3">Les chiffres du jour seront figés et le rapport signé. Il ne pourra être modifié que par la Direction des opérations.</p>' + sigBlock('rj-sg', 'Rédacteur du rapport', D.signataires),
+      const m = openModal({ title: 'Transmettre le rapport', body: '<p class="hint mb-3">Les chiffres du jour seront figés et le rapport signé. Il ne pourra être modifié que par la Direction des opérations.</p>' + sigBlock('rj-sg', 'Rédacteur du rapport', D.signataires, null, true),
         footer: '<button class="btn" data-no>Annuler</button><button class="btn btn-primary" id="rj-ok">Transmettre</button>' });
       sigWire(m, 'rj-sg', D.signataires); m.querySelector('[data-no]').onclick = closeModal;
-      m.querySelector('#rj-ok').onclick = function (e2) { uiGuard(e2.target, async function () { const g = sigRead(m, 'rj-sg'); D = await api('rapportJour.transmettre', Object.assign(payload(), { redige_nom: g.nom, redige_poste: g.poste })); closeModal(); toast('Rapport transmis à la Direction.'); render(); }); };
+      m.querySelector('#rj-ok').onclick = function (e2) { uiGuard(e2.target, async function () { const g = sigRead(m, 'rj-sg'); D = await api('rapportJour.transmettre', Object.assign(payload(), { redige_nom: g.nom, redige_poste: g.poste, esign_pw: g.pw })); closeModal(); toast('Rapport transmis à la Direction.'); render(); }); };
     }); };
     if ($r('rj-reopen')) $r('rj-reopen').onclick = async function (ev) { if (!(await ask('Rouvrir ce rapport ? Les chiffres seront recalculés à la prochaine transmission.', 'Rouvrir'))) return; uiGuard(ev.target, async function () { D = await api('rapportJour.rouvrir', { site_id: D.site_id, date: D.date }); toast('Rapport rouvert.'); render(); }); };
   }

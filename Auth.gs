@@ -97,7 +97,7 @@ const Auth_ = {
   },
   context_(s) {
     const self = this, ent = Db_.all('Entreprise')[0] || {};
-    const base = { mustChange: s.mustChange, user: { nom: s.nom, prenom: s.prenom, login: s.login, role: s.role, role_label: ROLES_[s.role], site_restreint: !!s.sites } };
+    const base = { mustChange: s.mustChange, user: { user_id: s.user_id, nom: s.nom, prenom: s.prenom, login: s.login, role: s.role, role_label: ROLES_[s.role], site_restreint: !!s.sites } };
     if (s.mustChange) return base;
     const mods = modulesSorted_().filter(function (m) { return self.can_(s, m.code, 'view') && (s.role === 'ADMIN' || !toBool_(m.admin_only)); });
     return Object.assign(base, {

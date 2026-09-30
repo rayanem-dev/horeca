@@ -55,15 +55,15 @@
     const m = openModal({ title: 'Demande d\'alimentation de caisse',
       body: '<div class="grid gap-3 py-2">' + (D.sites.length > 1 ? uiSel('Site', 'cn-site', D.sites.map(function (x) { return [x.site_id, x.nom]; }), sid) : '') +
         uiFld('Montant demandé', 'cn-mt', '', { type: 'number', hint: 'Somme nécessaire pour les achats locaux à venir (marché, dépannage…).' }) + uiFld('Motif / achats prévus', 'cn-motif', '', { ph: 'Ex. légumes frais et pain pour la semaine' }) +
-        '<div id="cn-sig">' + sigBlock('cn-dem', 'Demandeur (responsable de base, intendant…)', sg) + '</div></div>',
+        '<div id="cn-sig">' + sigBlock('cn-dem', 'Demandeur (responsable de base, intendant…)', sg, null, true) + '</div></div>',
       footer: '<button class="btn" data-no>Annuler</button><button class="btn btn-primary" id="cn-ok">Envoyer la demande</button>' });
     sigWire(m, 'cn-dem', sg);
-    if ($c('cn-site')) $c('cn-site').onchange = async function (e) { const l = await signataires(e.target.value); m.querySelector('#cn-sig').innerHTML = sigBlock('cn-dem', 'Demandeur (responsable de base, intendant…)', l); sigWire(m, 'cn-dem', l); };
+    if ($c('cn-site')) $c('cn-site').onchange = async function (e) { const l = await signataires(e.target.value); m.querySelector('#cn-sig').innerHTML = sigBlock('cn-dem', 'Demandeur (responsable de base, intendant…)', l, null, true); sigWire(m, 'cn-dem', l); };
     m.querySelector('[data-no]').onclick = closeModal;
     m.querySelector('#cn-ok').onclick = function (ev) {
       uiGuard(ev.target, async function () {
         const g = sigRead(m, 'cn-dem');
-        await api('caisse.demander', { site_id: $c('cn-site') ? $c('cn-site').value : sid, montant: $c('cn-mt').value, motif: $c('cn-motif').value, demandeur_nom: g.nom, demandeur_poste: g.poste });
+        await api('caisse.demander', { site_id: $c('cn-site') ? $c('cn-site').value : sid, montant: $c('cn-mt').value, motif: $c('cn-motif').value, demandeur_nom: g.nom, demandeur_poste: g.poste, esign_pw: g.pw });
         closeModal(); toast('Demande envoyée à la Cellule Opération.'); await load();
       });
     };
@@ -87,6 +87,7 @@
     if (D.canPay && d.statut === 'VALIDEE') btn.push('<button class="btn btn-primary" data-a="verser">Verser la caisse</button><button class="btn btn-danger" data-a="rejeter">Rejeter</button>');
     if (D.canEdit && d.statut === 'ALIMENTEE') btn.push('<button class="btn" data-a="depense">Saisir une dépense</button><button class="btn" data-a="cloture">Demander la clôture</button>');
     if (D.canValidate && d.statut === 'A_CLOTURER') btn.push('<button class="btn btn-primary" data-a="valcloture">Valider la clôture</button><button class="btn" data-a="rouvrir">Renvoyer au site</button>');
+    if (d.peut_confirmer) btn.push('<button class="btn btn-primary" data-a="confirmer">Confirmer la réception des fonds</button>');
     const m = openModal({ title: 'Demande ' + d.numero + ' — ' + d.site_nom, wide: true, body: '<p class="mb-2"><span class="badge ' + STAT_CLS[d.statut] + '">' + esc(d.statut_lib) + '</span> &nbsp; <span class="hint">Motif : ' + esc(d.motif) + '</span></p>' + steps + '<h3 class="display text-base mb-2">Dépenses liées</h3>' + dt,
       footer: btn.join('') + printBtn('cs-pdf') + '<button class="btn" data-no>Fermer</button>' });
     m.querySelector('[data-no]').onclick = closeModal;
@@ -98,6 +99,7 @@
     });
     A('rejeter', async function () { const t = await saisie('Rejeter la demande', 'Motif du rejet', '', 'text'); if (t === null) return; await api('caisse.rejeter', { caisse_id: id, motif: t }); closeModal(); toast('Demande rejetée.'); await load(); });
     A('verser', function () { closeModal(); verser(d); });
+    A('confirmer', async function () { const pw = await saisie('Confirmer la réception des fonds', 'Mot de passe de votre compte (signature électronique)', '', 'password'); if (pw === null) return; await api('caisse.confirmerReception', { caisse_id: id, esign_pw: pw }); closeModal(); toast('Réception confirmée et signée.'); await load(); });
     A('depense', function () { closeModal(); depense(d.caisse_id); });
     A('cloture', async function () {
       const t = await saisie('Demander la clôture', 'Justification (reliquat rendu à la Cellule Opération : ' + money(d.reste) + ')', '', 'text', true);
@@ -138,8 +140,8 @@
       cols: [{ h: 'Date' }, { h: 'Fournisseur' }, { h: 'Pièce' }, { h: 'Achats' }, { h: 'Montant', r: true }],
       rows: deps.filter(function (x) { return x.statut !== 'ANNULE'; }).map(function (x) { return [dateFr(x.date), x.fournisseur_nom, x.num_piece || '', x.lignes, money(x.total)]; }),
       totaux: d.montant_verse ? [['Total dépensé', money(d.depense)], ['Reste en caisse', money(d.reste)]] : [],
-      signatures: [{ label: 'Demandeur — nom, poste et signature', nom: d.demandeur_nom, poste: d.demandeur_poste }, { label: 'Cellule Opération — validation', nom: d.valide_par_nom, poste: d.valide_par_nom ? 'Cellule Opération' : '' },
-        { label: 'DAF — versement', nom: d.verse_par_nom, poste: d.verse_par_nom ? 'Service financier' : '' }, { label: 'Fonds reçus par — nom, poste et signature', nom: d.recu_nom, poste: d.recu_poste }] };
+      signatures: [{ label: 'Demandeur — nom, poste et signature', nom: d.demandeur_nom, poste: d.demandeur_poste, sceau: sceauTxt(D.sceaux, 'caisse', d.caisse_id, 'demandeur') }, { label: 'Cellule Opération — validation', nom: d.valide_par_nom, poste: d.valide_par_nom ? 'Cellule Opération' : '', sceau: sceauTxt(D.sceaux, 'caisse', d.caisse_id, 'validation') },
+        { label: 'DAF — versement', nom: d.verse_par_nom, poste: d.verse_par_nom ? 'Service financier' : '', sceau: sceauTxt(D.sceaux, 'caisse', d.caisse_id, 'versement') }, { label: 'Fonds reçus par — nom, poste et signature', nom: d.recu_nom, poste: d.recu_poste, sceau: sceauTxt(D.sceaux, 'caisse', d.caisse_id, 'recu') }] };
   }
 
   // ───────────── Dépenses ─────────────

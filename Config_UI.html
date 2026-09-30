@@ -222,9 +222,9 @@
         '<dl class="grid grid-cols-2 gap-3 mt-4 text-sm"><div><dt class="hint">Objectif PRJ</dt><dd class="font-semibold">' + (s.objectif_prj === '' ? 'Valeur par défaut' : esc(s.objectif_prj) + ' ' + esc(D.entreprise.devise || '')) + '</dd></div>' +
         '<div><dt class="hint">Majoration Magasin Central</dt><dd class="font-semibold">' + (s.taux_majoration === '' ? 'Taux par défaut' : esc(s.taux_majoration) + ' %') + '</dd></div></dl></div>' +
       effectifsPanel(s) + '<div class="panel p-5"><div class="flex items-center justify-between mb-3"><h3 class="display text-lg">Personnel clé et signataires</h3><button class="btn btn-sm btn-primary" id="per-new">Ajouter une personne</button></div>' +
-      (staff.length ? '<table class="tbl"><thead><tr><th>Nom</th><th>Fonction</th><th>Signataire</th><th></th></tr></thead><tbody>' +
+      (staff.length ? '<table class="tbl"><thead><tr><th>Nom</th><th>Fonction</th><th>Signataire</th><th>Compte</th><th></th></tr></thead><tbody>' +
         staff.map(function (p) {
-          return '<tr><td>' + esc((p.prenom + ' ' + p.nom).trim()) + (isOn(p.actif) ? '' : ' <span class="badge badge-off">Inactif</span>') + '</td><td>' + esc(p.fonction) + '</td><td>' + (isOn(p.est_signataire) ? 'Oui' : 'Non') + '</td>' +
+          return '<tr><td>' + esc((p.prenom + ' ' + p.nom).trim()) + (isOn(p.actif) ? '' : ' <span class="badge badge-off">Inactif</span>') + '</td><td>' + esc(p.fonction) + '</td><td>' + (isOn(p.est_signataire) ? 'Oui' : 'Non') + '</td><td>' + (p.user_id ? esc(((D.users.find(function (u) { return u.user_id === p.user_id; }) || {}).login) || '—') : '<span class="hint">aucun</span>') + '</td>' +
             '<td class="text-right whitespace-nowrap"><button class="btn btn-sm" data-pe="' + esc(p.personnel_id) + '">Modifier</button> <button class="btn btn-sm btn-danger" data-pd="' + esc(p.personnel_id) + '">Supprimer</button></td></tr>';
         }).join('') + '</tbody></table>' : '<p class="hint py-2">Aucune personne enregistrée pour ce site. Ajoutez l\'intendant et les chefs qui signent les bons.</p>') + '</div>';
     document.getElementById('site-edit').onclick = function () { siteModal(s); };
@@ -315,14 +315,14 @@
       body: '<datalist id="dl-fonctions">' + FONCTIONS.map(function (f) { return '<option value="' + esc(f) + '">'; }).join('') + '</datalist>' +
         '<form class="grid gap-4 py-2" novalidate><div class="grid grid-cols-2 gap-4">' + fld('Nom', 'p_nom', x.nom, { req: true }) + fld('Prénom', 'p_prenom', x.prenom) + '</div>' +
         fld('Fonction', 'p_fonction', x.fonction, { req: true, list: 'dl-fonctions', hint: 'Choisissez dans la liste ou saisissez une autre fonction.' }) +
-        chk('p_sign', 'Signe les bons (sorties, réceptions, attachements)', isOn(x.est_signataire)) + chk('p_actif', 'Actif', isOn(x.actif)) + '</form>',
+        '<div><label class="label" for="p_user">Compte de connexion (signature électronique)</label><select class="input" id="p_user"><option value="">— aucun compte : ne peut pas signer électroniquement —</option>' + D.users.filter(function (u) { return isOn(u.actif); }).map(function (u) { return '<option value="' + esc(u.user_id) + '"' + (u.user_id === x.user_id ? ' selected' : '') + '>' + esc((u.prenom + ' ' + u.nom).trim()) + ' (' + esc(u.login) + ')</option>'; }).join('') + '</select><p class="hint mt-1">Seule cette personne pourra signer en son nom, avec son propre compte et son mot de passe.</p></div>' + chk('p_sign', 'Signe les bons (sorties, réceptions, attachements)', isOn(x.est_signataire)) + chk('p_actif', 'Actif', isOn(x.actif)) + '</form>',
       footer: '<button class="btn" data-close2>Annuler</button><button class="btn btn-primary" id="p-save">Enregistrer</button>' });
     p.querySelector('[data-close2]').onclick = closeModal;
     p.querySelector('#p-save').onclick = function (ev) {
       guard(ev.target, async function () {
         const v = function (id) { return p.querySelector('#' + id).value; };
         await api('config.savePersonnel', { personnel_id: x.personnel_id, site_id: selSite, nom: v('p_nom'), prenom: v('p_prenom'), fonction: v('p_fonction'),
-          est_signataire: p.querySelector('#p_sign').checked, actif: p.querySelector('#p_actif').checked });
+          est_signataire: p.querySelector('#p_sign').checked, actif: p.querySelector('#p_actif').checked, user_id: p.querySelector('#p_user').value });
         closeModal(); toast('Personne enregistrée.'); await reload();
       });
     };

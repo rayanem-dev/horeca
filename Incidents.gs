@@ -46,7 +46,7 @@ const Incidents_ = {
     const actions = Db_.all('Incidents_Actions'), users = Db_.all('Users'), self = this;
     const liste = Db_.all('Incidents').filter(function (i) { return ids.indexOf(i.site_id) >= 0; }).sort(function (a, b) { return String(b.numero) < String(a.numero) ? -1 : 1; }).slice(0, 400)
       .map(function (i) { return self.vue_(s, i, actions, byId, users); });
-    return { statuts: INC_STATUTS_, types: INC_TYPES_, gravites: INC_GRAVITES_, categories: INC_CATEGORIES_, incidents: liste, canEdit: Auth_.can_(s, 'INCIDENTS', 'edit'),
+    return { sceaux: ESign_.tous('incident'), statuts: INC_STATUTS_, types: INC_TYPES_, gravites: INC_GRAVITES_, categories: INC_CATEGORIES_, incidents: liste, canEdit: Auth_.can_(s, 'INCIDENTS', 'edit'),
       sites: sites.map(function (x) { return { site_id: x.site_id, nom: x.nom }; }), clients: Db_.all('Clients').filter(function (c) { return toBool_(c.actif); }).map(function (c) { return { client_id: c.client_id, nom: c.nom }; }),
       signataires: sites[0] ? Signataires_.liste(s, sites[0].site_id) : [], resume: { ouverts: liste.filter(function (i) { return i.statut !== 'CLOS'; }).length, en_retard: liste.filter(function (i) { return i.nb_retard > 0; }).length,
         a_controler: liste.filter(function (i) { return i.statut === 'A_CONTROLER'; }).length } };
@@ -63,16 +63,16 @@ const Incidents_ = {
     const date = str_(p.date) || today_(); if (!isDate_(date)) fail_('Date invalide.'); if (date > today_()) fail_('La date ne peut pas être dans le futur.');
     const cat = str_(p.categorie); if (INC_CATEGORIES_[type].indexOf(cat) < 0) fail_('Choisissez la catégorie.');
     const desc = str_(p.description); if (!desc) fail_('Décrivez le problème.');
-    const dec = Signataires_.exiger(p.declare_nom, p.declare_poste, 'du déclarant');
+    const dec = ESign_.exiger(s, p, siteId, 'declare_nom', 'declare_poste', 'le déclarant');
     const cli = str_(p.client_id) ? Db_.find('Clients', function (c) { return c.client_id === p.client_id; }) : null;
     const rec = { type: type, site_id: siteId, date: date, categorie: cat, gravite: grav, description: desc, client_id: cli ? cli.client_id : '', client_nom: cli ? cli.nom : '', declare_nom: dec.nom, declare_poste: dec.poste, cause: str_(p.cause) };
     if (p.inc_id) {
       const i = this.get_(s, p.inc_id); if (i.statut === 'CLOS') fail_('Cet incident est clos : il ne peut plus être modifié.');
-      Db_.update('Incidents', 'inc_id', i.inc_id, rec); audit_(s, 'UPDATE', 'Incidents', i.inc_id); return i.inc_id;
+      Db_.update('Incidents', 'inc_id', i.inc_id, rec); ESign_.sceller(s, dec, 'incident', i.inc_id, 'declarant'); audit_(s, 'UPDATE', 'Incidents', i.inc_id); return i.inc_id;
     }
     const numero = numeroAnnuel_(type === 'INCIDENT' ? 'INC' : 'REC', Db_.all('Incidents'));
     const n = Object.assign({ inc_id: newId_('INC'), numero: numero, statut: 'OUVERT', declare_par: s.user_id, controle_note: '', clos_par: '', date_cloture: '', motif_renvoi: '', created_at: now_() }, rec);
-    Db_.insert('Incidents', n); audit_(s, 'CREATE', 'Incidents', n.inc_id, { numero: numero, gravite: grav });
+    Db_.insert('Incidents', n); ESign_.sceller(s, dec, 'incident', n.inc_id, 'declarant'); audit_(s, 'CREATE', 'Incidents', n.inc_id, { numero: numero, gravite: grav });
     return n.inc_id;
   },
 

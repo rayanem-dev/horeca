@@ -13,6 +13,8 @@
     </div>
   </div>
   <div id="rp-out"></div>
+  <div class="panel p-4 mt-6"><h3 class="display text-base mb-1">Vérifier une signature électronique</h3><p class="hint mb-2">Saisissez le code imprimé sur un document (ex. 3FA9-01BC-77D2) : l'application confirme qui a signé, en quelle qualité et quand.</p>
+    <div class="flex flex-wrap gap-2 items-end"><div><label class="label" for="rp-code">Code de la signature</label><input class="input" id="rp-code" placeholder="XXXX-XXXX-XXXX"></div><button class="btn" id="rp-verif">Vérifier</button></div><p class="mt-2 text-sm" id="rp-verif-res"></p></div>
 </div>
 
 <script>
@@ -28,6 +30,8 @@
     return String(v);
   };
 
+  const ROLE_SIG = { prestataire: 'représentant du prestataire', validation: 'validation', demandeur: 'demandeur', sortie: 'validation de la sortie', versement: 'versement', recu: 'réception des fonds', declarant: 'déclarant', redacteur: 'rédacteur' };
+
   window.moduleInit = async function () {
     D = await api('rapports.bootstrap');
     if (!D.rapports.length) { $r('rp-out').innerHTML = '<div class="panel p-8 text-center hint">Aucun rapport n\'est ouvert à votre profil. Contactez le Gérant.</div>'; $r('rp-go').disabled = true; return; }
@@ -39,6 +43,7 @@
     $r('rp-cli').innerHTML = '<option value="">Tous les clients</option>' + D.clients.map(function (x) { return '<option value="' + esc(x.client_id) + '">' + esc(x.nom) + '</option>'; }).join('');
     $r('rp-du').value = D.du; $r('rp-au').value = D.au;
     $r('rp-rap').onchange = filtres; filtres();
+    $r('rp-verif').onclick = function (ev) { uiGuard(ev.target, async function () { const r = await api('signature.verifier', { code: $r('rp-code').value }); $r('rp-verif-res').innerHTML = r.valide ? '<b style="color:#1a6b4a">Signature authentique</b> : ' + esc(r.nom) + ' (' + esc(r.poste) + '), ' + esc(ROLE_SIG[r.role] || r.role) + ', le ' + esc(dateFr(r.date)) + '.' : '<b style="color:var(--danger)">Code inconnu ou signature altérée.</b>'; }); };
     $r('rp-go').onclick = go; $r('rp-pdf').onclick = pdf; $r('rp-xl').onclick = excel;
   };
 
@@ -86,12 +91,13 @@
       body: '<div class="grid sm:grid-cols-2 gap-x-6 gap-y-1 mb-3 text-sm">' + d.meta.filter(function (x) { return x[1] !== '' && x[1] != null; }).map(function (x) { return '<div><span class="hint">' + esc(x[0]) + ' : </span><b>' + esc(String(x[1])) + '</b></div>'; }).join('') + '</div>' +
         (d.rows.length ? '<div class="overflow-x-auto"><table class="tbl"><thead><tr>' + d.cols.map(function (c) { return '<th' + (num(c) ? ' class="text-right"' : '') + '>' + esc(c.h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
           d.rows.map(function (r) { return '<tr>' + d.cols.map(function (c, i) { return '<td' + (num(c) ? ' class="text-right"' : '') + '>' + esc(cell(r[i], c.t)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="hint">Aucune ligne.</p>') +
-        (d.notes ? '<p class="mt-3 text-sm" style="white-space:pre-line">' + esc(d.notes) + '</p>' : ''),
+        (d.notes ? '<p class="mt-3 text-sm" style="white-space:pre-line">' + esc(d.notes) + '</p>' : '') +
+        ((d.sceaux || []).length ? '<div class="mt-3 text-sm"><b>Signatures électroniques</b><ul class="mt-1">' + d.sceaux.map(function (x) { return '<li>' + esc(x.nom) + ' (' + esc(x.poste) + ') — ' + esc(ROLE_SIG[x.role] || x.role) + ', le ' + esc(dateFr(x.date)) + ' · code <b>' + esc(x.code) + '</b></li>'; }).join('') + '</ul></div>' : ''),
       footer: '<button class="btn" data-no>Fermer</button><button class="btn btn-primary" id="rp-doc-pdf">Télécharger PDF</button>' });
     m.querySelector('[data-no]').onclick = closeModal;
     m.querySelector('#rp-doc-pdf').onclick = function () {
       printDoc({ titre: d.titre, fichier: d.fichier, date: d.date, meta: d.meta.filter(function (x) { return x[1] !== '' && x[1] != null; }).map(function (x) { return [x[0], mv(x[1])]; }),
-        cols: d.cols.map(function (c) { return { h: c.h, r: num(c) }; }), rows: d.rows.map(function (r) { return d.cols.map(function (c, i) { return cell(r[i], c.t); }); }), notes: d.notes || '', signatures: d.signatures || [] });
+        cols: d.cols.map(function (c) { return { h: c.h, r: num(c) }; }), rows: d.rows.map(function (r) { return d.cols.map(function (c, i) { return cell(r[i], c.t); }); }), notes: [d.notes || '', (d.sceaux || []).map(function (x) { return 'Signé électroniquement : ' + x.nom + ' (' + x.poste + '), ' + (ROLE_SIG[x.role] || x.role) + ', le ' + dateFr(x.date) + ' · code ' + x.code; }).join('\n')].filter(Boolean).join('\n'), signatures: d.signatures || [] });
     };
   }
 

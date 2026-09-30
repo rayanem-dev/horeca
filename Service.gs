@@ -381,7 +381,12 @@ const Config_ = {
     if (!Db_.find('Sites', function (x) { return x.site_id === p.site_id; })) fail_('Site invalide.');
     if (!str_(p.nom) || !str_(p.fonction)) fail_('Le nom et la fonction sont obligatoires.');
     const rec = { site_id: p.site_id, nom: str_(p.nom), prenom: str_(p.prenom), fonction: str_(p.fonction),
-      est_signataire: p.est_signataire !== false, actif: p.actif !== false };
+      est_signataire: p.est_signataire !== false, actif: p.actif !== false, user_id: str_(p.user_id) };
+    if (rec.user_id) {
+      if (!Db_.find('Users', function (u) { return u.user_id === rec.user_id; })) fail_('Compte utilisateur introuvable.');
+      if (Db_.all('Personnel_Site').some(function (x) { return x.user_id === rec.user_id && x.personnel_id !== p.personnel_id && toBool_(x.actif); })) fail_('Ce compte est déjà lié à une autre personne.');
+    }
+    ensureAttSheets_();
     if (p.personnel_id) {
       if (!Db_.update('Personnel_Site', 'personnel_id', p.personnel_id, rec)) fail_('Personne introuvable.');
       return p.personnel_id;

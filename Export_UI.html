@@ -228,6 +228,7 @@ function pdfDocument_(spec, ctx) {
       const label = typeof sg === 'string' ? sg : sg.label, x0 = ML + i * (bw + gap);
       rect(x0, y, bw, 74); pdfWrap_(label, bw - 12, false, 8.5).forEach(function (ln, j) { text(x0 + 6, y + 13 + j * 10.5, ln, { size: 8.5, color: GRIS }); });
       // Signataire nominatif : nom (gras) et poste, en bas de la case
+      if (typeof sg !== 'string' && sg.sceau) text(x0 + 6, y + 40, pdfWrap_(sg.sceau, bw - 12, false, 6.5)[0] || '', { size: 6.5, color: GRIS });
       if (typeof sg !== 'string' && sg.nom) { text(x0 + 6, y + 58, pdfWrap_(sg.nom, bw - 12, true, 9)[0] || '', { size: 9, bold: true }); if (sg.poste) text(x0 + 6, y + 69, pdfWrap_(sg.poste, bw - 12, false, 8)[0] || '', { size: 8, color: GRIS }); }
     });
     y += 78;
@@ -478,6 +479,7 @@ function formSignatures_(c, y, gauche, droite, note, g, dr) {
     if (!x[0] || !x[0].nom) return;
     formText_(c, x[0].nom, x[1], y + 44, { s: 21, b: true, a: x[2], max: 520 });
     if (x[0].poste) formText_(c, x[0].poste, x[1], y + 72, { s: 19, i: true, col: '#333', a: x[2], max: 520 });
+    if (x[0].sceau) formText_(c, x[0].sceau, x[1], y + 96, { s: 16, col: '#1a6b4a', a: x[2], max: 560 });
   });
   if (note) formText_(c, note, 60, y + 110, { s: 18, i: true, col: '#444', max: 700 });
 }
@@ -508,7 +510,7 @@ async function formJour_(d, ent) {
   y += 286 + 64;
   formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)',
     a.statut === 'SIGNE' ? 'Signé le ' + dateFr(a.date_signature) : '',
-    a.statut === 'SIGNE' ? { nom: a.signe_client_nom, poste: a.signe_client_qualite } : null, a.statut === 'SIGNE' ? { nom: a.presta_nom, poste: a.presta_poste } : null);
+    a.statut === 'SIGNE' ? { nom: a.signe_client_nom, poste: a.signe_client_qualite } : null, a.statut === 'SIGNE' ? { nom: a.presta_nom, poste: a.presta_poste, sceau: sceauTxt(d.sceaux, 'att_jour', a.attc_id, 'prestataire') } : null);
   formFooter_(c, ent);
   return formJpeg_(f.cv);
 }
@@ -540,7 +542,7 @@ async function formMois_(d, ent) {
   formText_(c, 'Total repas : ' + d.total_repas, 1180 - wObs + 8, y + 21, { s: 18, b: true, max: wObs - 14 });
   y += 40 + 52;
   formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)', '',
-    d.client_signataire ? { nom: d.client_signataire, poste: d.client_qualite } : null, d.presta_nom ? { nom: d.presta_nom, poste: d.presta_poste } : null);
+    d.client_signataire ? { nom: d.client_signataire, poste: d.client_qualite } : null, d.presta_nom ? { nom: d.presta_nom, poste: d.presta_poste, sceau: sceauTxt(d.sceaux, 'att_mois', d.attm_id, 'prestataire') } : null);
   formFooter_(c, ent);
   return formJpeg_(f.cv);
 }

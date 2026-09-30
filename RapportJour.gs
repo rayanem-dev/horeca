@@ -48,7 +48,7 @@ const RapportJour_ = {
     this.ensure_();
     const siteId = pickSite_(s, p), date = pickDate_(p), sites = siteList_(s), site = Db_.find('Sites', function (x) { return x.site_id === siteId; }), users = Db_.all('Users');
     const r = this.find_(siteId, date), saisie = this.view_(r, users), fige = !!(saisie && saisie.statut === 'TRANSMIS' && saisie.snapshot);
-    const out = { site_id: siteId, site_nom: site.nom, date: date, sites: sites, auto: fige ? saisie.snapshot : this.auto_(siteId, date), fige: fige, saisie: saisie,
+    const out = { sceaux: ESign_.tous('rapport_jour'), site_id: siteId, site_nom: site.nom, date: date, sites: sites, auto: fige ? saisie.snapshot : this.auto_(siteId, date), fige: fige, saisie: saisie,
       canEdit: Auth_.can_(s, 'RAPPORT_JOUR', 'edit'), canReopen: hasRole_(s, ['OPERATIONS', 'SUPERVISEUR', 'ADMIN']), signataires: Signataires_.liste(s, siteId) };
     if (!s.sites) { // Vue hiérarchie : quels sites ont transmis leur rapport ce jour-là
       const rj = Db_.all('Rapports_Jour').filter(function (x) { return String(x.date).slice(0, 10) === date; }), st = {}; rj.forEach(function (x) { st[x.site_id] = x.statut; });
@@ -67,12 +67,14 @@ const RapportJour_ = {
     let r = this.find_(siteId, date);
     if (r && r.statut === 'TRANSMIS') fail_('Ce rapport est déjà transmis : demandez sa réouverture à la Direction des opérations.');
     const rec = { personnel_absent: abs, absents_detail: str_(p.absents_detail), commentaire: str_(p.commentaire), actions: str_(p.actions), updated_at: now_() };
+    let sg = null;
     if (transmettre) {
-      const sg = Signataires_.exiger(p.redige_nom, p.redige_poste, 'du responsable qui transmet le rapport');
+      sg = ESign_.exiger(s, p, siteId, 'redige_nom', 'redige_poste', 'le responsable qui transmet le rapport');
       Object.assign(rec, { statut: 'TRANSMIS', redige_nom: sg.nom, redige_poste: sg.poste, transmis_par: s.user_id, date_transmission: now_(), snapshot_json: JSON.stringify(this.auto_(siteId, date)) });
     } else Object.assign(rec, { statut: 'BROUILLON' });
     if (r) Db_.update('Rapports_Jour', 'rj_id', r.rj_id, rec);
     else { r = Object.assign({ rj_id: newId_('RJ'), site_id: siteId, date: date, redige_nom: '', redige_poste: '', transmis_par: '', date_transmission: '', snapshot_json: '', created_at: now_() }, rec); Db_.insert('Rapports_Jour', r); }
+    if (transmettre) ESign_.sceller(s, sg, 'rapport_jour', r.rj_id, 'redacteur');
     audit_(s, transmettre ? 'SUBMIT' : 'SAVE', 'Rapports_Jour', r.rj_id, { site: siteId, date: date });
     return this.jour(s, { site_id: siteId, date: date });
   },

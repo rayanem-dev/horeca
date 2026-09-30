@@ -145,6 +145,8 @@ const Hub_ = {
         cols: [{ h: 'Indicateur' }, { h: 'Résultat' }], rows: L.map(function (x) { return [x[0], x[1] === undefined || x[1] === '' ? '—' : x[1]]; }),
         notes: [r.absents_detail && 'Absents : ' + r.absents_detail, r.commentaire && 'Commentaire : ' + r.commentaire, r.actions && 'Actions correctives : ' + r.actions].filter(Boolean).join('\n'), signatures: [{ label: 'Responsable de base', nom: r.redige_nom, poste: r.redige_poste }, 'Direction des opérations — visa'] };
     }
+    const SC = { att_jour: 'att_jour', att_mois: 'att_mois', menu: 'menu', rapport_jour: 'rapport_jour', incident: 'incident', caisse: 'caisse' };
+    o.sceaux = SC[type] ? ESign_.pour(SC[type], id) : [];
     o.type = type; o.id = id; o.fichier = type.toUpperCase() + '-' + id.slice(-8); o.date = today_();
     audit_(s, 'REPORT_DOC', type, id, {});
     return o;

@@ -25,7 +25,7 @@ const TRANSACTIONAL_SHEETS_ = [
   'Cessions', 'Cessions_Lignes', 'Inventaires', 'Inventaires_Lignes',
   'Mouvements_Stock', 'Effectifs_Journaliers',
   'Menus', 'Menus_Plats', 'Menus_Lignes', 'Attachements_Jour', 'Attachements_Mois', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Audit_Log',
-  'Caisse_Demandes', 'Caisse_Depenses', 'Incidents', 'Incidents_Actions', 'Pertes', 'Rapports_Jour'
+  'Caisse_Demandes', 'Caisse_Depenses', 'Signatures', 'Incidents', 'Incidents_Actions', 'Pertes', 'Rapports_Jour'
 ];
 const CELLULES_MAX_ = 10000000; // limite Google Sheets par classeur
 const LIGNES_LIBRES_ = 200, COLONNES_LIBRES_ = 5;

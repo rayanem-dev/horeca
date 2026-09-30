@@ -96,6 +96,8 @@ const ACTIONS_ = {
   'caisse.demander':        { module: 'CAISSE', level: 'edit', fn: function (s, p) { return Caisse_.demander(s, p); } },
   'caisse.valider':         { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.valider(s, p); } },
   'caisse.rejeter':         { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.rejeter(s, p); } },
+  'caisse.confirmerReception': { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.confirmerReception(s, p); } },
+  'signature.verifier':    { fn: function (s, p) { return ESign_.verifier(s, p); } },
   'caisse.verser':          { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.verser(s, p); } },
   'caisse.depenser':        { module: 'CAISSE', level: 'edit', fn: function (s, p) { return Caisse_.depenser(s, p); } },
   'caisse.annulerDepense':  { module: 'CAISSE', level: 'view', fn: function (s, p) { return Caisse_.annulerDepense(s, p); } },

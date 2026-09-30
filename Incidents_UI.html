@@ -51,15 +51,15 @@
         '<div><label class="label" for="in-cat">Catégorie</label><select class="input" id="in-cat">' + catOpts(type, inc ? inc.categorie : '') + '</select></div>' +
         '<div id="in-cli-box" style="' + (type === 'RECLAMATION' ? '' : 'display:none') + '"><label class="label" for="in-cli">Client concerné</label><select class="input" id="in-cli"><option value="">—</option>' + D.clients.map(function (c) { return '<option value="' + esc(c.client_id) + '">' + esc(c.nom) + '</option>'; }).join('') + '</select></div>' +
         '<div><label class="label" for="in-desc">Description du problème</label><textarea class="input" id="in-desc" rows="4">' + esc(inc ? inc.description : '') + '</textarea></div>' +
-        '<div id="in-sig">' + sigBlock('in-dec', 'Déclarant', sg, inc ? { nom: inc.declare_nom, poste: inc.declare_poste } : null) + '</div></div>',
+        '<div id="in-sig">' + sigBlock('in-dec', 'Déclarant', sg, null, true) + '</div></div>',
       footer: '<button class="btn" data-no>Annuler</button><button class="btn btn-primary" id="in-ok">Enregistrer</button>' });
     sigWire(m, 'in-dec', sg);
     m.querySelector('[data-no]').onclick = closeModal;
     $i('in-type').onchange = function (e) { $i('in-cat').innerHTML = catOpts(e.target.value, ''); $i('in-cli-box').style.display = e.target.value === 'RECLAMATION' ? '' : 'none'; };
-    if ($i('in-site') && $i('in-site').tagName === 'SELECT') $i('in-site').onchange = async function (e) { const l = await signataires(e.target.value); $i('in-sig').innerHTML = sigBlock('in-dec', 'Déclarant', l); sigWire(m, 'in-dec', l); };
+    if ($i('in-site') && $i('in-site').tagName === 'SELECT') $i('in-site').onchange = async function (e) { const l = await signataires(e.target.value); $i('in-sig').innerHTML = sigBlock('in-dec', 'Déclarant', l, null, true); sigWire(m, 'in-dec', l); };
     $i('in-ok').onclick = function (ev) { uiGuard(ev.target, async function () {
       const g = sigRead(m, 'in-dec');
-      await api('incidents.save', { inc_id: inc ? inc.inc_id : '', type: $i('in-type').value, gravite: $i('in-grav').value, site_id: $i('in-site').value, date: $i('in-date').value, categorie: $i('in-cat').value, client_id: $i('in-cli').value, description: $i('in-desc').value, declare_nom: g.nom, declare_poste: g.poste, cause: inc ? inc.cause : '' });
+      await api('incidents.save', { inc_id: inc ? inc.inc_id : '', type: $i('in-type').value, gravite: $i('in-grav').value, site_id: $i('in-site').value, date: $i('in-date').value, categorie: $i('in-cat').value, client_id: $i('in-cli').value, description: $i('in-desc').value, declare_nom: g.nom, declare_poste: g.poste, esign_pw: g.pw, cause: inc ? inc.cause : '' });
       closeModal(); toast('Déclaration enregistrée.'); await load();
     }); };
   }
@@ -84,7 +84,7 @@
     onPrint(m, 'ic-pdf', function () {
       return { titre: i.type_lib + ' — fiche de suivi', numero: i.numero, fichier: i.numero, date: i.date, statut: i.statut_lib, meta: [['Site', i.site_nom], ['Catégorie', i.categorie], ['Gravité', i.gravite_lib]].concat(i.client_nom ? [['Client', i.client_nom]] : [], [['Problème', i.description], ['Cause', i.cause || 'À identifier']]),
         cols: [{ h: 'Action corrective' }, { h: 'Responsable' }, { h: 'Échéance' }, { h: 'État' }, { h: 'Résultat' }], rows: i.actions.map(function (a) { return [a.action, a.responsable, dateFr(a.echeance), a.statut === 'FAITE' ? 'Faite le ' + dateFr(a.date_faite) : (a.retard ? 'En retard' : 'À faire'), a.resultat || '']; }),
-        notes: i.controle_note ? 'Contrôle : ' + i.controle_note : '', signatures: [{ label: 'Déclarant — nom, poste et signature', nom: i.declare_nom, poste: i.declare_poste }, { label: 'Contrôle — nom, poste et signature', nom: i.clos_par_nom, poste: '' }] };
+        notes: i.controle_note ? 'Contrôle : ' + i.controle_note : '', signatures: [{ label: 'Déclarant — nom, poste et signature', nom: i.declare_nom, poste: i.declare_poste, sceau: sceauTxt(D.sceaux, 'incident', i.inc_id, 'declarant') }, { label: 'Contrôle — nom, poste et signature', nom: i.clos_par_nom, poste: '' }] };
     });
     m.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = async function () { const t = await saisie('Action faite', 'Résultat obtenu (facultatif)', '', true); if (t === null) return; uiGuard(b, async function () { const r = await api('incidents.actionFaite', { action_id: b.dataset.f, resultat: t }); closeModal(); toast(r.a_controler ? 'Toutes les actions sont faites : l\'incident est à contrôler.' : 'Action mise à jour.'); await load(); }); }; });
     const A = function (a, fn) { const b = m.querySelector('[data-a="' + a + '"]'); if (b) b.onclick = function (ev) { uiGuard(ev.target, fn); }; };

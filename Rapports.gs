@@ -168,7 +168,7 @@ const ATT_COLS_MOIS_ = ['PDJ', 'DEJ', 'DIN', 'FTOUR', 'SHOUR']; // colonnes du f
 const ATT_SHEETS_VERIFIES_ = {};
 function ensureAttSheets_() {
   if (ATT_SHEETS_VERIFIES_.ok) return;
-  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Effectifs_Contrat', 'Recettes', 'Recettes_Lignes', 'Menus', 'Menus_Plats', 'Menus_Lignes', 'Caisse_Demandes', 'Caisse_Depenses', 'Incidents', 'Incidents_Actions', 'Pertes', 'Rapports_Jour']
+  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois', 'Effectifs_Contrat', 'Recettes', 'Recettes_Lignes', 'Menus', 'Menus_Plats', 'Menus_Lignes', 'Caisse_Demandes', 'Caisse_Depenses', 'Signatures', 'Incidents', 'Incidents_Actions', 'Pertes', 'Rapports_Jour']
     .forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
   addColumnsIfMissing_('Effectifs_Journaliers', ['client_id']);
   // Repas des attachements clients absents des anciennes bases, et écart toléré des sorties de stock
@@ -185,24 +185,88 @@ function ensureAttSheets_() {
   addColumnsIfMissing_('Att_Client_Jours', ['signe_client_qualite', 'presta_nom', 'presta_poste']);
   addColumnsIfMissing_('Att_Client_Mois', ['client_signataire', 'client_qualite', 'presta_nom', 'presta_poste', 'date_signature_mois']);
   addColumnsIfMissing_('Pertes', ['recette_id']);
+  addColumnsIfMissing_('Personnel_Site', ['user_id']);
+  addColumnsIfMissing_('Caisse_Demandes', ['recu_confirme_par', 'recu_confirme_le']);
   addColumnsIfMissing_('Menus', ['signe_nom', 'signe_poste', 'sorti_nom', 'sorti_poste']);
   ATT_SHEETS_VERIFIES_.ok = true;
 }
 
 // Représentants proposés pour signer un document du site : le personnel signataire du site, puis l'utilisateur connecté (avec son poste)
 const Signataires_ = {
+  // Signataires du site : le personnel coché « signataire » (avec son compte de connexion s'il en a un) puis l'utilisateur connecté
   liste(s, siteId) {
-    const out = [];
-    Db_.all('Personnel_Site').forEach(function (x) { if (x.site_id === siteId && toBool_(x.actif) && toBool_(x.est_signataire)) out.push({ nom: ((x.prenom || '') + ' ' + x.nom).trim(), poste: str_(x.fonction) }); });
-    const me = Db_.find('Users', function (u) { return u.user_id === s.user_id; }), nom = me ? ((me.prenom || '') + ' ' + me.nom).trim() : '';
-    if (nom && !out.some(function (x) { return x.nom === nom; })) out.push({ nom: nom, poste: (ROLES_[s.role] || '').replace(/\s*\(.*$/, '') });
+    const out = [], users = Db_.all('Users');
+    Db_.all('Personnel_Site').forEach(function (x) {
+      if (x.site_id !== siteId || !toBool_(x.actif) || !toBool_(x.est_signataire)) return;
+      const u = x.user_id ? users.find(function (y) { return y.user_id === x.user_id && toBool_(y.actif); }) : null;
+      out.push({ nom: ((x.prenom || '') + ' ' + x.nom).trim(), poste: str_(x.fonction), user_id: u ? u.user_id : '', personnel_id: x.personnel_id });
+    });
+    const me = users.find(function (u) { return u.user_id === s.user_id; }), nom = me ? ((me.prenom || '') + ' ' + me.nom).trim() : '';
+    if (nom && !out.some(function (x) { return x.user_id === s.user_id; })) out.push({ nom: nom, poste: (ROLES_[s.role] || '').replace(/\s*\(.*$/, ''), user_id: s.user_id, personnel_id: '' });
     return out;
   },
-  // Nom et poste obligatoires : « qui signe, et à quel titre »
+  // Nom et poste obligatoires : « qui signe, et à quel titre » (côté client : personne extérieure, sans compte)
   exiger(nom, poste, qui) {
     nom = str_(nom); poste = str_(poste);
     if (!nom || !poste) fail_('Indiquez le nom et le poste ' + qui + '.');
     return { nom: nom, poste: poste };
+  }
+};
+
+// Signature électronique : la personne choisie dans la liste des signataires ne peut signer qu'avec SON compte (session ouverte
+// à son nom) et en confirmant SON mot de passe. Chaque signature reçoit un sceau (code) enregistré dans l'onglet Signatures,
+// imprimé sur le PDF et vérifiable dans Rapports. Le poste vient de la fiche du signataire, jamais de la saisie.
+const ESign_ = {
+  norm_(x) { return String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(); },
+  exiger(s, p, siteId, cleNom, clePoste, qui) {
+    const nom = str_(p[cleNom]); if (!nom) fail_('Choisissez ' + qui + ' dans la liste des signataires.');
+    const pw = String(p.esign_pw || ''); if (!pw) fail_('Signature électronique : confirmez avec le mot de passe de votre compte.');
+    const cand = Signataires_.liste(s, siteId).filter(function (x) { return ESign_.norm_(x.nom) === ESign_.norm_(nom); });
+    if (!cand.length) fail_('Choisissez ' + qui + ' dans la liste des signataires du site.');
+    const mine = cand.find(function (x) { return x.user_id === s.user_id; });
+    if (!mine) fail_(cand[0].user_id ? 'Seul(e) ' + nom + ' peut signer en son nom : la signature électronique se fait avec son propre compte.'
+      : nom + ' n\'a pas de compte de connexion : liez cette personne à un compte (Configuration → Sites et personnel) pour qu\'elle puisse signer électroniquement.');
+    this.motDePasse_(s, pw);
+    return { nom: mine.nom, poste: mine.poste, user_id: s.user_id };
+  },
+  motDePasse_(s, pw) {
+    const c = CacheService.getScriptCache(), k = 'E:' + s.user_id, n = Number(c.get(k) || 0);
+    if (n >= 5) fail_('Trop d\'essais de signature. Réessayez dans 15 minutes.');
+    const u = Db_.find('Users', function (x) { return x.user_id === s.user_id; });
+    if (!u || !Auth_.same_(Auth_.hash_(String(pw), u.salt), u.password_hash)) { c.put(k, String(n + 1), 900); fail_('Mot de passe incorrect : signature refusée.'); }
+    c.remove(k);
+  },
+  // Signature de l'utilisateur connecté lui-même (validation, versement…) : son identité est déjà établie par la session
+  moi(s) {
+    const u = Db_.find('Users', function (x) { return x.user_id === s.user_id; });
+    return { nom: u ? ((u.prenom || '') + ' ' + u.nom).trim() : '', poste: (ROLES_[s.role] || '').replace(/\s*\(.*$/, ''), user_id: s.user_id };
+  },
+  sceller(s, sig, type, id, role) {
+    const ts = now_(), emp = Auth_.hex_(Utilities.computeHmacSha256Signature([type, id, role, sig.user_id, sig.nom, sig.poste, ts].join('|'), Auth_.pepper_()));
+    const code = (emp.slice(0, 4) + '-' + emp.slice(4, 8) + '-' + emp.slice(8, 12)).toUpperCase();
+    Db_.insert('Signatures', { sig_id: newId_('SIG'), doc_type: type, doc_id: id, role: role, user_id: sig.user_id, nom: sig.nom, poste: sig.poste, date: ts, empreinte: emp, code: code });
+    return code;
+  },
+  // Sceaux d'un type de document : { "type:id:rôle": { code, date, nom, poste } } (le plus récent par rôle)
+  tous(type) {
+    const out = {};
+    Db_.all('Signatures').filter(function (x) { return x.doc_type === type; }).sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; }).forEach(function (x) {
+      out[type + ':' + x.doc_id + ':' + x.role] = { code: x.code, date: String(x.date).slice(0, 10), nom: x.nom, poste: x.poste };
+    });
+    return out;
+  },
+  pour(type, id) {
+    const o = this.tous(type), out = [];
+    Object.keys(o).forEach(function (k) { if (k.indexOf(type + ':' + id + ':') === 0) out.push(Object.assign({ role: k.split(':')[2] }, o[k])); });
+    return out;
+  },
+  // Contrôle d'un code de sceau : recalcule l'empreinte avec le secret de l'application
+  verifier(s, p) {
+    const code = str_(p && p.code).toUpperCase().replace(/\s/g, ''); if (!code) fail_('Saisissez le code de la signature.');
+    const x = Db_.find('Signatures', function (y) { return String(y.code).toUpperCase() === code; });
+    if (!x) return { valide: false };
+    const emp = Auth_.hex_(Utilities.computeHmacSha256Signature([x.doc_type, x.doc_id, x.role, x.user_id, x.nom, x.poste, x.date].join('|'), Auth_.pepper_()));
+    return { valide: emp === x.empreinte, nom: x.nom, poste: x.poste, role: x.role, doc_type: x.doc_type, doc_id: x.doc_id, date: String(x.date).slice(0, 10) };
   }
 };
 
@@ -289,7 +353,7 @@ const AttClient_ = {
     return { site_id: siteId, site_nom: site.nom, client_id: cli.client_id, client_nom: cli.nom, clients: clients, sites: siteList_(s), date: date, lignes: lignes, prerempli: !att && Object.keys(pre).length > 0, showPrix: showPrix,
       att: att ? { attc_id: att.attc_id, statut: att.statut, obs_client: att.obs_client, obs_prestataire: att.obs_prestataire, sortie_extra: att.sortie_extra,
         signe_client_nom: att.signe_client_nom, signe_client_qualite: att.signe_client_qualite || '', presta_nom: att.presta_nom || '', presta_poste: att.presta_poste || '', date_signature: att.date_signature, signe_par_nom: userName_(users, att.signe_par) } : null,
-      signataires: Signataires_.liste(s, siteId),
+      sceaux: ESign_.tous('att_jour'), signataires: Signataires_.liste(s, siteId),
       canWrite: Auth_.can_(s, 'ATTACHEMENTS', 'edit'), canReopen: this.staff_(s), verrouille: this.locked_(siteId, date.slice(0, 7), cli.client_id),
       total_repas: lignes.reduce(function (t, l) { return l.boisson ? t : t + l.nombre; }, 0), montant: showPrix && att && att.statut === 'SIGNE' ? round2_(lignes.reduce(function (t, l) { return t + (Number(l.montant) || 0); }, 0)) : null };
   },
@@ -327,7 +391,7 @@ const AttClient_ = {
     const mois = this.dateKey_(att.date).slice(0, 7);
     if (this.locked_(att.site_id, mois, cid)) fail_('Le mois est validé.');
     const nom = str_(p.signe_client_nom); if (!nom) fail_('Indiquez le nom de la personne qui a signé pour le client.');
-    const presta = Signataires_.exiger(p.presta_nom, p.presta_poste, 'du représentant du prestataire qui signe');
+    const presta = ESign_.exiger(s, p, att.site_id, 'presta_nom', 'presta_poste', 'le représentant du prestataire qui signe');
     const lignes = Db_.all('Att_Client_Lignes').filter(function (l) { return l.attc_id === att.attc_id; });
     if (!lignes.some(function (l) { return Number(l.nombre) > 0; })) fail_('Aucun repas à signer : saisissez au moins un nombre.');
     // Écart avec les préparés : le nombre de l'attachement fait foi, mais tout écart doit être expliqué dans l'observation de la ligne
@@ -343,6 +407,7 @@ const AttClient_ = {
       return Object.assign({}, l, { prix_unitaire: pu, montant: pu === '' ? 0 : round2_(Number(l.nombre) * pu) });
     }));
     Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'SIGNE', signe_client_nom: nom, signe_client_qualite: str_(p.signe_client_qualite), presta_nom: presta.nom, presta_poste: presta.poste, date_signature: now_(), signe_par: s.user_id, updated_at: now_() });
+    ESign_.sceller(s, presta, 'att_jour', att.attc_id, 'prestataire');
     this.syncEffectifs_(att, lignes, true);
     audit_(s, 'SIGN', 'Att_Client_Jours', att.attc_id, { client: nom });
     return this.day(s, { site_id: att.site_id, client_id: cid, date: this.dateKey_(att.date) });
@@ -368,7 +433,7 @@ const AttClient_ = {
     const cli = this.client_(siteId, str_(p && p.client_id)), cid = cli.client_id;
     const rng = monthRange_(mois), self = this, rec = Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois && self.rowClient_(m) === cid; }), users = Db_.all('Users');
     const base = { site_id: siteId, site_nom: site.nom, client_id: cid, client_nom: cli.nom, clients: Clients_.forSite_(siteId), sites: siteList_(s), mois: mois, showPrix: showPrix, canValidate: this.staff_(s), isAdmin: s.role === 'ADMIN',
-      statut: rec ? rec.statut : 'BROUILLON', decision: rec ? rec.decision : '', signataires: Signataires_.liste(s, siteId),
+      statut: rec ? rec.statut : 'BROUILLON', decision: rec ? rec.decision : '', attm_id: rec ? rec.attm_id : '', sceaux: ESign_.tous('att_mois'), signataires: Signataires_.liste(s, siteId),
       client_signataire: rec ? rec.client_signataire || '' : '', client_qualite: rec ? rec.client_qualite || '' : '', presta_nom: rec ? rec.presta_nom || '' : '', presta_poste: rec ? rec.presta_poste || '' : '', date_validation: rec ? rec.date_validation : '', valide_par_nom: rec ? userName_(users, rec.valide_par) : '' };
     if (rec && rec.statut === 'VALIDE') {
       const g = JSON.parse(rec.grille_json || '{}');
@@ -406,13 +471,15 @@ const AttClient_ = {
     if (m.jours_signes === 0) fail_('Aucun attachement signé pour ce mois.');
     // L'attachement mensuel est signé des deux parties : le client et le représentant du prestataire, chacun avec son nom et son poste
     const cl = Signataires_.exiger(p.client_signataire, p.client_qualite, 'du signataire du client (attachement mensuel)');
-    const pr = Signataires_.exiger(p.presta_nom, p.presta_poste, 'du représentant du prestataire (attachement mensuel)');
+    const pr = ESign_.exiger(s, p, siteId, 'presta_nom', 'presta_poste', 'le représentant du prestataire (attachement mensuel)');
     const rec = { mois: mois, site_id: siteId, client_id: cid, statut: 'VALIDE', total_repas: m.total_repas, montant_total: m.montant_interne,
       grille_json: JSON.stringify({ colonnes: m.colonnes, grille: m.grille, totaux: m.totaux, total_repas: m.total_repas, jours_signes: m.jours_signes, jours_brouillon: 0 }),
       valide_par: s.user_id, date_validation: now_(), decision: str_(p.decision), genere_par: s.user_id, updated_at: now_(),
       client_signataire: cl.nom, client_qualite: cl.poste, presta_nom: pr.nom, presta_poste: pr.poste, date_signature_mois: now_() };
     const self = this, ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === siteId && x.mois === mois && self.rowClient_(x) === cid; });
-    if (ex) Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, rec); else Db_.insert('Att_Client_Mois', Object.assign({ attm_id: newId_('ATM') }, rec));
+    const attmId = ex ? ex.attm_id : newId_('ATM');
+    if (ex) Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, rec); else Db_.insert('Att_Client_Mois', Object.assign({ attm_id: attmId }, rec));
+    ESign_.sceller(s, pr, 'att_mois', attmId, 'prestataire'); ESign_.sceller(s, ESign_.moi(s), 'att_mois', attmId, 'validation');
     audit_(s, 'VALIDATE', 'Att_Client_Mois', ex ? ex.attm_id : '', { site: siteId, client: m.client_nom, mois: mois });
     return this.month(s, { site_id: siteId, client_id: cid, mois: mois });
   },

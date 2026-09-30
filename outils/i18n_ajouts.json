@@ -738,5 +738,177 @@
  "Cliquez sur une ligne pour ouvrir le document (bon, fiche) et le télécharger en PDF.": [
   "Click a row to open the document (slip, sheet) and download it as a PDF.",
   "انقر على سطر لفتح الوثيقة (السند، البطاقة) وتنزيلها بصيغة PDF."
+ ],
+ "Aucun versement à confirmer.": [
+  "No payment to confirm.",
+  "لا توجد دفعة للتأكيد."
+ ],
+ "La réception des fonds est déjà confirmée.": [
+  "The receipt of funds is already confirmed.",
+  "تم تأكيد استلام الأموال مسبقاً."
+ ],
+ "la personne qui a reçu les fonds": [
+  "the person who received the funds",
+  "الشخص الذي استلم الأموال"
+ ],
+ "Confirmer la réception des fonds": [
+  "Confirm receipt of funds",
+  "تأكيد استلام الأموال"
+ ],
+ "Mot de passe de votre compte (signature électronique)": [
+  "Your account password (electronic signature)",
+  "كلمة مرور حسابك (التوقيع الإلكتروني)"
+ ],
+ "Réception confirmée et signée.": [
+  "Receipt confirmed and signed.",
+  "تم تأكيد الاستلام والتوقيع."
+ ],
+ "(signe avec son propre compte)": [
+  "(signs with their own account)",
+  "(يوقّع بحسابه الخاص)"
+ ],
+ "— signature électronique": [
+  "— electronic signature",
+  "— توقيع إلكتروني"
+ ],
+ "Mot de passe de votre compte": [
+  "Your account password",
+  "كلمة مرور حسابك"
+ ],
+ "Vous signez avec votre compte : le nom, le poste, la date et un code de sceau seront enregistrés et imprimés sur le document.": [
+  "You sign with your account: the name, position, date and a seal code will be recorded and printed on the document.",
+  "توقّع بحسابك: سيتم تسجيل الاسم والمنصب والتاريخ ورمز الختم وطباعتها على الوثيقة."
+ ],
+ "Signé électroniquement le": [
+  "Electronically signed on",
+  "وُقّع إلكترونياً في"
+ ],
+ "Compte de connexion (signature électronique)": [
+  "Login account (electronic signature)",
+  "حساب الدخول (التوقيع الإلكتروني)"
+ ],
+ "— aucun compte : ne peut pas signer électroniquement —": [
+  "— no account: cannot sign electronically —",
+  "— لا يوجد حساب: لا يمكنه التوقيع إلكترونياً —"
+ ],
+ "Seule cette personne pourra signer en son nom, avec son propre compte et son mot de passe.": [
+  "Only this person will be able to sign in their name, with their own account and password.",
+  "هذا الشخص وحده يمكنه التوقيع باسمه، بحسابه الخاص وكلمة مروره."
+ ],
+ "le déclarant": [
+  "the reporter",
+  "المُبلِّغ"
+ ],
+ "le demandeur qui signe le bon": [
+  "the requester who signs the slip",
+  "طالب السند الذي يوقّعه"
+ ],
+ "le magasinier qui valide la sortie": [
+  "the storekeeper who confirms the issue",
+  "أمين المخزن الذي يؤكد الصرف"
+ ],
+ "le responsable qui transmet le rapport": [
+  "the manager who submits the report",
+  "المسؤول الذي يرسل التقرير"
+ ],
+ "Choisissez": [
+  "Choose",
+  "اختر"
+ ],
+ "dans la liste des signataires.": [
+  "in the list of signatories.",
+  "في قائمة الموقّعين."
+ ],
+ "dans la liste des signataires du site.": [
+  "in the site's list of signatories.",
+  "في قائمة موقّعي الموقع."
+ ],
+ "Signature électronique : confirmez avec le mot de passe de votre compte.": [
+  "Electronic signature: confirm with your account password.",
+  "التوقيع الإلكتروني: أكّد بكلمة مرور حسابك."
+ ],
+ "peut signer en son nom : la signature électronique se fait avec son propre compte.": [
+  "can sign in their name: the electronic signature is made with their own account.",
+  "يمكنه التوقيع باسمه: يتم التوقيع الإلكتروني بحسابه الخاص."
+ ],
+ "n'a pas de compte de connexion : liez cette personne à un compte (Configuration → Sites et personnel) pour qu'elle puisse signer électroniquement.": [
+  "has no login account: link this person to an account (Configuration → Sites and staff) so they can sign electronically.",
+  "ليس لديه حساب دخول: اربط هذا الشخص بحساب (الإعدادات ← المواقع والموظفون) ليتمكن من التوقيع إلكترونياً."
+ ],
+ "Trop d'essais de signature. Réessayez dans 15 minutes.": [
+  "Too many signing attempts. Try again in 15 minutes.",
+  "محاولات توقيع كثيرة. أعد المحاولة بعد 15 دقيقة."
+ ],
+ "Mot de passe incorrect : signature refusée.": [
+  "Incorrect password: signature refused.",
+  "كلمة المرور غير صحيحة: تم رفض التوقيع."
+ ],
+ "Saisissez le code de la signature.": [
+  "Enter the signature code.",
+  "أدخل رمز التوقيع."
+ ],
+ "le représentant du prestataire qui signe": [
+  "the provider's representative who signs",
+  "ممثل المقدِّم الذي يوقّع"
+ ],
+ "le représentant du prestataire (attachement mensuel)": [
+  "the provider's representative (monthly statement)",
+  "ممثل المقدِّم (الكشف الشهري)"
+ ],
+ "Vérifier une signature électronique": [
+  "Verify an electronic signature",
+  "التحقق من توقيع إلكتروني"
+ ],
+ "Saisissez le code imprimé sur un document (ex. 3FA9-01BC-77D2) : l'application confirme qui a signé, en quelle qualité et quand.": [
+  "Enter the code printed on a document (e.g. 3FA9-01BC-77D2): the application confirms who signed, in what capacity and when.",
+  "أدخل الرمز المطبوع على وثيقة (مثال: 3FA9-01BC-77D2): يؤكد التطبيق من وقّع وبأي صفة ومتى."
+ ],
+ "Code de la signature": [
+  "Signature code",
+  "رمز التوقيع"
+ ],
+ "Vérifier": [
+  "Verify",
+  "تحقق"
+ ],
+ "représentant du prestataire": [
+  "provider's representative",
+  "ممثل المقدِّم"
+ ],
+ "validation de la sortie": [
+  "issue confirmation",
+  "تأكيد الصرف"
+ ],
+ "réception des fonds": [
+  "receipt of funds",
+  "استلام الأموال"
+ ],
+ "déclarant": [
+  "reporter",
+  "مُبلِّغ"
+ ],
+ "rédacteur": [
+  "author",
+  "محرِّر"
+ ],
+ "Code inconnu ou signature altérée.": [
+  "Unknown code or altered signature.",
+  "رمز غير معروف أو توقيع مُعدَّل."
+ ],
+ "Signatures électroniques": [
+  "Electronic signatures",
+  "التوقيعات الإلكترونية"
+ ],
+ "Signé électroniquement :": [
+  "Electronically signed:",
+  "وُقّع إلكترونياً:"
+ ],
+ "Compte utilisateur introuvable.": [
+  "User account not found.",
+  "حساب المستخدم غير موجود."
+ ],
+ "Ce compte est déjà lié à une autre personne.": [
+  "This account is already linked to another person.",
+  "هذا الحساب مرتبط بشخص آخر."
  ]
 }
