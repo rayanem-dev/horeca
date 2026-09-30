@@ -26,19 +26,34 @@ function statutReglement_(total, paid) {
 }
 
 // ─────────────── Catalogue produits ───────────────
+// Colonnes ajoutées après coup (seuils d'alerte, nom en arabe) et unités des fiches d'inventaire : créées au premier usage si migrateV9 n'a pas été lancée
+const CAT_VERIFIE_ = {};
+function ensureCatalogue_() {
+  if (CAT_VERIFIE_.ok) return;
+  ensureColumns_('Catalogue_Produits', ['seuil_alerte', 'qte_reappro', 'designation_ar']);
+  const codes = {}; Db_.all('Unites').forEach(function (u) { codes[u.code] = true; });
+  UNITES_.forEach(function (u) { if (!codes[u[0]]) Db_.insert('Unites', { code: u[0], libelle: u[1] }); });
+  CAT_VERIFIE_.ok = true;
+}
+// Import et export Excel du catalogue (mise à jour rapide des prix) : Cellule Opération, DAF et Gérant. Les autres exportent en PDF.
+const CAT_EXCEL_ROLES_ = ['OPERATIONS', 'DAF', 'ADMIN'];
+function catNorm_(v) { return String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+
 const Catalogue_ = {
   list(s) {
+    ensureCatalogue_();
     const showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view');
     const produits = Db_.all('Catalogue_Produits').map(function (p) { if (!showPrix) p.prix_reference = ''; return p; });
     return {
       showPrix: showPrix,
       produits: produits,
       categories: Db_.all('Categories').filter(function (c) { return toBool_(c.actif); }).sort(function (a, b) { return a.ordre - b.ordre; }),
-      unites: Db_.all('Unites')
+      unites: Db_.all('Unites'),
+      canExcel: CAT_EXCEL_ROLES_.indexOf(s.role) >= 0
     };
   },
   save(s, p) {
-    ensureColumns_('Catalogue_Produits', ['seuil_alerte', 'qte_reappro']);
+    ensureCatalogue_();
     const des = str_(p.designation);
     if (!des) fail_('La désignation est obligatoire.');
     const cat = Db_.find('Categories', function (c) { return c.categorie_id === p.categorie_id; });
@@ -47,7 +62,7 @@ const Catalogue_ = {
     const all = Db_.all('Catalogue_Produits');
     if (all.some(function (x) { return x.produit_id !== p.produit_id && x.categorie_id === cat.categorie_id && String(x.designation).toLowerCase() === des.toLowerCase(); }))
       fail_('Ce produit existe déjà dans cette catégorie.');
-    const rec = { designation: des, categorie_id: cat.categorie_id, sous_categorie: str_(p.sous_categorie), conservation: str_(p.conservation),
+    const rec = { designation: des, designation_ar: str_(p.designation_ar), categorie_id: cat.categorie_id, sous_categorie: str_(p.sous_categorie), conservation: str_(p.conservation),
       unite: p.unite, conditionnement: str_(p.conditionnement), grammage_ref_g: num_(p.grammage_ref_g, 'Le grammage'), actif: p.actif !== false,
       seuil_alerte: num_(p.seuil_alerte, 'Le seuil d\'alerte'), qte_reappro: num_(p.qte_reappro, 'La quantité de réapprovisionnement') };
     if (Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view')) rec.prix_reference = num_(p.prix_reference, 'Le prix de référence'); // sans ce droit, le prix n'est ni lu ni modifié
@@ -62,6 +77,88 @@ const Catalogue_ = {
     Db_.insert('Catalogue_Produits', rec);
     audit_(s, 'CREATE', 'Catalogue_Produits', rec.produit_id);
     return rec.produit_id;
+  },
+
+  // Import Excel : met à jour les produits existants (code, sinon désignation) et crée les nouveaux si p.creer.
+  // Une cellule vide laisse la valeur actuelle inchangée. p.apply = false : simple aperçu des changements, rien n'est écrit.
+  import(s, p) {
+    assertRole_(s, CAT_EXCEL_ROLES_, 'L\'import Excel du catalogue est réservé à la Cellule Opération, au DAF et au Gérant.');
+    ensureCatalogue_();
+    const lignes = Array.isArray(p.rows) ? p.rows : [];
+    if (!lignes.length) fail_('Le fichier ne contient aucune ligne à importer.');
+    if (lignes.length > 1500) fail_('Fichier trop volumineux : 1 500 lignes au maximum par import.');
+    const cats = Db_.all('Categories'), unites = Db_.all('Unites'), showPrix = Auth_.can_(s, 'VOIR_PRIX_ACHAT', 'view'), creer = !!p.creer;
+    const findCat = function (v) { const n = catNorm_(v); return cats.find(function (c) { return catNorm_(c.categorie_id) === n || catNorm_(c.code) === n || catNorm_(c.libelle) === n; }); };
+    const findUnite = function (v) { const n = catNorm_(v); return unites.find(function (u) { return catNorm_(u.code) === n || catNorm_(u.libelle) === n; }); };
+    const nombre = function (v, label) {
+      if (v === '' || v == null) return '';
+      const n = Number(String(v).replace(/\s/g, '').replace(',', '.'));
+      if (isNaN(n) || n < 0) throw new Error(label + ' invalide (« ' + v + ' »)');
+      return n;
+    };
+    const oui = function (v) { const n = catNorm_(v); if (['oui', 'true', '1', 'actif', 'vrai', 'yes'].indexOf(n) >= 0) return true; if (['non', 'false', '0', 'inactif', 'faux', 'no'].indexOf(n) >= 0) return false; throw new Error('Actif invalide (« ' + v + ' »)'); };
+    const tous = Db_.all('Catalogue_Produits'), parCode = {}, parNom = {};
+    tous.forEach(function (x) { parCode[catNorm_(x.code)] = x; (parNom[catNorm_(x.designation)] = parNom[catNorm_(x.designation)] || []).push(x); });
+    const seq = {}; cats.forEach(function (c) { seq[c.categorie_id] = nextSeq_(tous.filter(function (x) { return x.categorie_id === c.categorie_id; }), 'code', c.code + '-') - 1; });
+    let idSeq = nextSeq_(tous, 'produit_id', 'PRD-') - 1;
+    const sortie = [], out = [], vus = {}; let modifies = 0, nouveaux = 0, inchanges = 0, erreurs = 0, ignores = 0;
+    const CH = [['designation_ar', 'Désignation (arabe)'], ['sous_categorie', 'Sous-famille'], ['conservation', 'Conservation'], ['conditionnement', 'Conditionnement'], ['grammage_ref_g', 'Grammage (g)'],
+      ['prix_reference', 'Prix de référence'], ['seuil_alerte', 'Seuil d\'alerte'], ['qte_reappro', 'Qté de réappro']];
+    lignes.forEach(function (l, i) {
+      const num = l._ligne || i + 2, res = { ligne: num, statut: '', code: '', designation: '', changes: [], erreur: '' };
+      const g = function (k) { return str_(l[k]); };
+      if (!g('code') && !g('designation')) return; // ligne vide
+      try {
+        let x = null;
+        if (g('code')) { x = parCode[catNorm_(g('code'))]; if (!x) throw new Error('Code inconnu : ' + g('code')); }
+        else {
+          const fam = g('categorie') ? findCat(g('categorie')) : null; if (g('categorie') && !fam) throw new Error('Famille inconnue : ' + g('categorie'));
+          const cand = (parNom[catNorm_(g('designation'))] || []).filter(function (c) { return !fam || c.categorie_id === fam.categorie_id; });
+          if (cand.length > 1) throw new Error('Plusieurs produits portent ce nom : indiquez le code ou la famille.');
+          x = cand[0] || null;
+        }
+        if (x) {
+          if (!tous.some(function (t) { return t.produit_id === x.produit_id; })) throw new Error('Ce produit est déjà créé plus haut dans le fichier.');
+          if (vus[x.produit_id]) throw new Error('Ce produit figure déjà à la ligne ' + vus[x.produit_id] + '.');
+          vus[x.produit_id] = num;
+          res.code = x.code; res.designation = x.designation;
+          const nx = Object.assign({}, x), ch = [];
+          const set = function (k, label, v) { if (String(x[k] == null ? '' : x[k]) !== String(v)) { ch.push({ champ: label, avant: x[k] == null ? '' : x[k], apres: v }); nx[k] = v; } };
+          if (g('designation') && g('designation') !== String(x.designation)) {
+            if (Db_.all('Catalogue_Produits').some(function (y) { return y.produit_id !== x.produit_id && y.categorie_id === x.categorie_id && catNorm_(y.designation) === catNorm_(g('designation')); })) throw new Error('Ce nom existe déjà dans la famille.');
+            set('designation', 'Désignation', g('designation'));
+          }
+          if (g('categorie')) { const c = findCat(g('categorie')); if (!c) throw new Error('Famille inconnue : ' + g('categorie')); if (c.categorie_id !== x.categorie_id) throw new Error('Changer de famille n\'est pas possible par import.'); }
+          if (g('unite')) { const u = findUnite(g('unite')); if (!u) throw new Error('Unité inconnue : ' + g('unite')); set('unite', 'Unité', u.code); }
+          ['designation_ar', 'sous_categorie', 'conservation', 'conditionnement'].forEach(function (k) { if (g(k)) set(k, CH.find(function (c) { return c[0] === k; })[1], g(k)); });
+          [['grammage_ref_g', 'Grammage (g)'], ['seuil_alerte', 'Seuil d\'alerte'], ['qte_reappro', 'Qté de réappro']].forEach(function (c) { const v = nombre(l[c[0]], c[1]); if (v !== '') set(c[0], c[1], v); });
+          if (g('prix_reference') !== '') { if (!showPrix) throw new Error('Vous n\'avez pas le droit de modifier les prix.'); const v = nombre(l.prix_reference, 'Prix de référence'); if (v !== '') set('prix_reference', 'Prix de référence', v); }
+          if (g('actif')) set('actif', 'Actif', oui(g('actif')));
+          res.changes = ch;
+          if (ch.length) { res.statut = 'MODIF'; modifies++; out.push(nx); } else { res.statut = 'INCHANGE'; inchanges++; }
+        } else {
+          if (!g('designation')) throw new Error('Désignation manquante.');
+          const c = findCat(g('categorie')); if (!c) throw new Error(g('categorie') ? 'Famille inconnue : ' + g('categorie') : 'Famille obligatoire pour créer un produit.');
+          const u = g('unite') ? findUnite(g('unite')) : findUnite('U'); if (!u) throw new Error('Unité inconnue : ' + g('unite'));
+          res.designation = g('designation');
+          const nv = { produit_id: 'PRD-' + pad_(idSeq + 1, 4), code: c.code + '-' + pad_((seq[c.categorie_id] || 0) + 1, 3), designation: g('designation'), designation_ar: g('designation_ar'), categorie_id: c.categorie_id,
+            sous_categorie: g('sous_categorie'), conservation: g('conservation'), unite: u.code, conditionnement: g('conditionnement'), grammage_ref_g: nombre(l.grammage_ref_g, 'Grammage (g)'),
+            prix_reference: showPrix ? nombre(l.prix_reference, 'Prix de référence') : '', actif: g('actif') ? oui(g('actif')) : true, seuil_alerte: nombre(l.seuil_alerte, 'Seuil d\'alerte'), qte_reappro: nombre(l.qte_reappro, 'Qté de réappro') };
+          if (!creer) { res.statut = 'NOUVEAU_IGNORE'; res.code = ''; ignores++; }
+          else { idSeq++; seq[c.categorie_id] = (seq[c.categorie_id] || 0) + 1; res.statut = 'NOUVEAU'; res.code = nv.code; nouveaux++; out.push(nv); parNom[catNorm_(nv.designation)] = [nv]; }
+        }
+      } catch (e) { res.statut = 'ERREUR'; res.erreur = e.message; erreurs++; }
+      sortie.push(res);
+    });
+    if (p.apply) {
+      if (erreurs) fail_(erreurs + ' ligne(s) en erreur : corrigez le fichier ou retirez ces lignes avant d\'appliquer.');
+      const maj = {}; out.forEach(function (o) { maj[o.produit_id] = o; });
+      const nouveauxObjs = out.filter(function (o) { return !tous.some(function (t) { return t.produit_id === o.produit_id; }); });
+      const modifsObjs = tous.map(function (t) { return maj[t.produit_id] || t; });
+      Db_.replace('Catalogue_Produits', function () { return true; }, modifsObjs.concat(nouveauxObjs));
+      audit_(s, 'IMPORT', 'Catalogue_Produits', '', { modifies: modifies, nouveaux: nouveaux });
+    }
+    return { applique: !!p.apply, resume: { modifies: modifies, nouveaux: nouveaux, inchanges: inchanges, erreurs: erreurs, nouveaux_ignores: ignores }, lignes: sortie.filter(function (x) { return x.statut !== 'INCHANGE'; }).slice(0, 600) };
   }
 };
 

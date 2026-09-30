@@ -542,4 +542,79 @@ async function attFormDownload(kind, d) {
     toast('PDF téléchargé : ' + name);
   } catch (err) { toast('Création du PDF impossible : ' + err.message, 'error'); }
 }
+
+// ───────────── Lecture de fichiers Excel (.xlsx) et CSV : import du catalogue ─────────────
+// Un .xlsx est une archive ZIP de fichiers XML : lecture sans librairie (décompression par le navigateur).
+async function zipInflate_(bytes, methode) {
+  if (methode === 0) return bytes;
+  if (typeof DecompressionStream === 'undefined') throw new Error('Ce navigateur ne sait pas lire les fichiers Excel : utilisez un navigateur récent (Chrome, Edge, Firefox, Safari) ou enregistrez le fichier en CSV.');
+  const flux = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(flux).arrayBuffer());
+}
+async function zipLire_(buf) {
+  const b = new Uint8Array(buf), dv = new DataView(buf); let e = -1;
+  for (let i = b.length - 22; i >= Math.max(0, b.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('Fichier illisible : ce n\'est pas un classeur Excel (.xlsx).');
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true); const out = {}, dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const meth = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const nom = dec.decode(b.subarray(p + 46, p + 46 + nl)), ln = dv.getUint16(lo + 26, true), lx = dv.getUint16(lo + 28, true), debut = lo + 30 + ln + lx;
+    out[nom] = { meth: meth, data: b.subarray(debut, debut + csz) };
+    p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+// Renvoie les lignes de la première feuille : tableau de tableaux de textes
+async function xlsxRead_(buf) {
+  const z = await zipLire_(buf), dec = new TextDecoder(), xml = async function (nom) { const f = z[nom]; return f ? new DOMParser().parseFromString(dec.decode(await zipInflate_(f.data, f.meth)), 'application/xml') : null; };
+  const partages = [], ss = await xml('xl/sharedStrings.xml');
+  if (ss) Array.prototype.forEach.call(ss.getElementsByTagName('si'), function (si) { partages.push(Array.prototype.map.call(si.getElementsByTagName('t'), function (t) { return t.textContent; }).join('')); });
+  let chemin = 'xl/worksheets/sheet1.xml';
+  const wb = await xml('xl/workbook.xml'), rels = await xml('xl/_rels/workbook.xml.rels');
+  if (wb && rels) {
+    const sh = wb.getElementsByTagName('sheet')[0], rid = sh && (sh.getAttribute('r:id') || sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+    Array.prototype.forEach.call(rels.getElementsByTagName('Relationship'), function (r) { if (r.getAttribute('Id') === rid) { const t = r.getAttribute('Target'); chemin = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t; } });
+  }
+  const sheet = await xml(chemin); if (!sheet) throw new Error('La première feuille du classeur est introuvable.');
+  const lignes = [];
+  Array.prototype.forEach.call(sheet.getElementsByTagName('row'), function (row) {
+    const r = Number(row.getAttribute('r')) - 1, cells = [];
+    Array.prototype.forEach.call(row.getElementsByTagName('c'), function (c) {
+      const ref = c.getAttribute('r') || '', m = /^([A-Z]+)/.exec(ref); if (!m) return;
+      let col = 0; for (let i = 0; i < m[1].length; i++) col = col * 26 + (m[1].charCodeAt(i) - 64); col--;
+      const t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0]; let val = '';
+      if (t === 's') val = v ? partages[Number(v.textContent)] || '' : '';
+      else if (t === 'inlineStr') val = Array.prototype.map.call(c.getElementsByTagName('t'), function (x) { return x.textContent; }).join('');
+      else if (v) val = v.textContent;
+      cells[col] = val;
+    });
+    lignes[r] = cells;
+  });
+  return Array.from(lignes, function (l) { return l ? Array.from(l, function (x) { return x == null ? '' : String(x); }) : []; });
+}
+// CSV : séparateur point-virgule ou virgule (détecté), guillemets, BOM
+function csvParse_(texte) {
+  texte = String(texte).replace(/^﻿/, '');
+  const premiere = texte.split(/\r?\n/)[0] || '', sep = (premiere.match(/;/g) || []).length >= (premiere.match(/,/g) || []).length ? ';' : ',';
+  const lignes = []; let cur = [], val = '', q = false;
+  for (let i = 0; i < texte.length; i++) {
+    const ch = texte[i];
+    if (q) { if (ch === '"') { if (texte[i + 1] === '"') { val += '"'; i++; } else q = false; } else val += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { cur.push(val); val = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && texte[i + 1] === '\n') i++; cur.push(val); val = ''; lignes.push(cur); cur = []; }
+    else val += ch;
+  }
+  if (val !== '' || cur.length) { cur.push(val); lignes.push(cur); }
+  return lignes;
+}
+async function tableFromFile(file) {
+  if (!file) throw new Error('Choisissez un fichier.');
+  if (file.size > 8 * 1024 * 1024) throw new Error('Fichier trop volumineux (8 Mo maximum).');
+  const nom = String(file.name).toLowerCase();
+  if (/\.xlsx$/.test(nom)) return xlsxRead_(await file.arrayBuffer());
+  if (/\.(csv|txt)$/.test(nom)) return csvParse_(await file.text());
+  throw new Error('Format non pris en charge : utilisez un fichier Excel (.xlsx) ou CSV.');
+}
 </script>

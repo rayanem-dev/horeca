@@ -59,6 +59,7 @@ const ACTIONS_ = {
   'bdd.restore':      { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.restore(s, p); } },
 
   'catalogue.list':   { module: 'CATALOGUE', level: 'view', fn: function (s) { return Catalogue_.list(s); } },
+  'catalogue.import': { module: 'CATALOGUE', level: 'view', fn: function (s, p) { return Catalogue_.import(s, p); } },
   'catalogue.save':   { module: 'CATALOGUE', level: 'edit', fn: function (s, p) { return Catalogue_.save(s, p); } },
 
   // Achats : les prix d'achat sont partout, donc VOIR_PRIX_ACHAT est exigé pour tout le module

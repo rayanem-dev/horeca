@@ -2,6 +2,9 @@
  * Setup.gs — Initialisation de la base. À exécuter UNE fois depuis l'éditeur : setup()
  * Crée les onglets (schéma complet, modules 1 à 5), les données de départ et le compte « admin ».
  */
+// Unités de gestion (code court, libellé) : celles des fiches d'inventaire et de commande de l'entreprise
+const UNITES_ = [['KG', 'Kilogramme'], ['G', 'Gramme'], ['L', 'Litre'], ['U', 'Unité'], ['BTE', 'Boîte'], ['PQT', 'Paquet'], ['CRT', 'Carton'],
+  ['BOT', 'Botte'], ['BID', 'Bidon'], ['FRD', 'Fardeau'], ['PLT', 'Plateau'], ['BAR', 'Barre'], ['BTL', 'Bouteille'], ['SAC', 'Sachet'], ['ROU', 'Rouleau']];
 const SCHEMA_ = {
   "Entreprise": 'ent_id,raison_sociale,raison_sociale_ar,adresse,telephone,fax,mobile,email,identifiant_fiscal,rc,article_imposition,devise,logo_file_id,entete_document,updated_at',
   "Parametres": 'cle,valeur,type,groupe,libelle',
@@ -16,7 +19,7 @@ const SCHEMA_ = {
   "Audit_Log": 'log_id,ts,user_id,action,entite,entite_id,detail',
   "Categories": 'categorie_id,code,libelle,groupe_cout,ordre,actif',
   "Unites": 'code,libelle',
-  "Catalogue_Produits": 'produit_id,code,designation,categorie_id,sous_categorie,conservation,unite,conditionnement,grammage_ref_g,prix_reference,actif,seuil_alerte,qte_reappro',
+  "Catalogue_Produits": 'produit_id,code,designation,categorie_id,sous_categorie,conservation,unite,conditionnement,grammage_ref_g,prix_reference,actif,seuil_alerte,qte_reappro,designation_ar',
   "Fournisseurs": 'fournisseur_id,nom,contact,telephone,adresse,delai_paiement_j,actif',
   "Achats": 'achat_id,date,fournisseur_id,num_document,type_achat,site_id,total,statut_reglement,created_by',
   "Achats_Lignes": 'ligne_id,achat_id,produit_id,quantite,prix_achat_reel,montant',
@@ -157,8 +160,7 @@ function setup() {
     { categorie_id: 'BOI', code: 'BOI', libelle: 'Boissons', groupe_cout: 'BOISSONS', ordre: 5, actif: true },
     { categorie_id: 'PDE', code: 'PDE', libelle: 'Produits dépensables & entretien', groupe_cout: 'PDE', ordre: 6, actif: true }
   ]);
-  seedIfEmpty_('Unites', [['KG', 'Kilogramme'], ['G', 'Gramme'], ['L', 'Litre'], ['U', 'Unité'], ['BTE', 'Boîte'], ['PQT', 'Paquet'], ['CRT', 'Carton']]
-    .map(function (u) { return { code: u[0], libelle: u[1] }; }));
+  seedIfEmpty_('Unites', UNITES_.map(function (u) { return { code: u[0], libelle: u[1] }; }));
   seedIfEmpty_('Types_Repas', [['PDJ', 'Petit-déjeuner'], ['DEJ', 'Déjeuner'], ['DIN', 'Dîner (+ repas emporté)'], ['GOU', 'Goûter'],
     ['FTOUR', 'F\'tour'], ['CC', 'Casse-croûte'], ['SHOUR', 'S\'hour'], ['AUT', 'Autres'], ['SAND', 'Sandwich'], ['COL', 'Collation'], ['FERIE', 'Spécial jours fériés (amélioré)']]
     .map(function (t, i) { return { code: t[0], libelle: t[1], coeff_hj: 1, ordre: i + 1, actif: true }; }));
@@ -306,6 +308,13 @@ function migrateV8() {
     ['RECETTES', 'MENUS'].forEach(function (c) { if (d.edit.indexOf(c) >= 0) ensurePerm_(u.user_id, c, true); else if (d.view.indexOf(c) >= 0) ensurePerm_(u.user_id, c, false); });
   });
   Logger.log('Migration v8 terminée : recettes, menus, bons de sortie, effectifs par client, rôle Chef cuisinier.');
+}
+
+// Migration v9 : catalogue avec nom en arabe, unités des fiches d'inventaire, import et export Excel réservés à la Cellule Opération, au DAF et au Gérant.
+// À exécuter une fois ; sans effet si relancée. Pour fusionner votre liste : Catalogue → Importer Excel avec Catalogue_Mise_a_jour.xlsx.
+function migrateV9() {
+  ensureCatalogue_();
+  Logger.log('Migration v9 terminée : ' + Db_.all('Unites').length + ' unités, colonne designation_ar ajoutée au catalogue.');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

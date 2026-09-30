@@ -1,220 +1,280 @@
-produit_id,code,designation,categorie_id,sous_categorie,conservation,unite,conditionnement,grammage_ref_g,prix_reference,actif
-PRD-0001,VP-001,AGNEAU FRAIS,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0002,VP-002,AGNEAU CONGELE,VP,Viandes,Surgelé,KG,,,,TRUE
-PRD-0003,VP-003,BOEUF FRAIS,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0004,VP-004,DINDE,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0005,VP-005,ENTRECOTE,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0006,VP-006,FAUT FILET,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0007,VP-007,FOIE ET CŒUR,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0008,VP-008,JARRET,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0009,VP-009,MERGUEZ,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0010,VP-010,POULET,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0011,VP-011,RUMSTECK,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0012,VP-012,SEMELLE,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0013,VP-013,TENDE DE TRANCHE,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0014,VP-014,TRANCHE GRASSE,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0015,VP-015,VEAUX FRAIX,VP,Viandes,Frais,KG,,,,TRUE
-PRD-0016,VP-016,VEAUX CONGELE,VP,Viandes,Surgelé,KG,,,,TRUE
-PRD-0017,VP-017,PRODUIT POISSON,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0018,VP-018,crevette,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0019,VP-019,CALAMAR,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0020,VP-020,ESPADON,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0021,VP-021,FILET DE MERLAN,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0022,VP-022,MEDAILLON DE POISSON,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0023,VP-023,MELANGE PAELLA,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0024,VP-024,MERLAN,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0025,VP-025,FILET SOLE,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0026,VP-026,THON EN TRANCHE,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0027,VP-027,ROUGET,VP,Poissons,Frais,KG,,,,TRUE
-PRD-0028,FL-001,AIL,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0029,FL-002,ARTICHAUT,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0030,FL-003,BETERAVE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0031,FL-004,BLET,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0032,FL-005,CELERIE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0033,FL-006,CAROTTES,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0034,FL-007,CHOUX FLEUR,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0035,FL-008,CHOUX ROUGE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0036,FL-009,CHOUX VERT,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0037,FL-010,CONCOMBRE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0038,FL-011,CORIANDRE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0039,FL-012,COURGE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0040,FL-013,COURGETTE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0041,FL-014,CRESSON,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0042,FL-015,FEVES VERTES,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0043,FL-016,HARICOT VET,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0044,FL-017,LAURIER,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0045,FL-018,MANTHE FRAICHE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0046,FL-019,NAVET,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0047,FL-020,OIGNONS SECS,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0048,FL-021,OIGNONS VERT,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0049,FL-022,PETIT POIS,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0050,FL-023,PERSIL,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0051,FL-024,PIMENT VERT,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0052,FL-025,POMME DE TERRE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0053,FL-026,POIVRON,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0054,FL-027,POTIRON,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0055,FL-028,SALADE VERTE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0056,FL-029,TOMATE FRAICHE,FL,Légumes,Frais,KG,,,,TRUE
-PRD-0057,FL-030,ABRICOT,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0058,FL-031,CERISES,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0059,FL-032,FRAISES,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0060,FL-033,GRENADES,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0061,FL-034,KIWI,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0062,FL-035,MANDARINE,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0063,FL-036,MELON,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0064,FL-037,NACTARINE,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0065,FL-038,NEFLES,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0066,FL-039,PASTEQUE,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0067,FL-040,PECHES,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0068,FL-041,POMME FRUITS,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0069,FL-042,POIRE,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0070,FL-043,PRUNES,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0071,FL-044,RAISINS,FL,Fruits,Frais,KG,,,,TRUE
-PRD-0072,AG-001,Amande,AG,,Sec,KG,,,,TRUE
-PRD-0073,AG-002,Arachide,AG,,Sec,KG,,,,TRUE
-PRD-0074,AG-003,Améliorant,AG,,Sec,KG,,,,TRUE
-PRD-0075,AG-004,Ananas,AG,,Sec,KG,,,,TRUE
-PRD-0076,AG-005,Anchois,AG,,Sec,KG,,,,TRUE
-PRD-0077,AG-006,Bicarbonate,AG,,Sec,KG,,,,TRUE
-PRD-0078,AG-007,Biscuit Sec,AG,,Sec,KG,,,,TRUE
-PRD-0079,AG-008,Biscuit Choco,AG,,Sec,KG,,,,TRUE
-PRD-0080,AG-009,Biscuit Pique-nique,AG,,Sec,KG,,,,TRUE
-PRD-0081,AG-010,Biscuit Régal,AG,,Sec,KG,,,,TRUE
-PRD-0082,AG-011,Cacao,AG,,Sec,KG,,,,TRUE
-PRD-0083,AG-012,Café Moulu,AG,,Sec,KG,,,,TRUE
-PRD-0084,AG-013,Câpres,AG,,Sec,KG,,,,TRUE
-PRD-0085,AG-014,Champignons,AG,,Sec,KG,,,,TRUE
-PRD-0086,AG-015,Chocolat Tablette,AG,,Sec,KG,,,,TRUE
-PRD-0087,AG-016,Chocolat Poudre,AG,,Sec,KG,,,,TRUE
-PRD-0088,AG-017,Confiture 4/4,AG,,Sec,KG,4/4,,,TRUE
-PRD-0089,AG-018,Coquillette,AG,,Sec,KG,,,,TRUE
-PRD-0090,AG-019,Cornichons,AG,,Sec,KG,,,,TRUE
-PRD-0091,AG-020,Couscous,AG,,Sec,KG,,,,TRUE
-PRD-0092,AG-021,Cumin,AG,,Sec,KG,,,,TRUE
-PRD-0093,AG-022,Eau de Fleur,AG,,Sec,KG,,,,TRUE
-PRD-0094,AG-023,Farine,AG,,Sec,KG,,,,TRUE
-PRD-0095,AG-024,Flan,AG,,Sec,KG,,,,TRUE
-PRD-0096,AG-025,Fondant,AG,,Sec,KG,,,,TRUE
-PRD-0097,AG-026,Frik,AG,,Sec,KG,,,,TRUE
-PRD-0098,AG-027,Haricot Vert 4/4,AG,,Sec,KG,4/4,,,TRUE
-PRD-0099,AG-028,Haricot blanc,AG,,Sec,KG,,,,TRUE
-PRD-0100,AG-029,Harissa ½,AG,,Sec,KG,,,,TRUE
-PRD-0101,AG-030,Huile 5l,AG,,Sec,KG,5l,,,TRUE
-PRD-0102,AG-031,Huile d’olive 1l,AG,,Sec,KG,1l,,,TRUE
-PRD-0103,AG-032,Lahda,AG,,Sec,KG,,,,TRUE
-PRD-0104,AG-033,Lentille,AG,,Sec,KG,,,,TRUE
-PRD-0105,AG-034,Levure boulangerie,AG,,Sec,KG,,,,TRUE
-PRD-0106,AG-035,Levure chimique,AG,,Sec,KG,,,,TRUE
-PRD-0107,AG-036,Macédoine 4/4,AG,,Sec,KG,4/4,,,TRUE
-PRD-0108,AG-037,Maïs,AG,,Sec,KG,,,,TRUE
-PRD-0109,AG-038,Miel,AG,,Sec,KG,,,,TRUE
-PRD-0110,AG-039,Moutarde,AG,,Sec,KG,,,,TRUE
-PRD-0111,AG-040,Nappage,AG,,Sec,KG,,,,TRUE
-PRD-0112,AG-041,Nescafé,AG,,Sec,KG,,,,TRUE
-PRD-0113,AG-042,Olive noire,AG,,Sec,KG,,,,TRUE
-PRD-0114,AG-043,Olive dénoyaute,AG,,Sec,KG,,,,TRUE
-PRD-0115,AG-044,Cannelle,AG,,Sec,KG,,,,TRUE
-PRD-0116,AG-045,Carvi,AG,,Sec,KG,,,,TRUE
-PRD-0117,AG-046,Cocktail de fruit,AG,,Sec,KG,,,,TRUE
-PRD-0118,AG-047,Corné Flex,AG,,Sec,KG,,,,TRUE
-PRD-0119,AG-048,Maizina,AG,,Sec,KG,,,,TRUE
-PRD-0120,AG-049,Noix de muscade,AG,,Sec,KG,,,,TRUE
-PRD-0121,AG-050,Olive verte,AG,,Sec,KG,,,,TRUE
-PRD-0122,AG-051,Pâte a glacer,AG,,Sec,KG,,,,TRUE
-PRD-0123,AG-052,Pâte d’amande,AG,,Sec,KG,,,,TRUE
-PRD-0124,AG-053,Petit pois 4/4,AG,,Sec,KG,4/4,,,TRUE
-PRD-0125,AG-054,Pois chiche,AG,,Sec,KG,,,,TRUE
-PRD-0126,AG-055,Poivre rouge moulu,AG,,Sec,KG,,,,TRUE
-PRD-0127,AG-056,Raisin sec,AG,,Sec,KG,,,,TRUE
-PRD-0128,AG-057,Ras el hanout,AG,,Sec,KG,,,,TRUE
-PRD-0129,AG-058,Riz,AG,,Sec,KG,,,,TRUE
-PRD-0130,AG-059,Safran,AG,,Sec,KG,,,,TRUE
-PRD-0131,AG-060,Sardine 1/6,AG,,Sec,KG,1/6,,,TRUE
-PRD-0132,AG-061,Sardine 4/4,AG,,Sec,KG,4/4,,,TRUE
-PRD-0133,AG-062,Sel de Cuisine,AG,,Sec,KG,,,,TRUE
-PRD-0134,AG-063,Sel de Table,AG,,Sec,KG,,,,TRUE
-PRD-0135,AG-064,Sel de Table Fin,AG,,Sec,KG,,,,TRUE
-PRD-0136,AG-065,Spaghettis,AG,,Sec,KG,,,,TRUE
-PRD-0137,AG-066,Sucre Morceau,AG,,Sec,KG,,,,TRUE
-PRD-0138,AG-067,Sucre Cristallise,AG,,Sec,KG,,,,TRUE
-PRD-0139,AG-068,Sucre Glace,AG,,Sec,KG,,,,TRUE
-PRD-0140,AG-069,Sucre Vanille,AG,,Sec,KG,,,,TRUE
-PRD-0141,AG-070,Thé Vert,AG,,Sec,KG,,,,TRUE
-PRD-0142,AG-071,Thé Vert Cond,AG,,Sec,KG,,,,TRUE
-PRD-0143,AG-072,Thon 1/6,AG,,Sec,KG,1/6,,,TRUE
-PRD-0144,AG-073,Thon 4/4,AG,,Sec,KG,4/4,,,TRUE
-PRD-0145,AG-074,Tomate 4/4,AG,,Sec,KG,4/4,,,TRUE
-PRD-0146,AG-075,Vermicelle,AG,,Sec,KG,,,,TRUE
-PRD-0147,AG-076,Vermicelle Pâtisserie,AG,,Sec,KG,,,,TRUE
-PRD-0148,AG-077,Vinaigre,AG,,Sec,KG,,,,TRUE
-PRD-0149,BOF-001,Beurre mono,BOF,,Frais,U,,,,TRUE
-PRD-0150,BOF-002,Beurre star 200 g,BOF,,Frais,U,200 g,,,TRUE
-PRD-0151,BOF-003,camembert,BOF,,Frais,U,,,,TRUE
-PRD-0152,BOF-004,creme dessert,BOF,,Frais,U,,,,TRUE
-PRD-0153,BOF-005,flan caramel,BOF,,Frais,U,,,,TRUE
-PRD-0154,BOF-006,fromage fondu,BOF,,Frais,U,,,,TRUE
-PRD-0155,BOF-007,fromage gouda,BOF,,Frais,U,,,,TRUE
-PRD-0156,BOF-008,Fromage gruyere,BOF,,Frais,U,,,,TRUE
-PRD-0157,BOF-009,fromage regime,BOF,,Frais,U,,,,TRUE
-PRD-0158,BOF-010,Fromage rouge,BOF,,Frais,U,,,,TRUE
-PRD-0159,BOF-011,Fromage *16,BOF,,Frais,U,,,,TRUE
-PRD-0160,BOF-012,margarine feuilletage,BOF,,Frais,U,,,,TRUE
-PRD-0161,BOF-013,mayonnaise,BOF,,Frais,U,,,,TRUE
-PRD-0162,BOF-014,mayonnaise mono,BOF,,Frais,U,,,,TRUE
-PRD-0163,BOF-015,œuf,BOF,,Frais,U,,,,TRUE
-PRD-0164,BOI-001,Jus 1/6,BOI,,Ambiant,U,1/6,,,TRUE
-PRD-0165,BOI-002,Jus 5/5,BOI,,Ambiant,U,5/5,,,TRUE
-PRD-0166,BOI-003,Jus titra brik,BOI,,Ambiant,U,,,,TRUE
-PRD-0167,BOI-004,Cannette 33 cl.,BOI,,Ambiant,U,33 cl,,,TRUE
-PRD-0168,BOI-005,Cannette light,BOI,,Ambiant,U,,,,TRUE
-PRD-0169,BOI-006,Soda 33cl.,BOI,,Ambiant,U,33cl,,,TRUE
-PRD-0170,BOI-007,"EMA 0,50 cl.",BOI,,Ambiant,U,"0,50 cl",,,TRUE
-PRD-0171,BOI-008,"EMA 1,5 cl.",BOI,,Ambiant,U,"1,5 cl",,,TRUE
-PRD-0172,BOI-009,Eau potable,BOI,,Ambiant,U,,,,TRUE
-PRD-0173,BOI-010,Fanta 1l,BOI,,Ambiant,U,1l,,,TRUE
-PRD-0174,BOI-011,Lait frais,BOI,,Ambiant,U,,,,TRUE
-PRD-0175,BOI-012,"Fanta 1,5l",BOI,,Ambiant,U,"1,5l",,,TRUE
-PRD-0176,BOI-013,"Orangina 1,5l",BOI,,Ambiant,U,"1,5l",,,TRUE
-PRD-0177,BOI-014,Pepsi cola 1l,BOI,,Ambiant,U,1l,,,TRUE
-PRD-0178,BOI-015,Sprit 1l,BOI,,Ambiant,U,1l,,,TRUE
-PRD-0179,BOI-016,Sirop,BOI,,Ambiant,U,,,,TRUE
-PRD-0180,PDE-001,Balai cantonnier,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0181,PDE-002,Bloc désodorisant,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0182,PDE-003,Balai,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0183,PDE-004,brosse métallique,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0184,PDE-005,Brosse toilette,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0185,PDE-006,Bougie,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0186,PDE-007,Cire meuble,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0187,PDE-008,chamoisine,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0188,PDE-009,Cure dent,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0189,PDE-010,désodorisant flacon,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0190,PDE-011,décape four,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0191,PDE-012,éponges,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0192,PDE-013,Esprit de sel,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0193,PDE-014,Frottoirs,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0194,PDE-015,grésil,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0195,PDE-016,Insecticide moubyde,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0196,PDE-017,Isis liquide,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0197,PDE-018,Isis poudre,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0198,PDE-019,Javel,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0199,PDE-020,lavette métallique,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0200,PDE-021,lave-glace,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0201,PDE-022,Manches à balai,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0202,PDE-023,nada,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0203,PDE-024,film PM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0204,PDE-025,Film GM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0205,PDE-026,Goblet PM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0206,PDE-027,Goblet GM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0207,PDE-028,papier hygiénique,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0208,PDE-029,papier nappe,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0209,PDE-030,papier aluminium GM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0210,PDE-031,Papier aluminium PM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0211,PDE-032,Pelle métallique,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0212,PDE-033,serviette en papier,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0213,PDE-034,Serpillière,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0214,PDE-035,sanibon,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0215,PDE-036,savonnette,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0216,PDE-037,sacs poubelle GM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0217,PDE-038,sacs poubelle PM,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0218,PDE-039,sacs bretelle,PDE,,Non alimentaire,U,,,,TRUE
-PRD-0219,PDE-040,teldj,PDE,,Non alimentaire,U,,,,TRUE
+produit_id,code,designation,categorie_id,sous_categorie,conservation,unite,conditionnement,grammage_ref_g,prix_reference,actif,seuil_alerte,qte_reappro,designation_ar
+PRD-0001,VP-001,AGNEAU FRAIS,VP,Viandes,Frais,KG,,,,TRUE,,,لحم خروف طازج
+PRD-0002,VP-002,AGNEAU CONGELE,VP,Viandes,Surgelé,KG,,,,TRUE,,,لحم خروف مجمد
+PRD-0003,VP-003,BOEUF FRAIS,VP,Viandes,Frais,KG,,,,TRUE,,,لحم بقر طازج
+PRD-0004,VP-004,DINDE,VP,Viandes,Frais,KG,,,,TRUE,,,ديك رومي
+PRD-0005,VP-005,ENTRECOTE,VP,Viandes,Frais,KG,,,,TRUE,,,أنتريكوت
+PRD-0006,VP-006,FAUT FILET,VP,Viandes,Frais,KG,,,,TRUE,,,فوفيليه (لحم بقري)
+PRD-0007,VP-007,FOIE ET CŒUR,VP,Viandes,Frais,KG,,,,TRUE,,,كبد وقلب
+PRD-0008,VP-008,JARRET,VP,Viandes,Frais,KG,,,,TRUE,,,موزة (ساق)
+PRD-0009,VP-009,MERGUEZ,VP,Viandes,Frais,KG,,,,TRUE,,,مرقاز
+PRD-0010,VP-010,POULET,VP,Viandes,Frais,KG,,,,TRUE,,,دجاج
+PRD-0011,VP-011,RUMSTECK,VP,Viandes,Frais,KG,,,,TRUE,,,روم ستيك
+PRD-0012,VP-012,SEMELLE,VP,Viandes,Frais,KG,,,,TRUE,,,
+PRD-0013,VP-013,TENDE DE TRANCHE,VP,Viandes,Frais,KG,,,,TRUE,,,
+PRD-0014,VP-014,TRANCHE GRASSE,VP,Viandes,Frais,KG,,,,TRUE,,,
+PRD-0015,VP-015,VEAUX FRAIX,VP,Viandes,Frais,KG,,,,TRUE,,,لحم عجل طازج
+PRD-0016,VP-016,VEAUX CONGELE,VP,Viandes,Surgelé,KG,,,,TRUE,,,لحم عجل مجمد
+PRD-0017,VP-017,PRODUIT POISSON,VP,Poissons,Frais,KG,,,,TRUE,,,منتوج السمك
+PRD-0018,VP-018,crevette,VP,Poissons,Frais,KG,,,,TRUE,,,قمرون (جمبري)
+PRD-0019,VP-019,CALAMAR,VP,Poissons,Frais,KG,,,,TRUE,,,كالمار (حبار)
+PRD-0020,VP-020,ESPADON,VP,Poissons,Frais,KG,,,,TRUE,,,سمك أبو سيف
+PRD-0021,VP-021,FILET DE MERLAN,VP,Poissons,Frais,KG,,,,TRUE,,,فيليه مرلان
+PRD-0022,VP-022,MEDAILLON DE POISSON,VP,Poissons,Frais,KG,,,,TRUE,,,ميداليون سمك
+PRD-0023,VP-023,MELANGE PAELLA,VP,Poissons,Frais,KG,,,,TRUE,,,خليط باييا
+PRD-0024,VP-024,MERLAN,VP,Poissons,Frais,KG,,,,TRUE,,,مرلان
+PRD-0025,VP-025,FILET SOLE,VP,Poissons,Frais,KG,,,,TRUE,,,فيليه سمك موسى
+PRD-0026,VP-026,THON EN TRANCHE,VP,Poissons,Frais,KG,,,,TRUE,,,شرائح تونة
+PRD-0027,VP-027,ROUGET,VP,Poissons,Frais,KG,,,,TRUE,,,سلطان إبراهيم
+PRD-0028,FL-001,AIL,FL,Légumes,Frais,KG,,,,TRUE,,,ثوم
+PRD-0029,FL-002,ARTICHAUT,FL,Légumes,Frais,KG,,,,TRUE,,,قرنون
+PRD-0030,FL-003,BETERAVE,FL,Légumes,Frais,KG,,,,TRUE,,,شمندر
+PRD-0031,FL-004,BLET,FL,Légumes,Frais,KG,,,,TRUE,,,سلق
+PRD-0032,FL-005,CELERIE,FL,Légumes,Frais,BOT,,,,TRUE,,,كرفس
+PRD-0033,FL-006,CAROTTES,FL,Légumes,Frais,KG,,,,TRUE,,,جزر
+PRD-0034,FL-007,CHOUX FLEUR,FL,Légumes,Frais,KG,,,,TRUE,,,قرنبيط
+PRD-0035,FL-008,CHOUX ROUGE,FL,Légumes,Frais,KG,,,,TRUE,,,ملفوف أحمر
+PRD-0036,FL-009,CHOUX VERT,FL,Légumes,Frais,KG,,,,TRUE,,,ملفوف أخضر
+PRD-0037,FL-010,CONCOMBRE,FL,Légumes,Frais,KG,,,,TRUE,,,خيار
+PRD-0038,FL-011,CORIANDRE,FL,Légumes,Frais,BOT,,,,TRUE,,,كسبرة
+PRD-0039,FL-012,COURGE,FL,Légumes,Frais,KG,,,,TRUE,,,قرع
+PRD-0040,FL-013,COURGETTE,FL,Légumes,Frais,KG,,,,TRUE,,,قرعة
+PRD-0041,FL-014,CRESSON,FL,Légumes,Frais,KG,,,,TRUE,,,جرجير الماء
+PRD-0042,FL-015,FEVES VERTES,FL,Légumes,Frais,KG,,,,TRUE,,,فول أخضر
+PRD-0043,FL-016,HARICOT VET,FL,Légumes,Frais,KG,,,,TRUE,,,لوبيا خضراء
+PRD-0044,FL-017,LAURIER,FL,Légumes,Frais,BOT,,,,TRUE,,,رند
+PRD-0045,FL-018,MANTHE FRAICHE,FL,Légumes,Frais,BOT,,,,TRUE,,,نعناع
+PRD-0046,FL-019,NAVET,FL,Légumes,Frais,KG,,,,TRUE,,,لفت
+PRD-0047,FL-020,OIGNONS SECS,FL,Légumes,Frais,KG,,,,TRUE,,,بصل
+PRD-0048,FL-021,OIGNONS VERT,FL,Légumes,Frais,KG,,,,TRUE,,,بصل أخضر
+PRD-0049,FL-022,PETIT POIS,FL,Légumes,Frais,KG,,,,TRUE,,,جلبانة
+PRD-0050,FL-023,PERSIL,FL,Légumes,Frais,BOT,,,,TRUE,,,بقدونس
+PRD-0051,FL-024,PIMENT VERT,FL,Légumes,Frais,KG,,,,TRUE,,,فلفل حار
+PRD-0052,FL-025,POMME DE TERRE,FL,Légumes,Frais,KG,,,,TRUE,,,بطاطا
+PRD-0053,FL-026,POIVRON,FL,Légumes,Frais,KG,,,,TRUE,,,فلفل حلو
+PRD-0054,FL-027,POTIRON,FL,Légumes,Frais,KG,,,,TRUE,,,يقطين (قرع أحمر)
+PRD-0055,FL-028,SALADE VERTE,FL,Légumes,Frais,KG,,,,TRUE,,,سلاطة
+PRD-0056,FL-029,TOMATE FRAICHE,FL,Légumes,Frais,KG,,,,TRUE,,,طماطم طازجة
+PRD-0057,FL-030,ABRICOT,FL,Fruits,Frais,KG,,,,TRUE,,,مشمش
+PRD-0058,FL-031,CERISES,FL,Fruits,Frais,KG,,,,TRUE,,,كرز
+PRD-0059,FL-032,FRAISES,FL,Fruits,Frais,KG,,,,TRUE,,,فراولة
+PRD-0060,FL-033,GRENADES,FL,Fruits,Frais,KG,,,,TRUE,,,رمان
+PRD-0061,FL-034,KIWI,FL,Fruits,Frais,KG,,,,TRUE,,,كيوي
+PRD-0062,FL-035,MANDARINE,FL,Fruits,Frais,KG,,,,TRUE,,,مندرين
+PRD-0063,FL-036,MELON,FL,Fruits,Frais,KG,,,,TRUE,,,بطيخ
+PRD-0064,FL-037,NACTARINE,FL,Fruits,Frais,KG,,,,TRUE,,,نكتارين
+PRD-0065,FL-038,NEFLES,FL,Fruits,Frais,KG,,,,TRUE,,,المشملة
+PRD-0066,FL-039,PASTEQUE,FL,Fruits,Frais,KG,,,,TRUE,,,دلاع
+PRD-0067,FL-040,PECHES,FL,Fruits,Frais,KG,,,,TRUE,,,خوخ
+PRD-0068,FL-041,POMME FRUITS,FL,Fruits,Frais,KG,,,,TRUE,,,تفاح
+PRD-0069,FL-042,POIRE,FL,Fruits,Frais,KG,,,,TRUE,,,إجاص
+PRD-0070,FL-043,PRUNES,FL,Fruits,Frais,KG,,,,TRUE,,,برقوق
+PRD-0071,FL-044,RAISINS,FL,Fruits,Frais,KG,,,,TRUE,,,عنب
+PRD-0072,AG-001,Amande,AG,Fruits à coque,Sec,KG,,,,TRUE,,,لوز
+PRD-0073,AG-002,Arachide,AG,,Sec,KG,,,,TRUE,,,فول سوداني
+PRD-0074,AG-003,Améliorant,AG,,Sec,KG,,,,TRUE,,,محسّن العجين
+PRD-0075,AG-004,Ananas,AG,,Sec,KG,,,,TRUE,,,أناناس معلب
+PRD-0076,AG-005,Anchois,AG,,Sec,KG,,,,TRUE,,,أنشوجة
+PRD-0077,AG-006,Bicarbonate,AG,,Sec,KG,,,,TRUE,,,بيكربونات الصوديوم
+PRD-0078,AG-007,Biscuit Sec,AG,,Sec,KG,,,,TRUE,,,بسكويت جاف
+PRD-0079,AG-008,Biscuit Choco,AG,,Sec,KG,,,,TRUE,,,بسكويت بالشوكولاتة
+PRD-0080,AG-009,Biscuit Pique-nique,AG,,Sec,KG,,,,TRUE,,,بسكويت بيكنيك
+PRD-0081,AG-010,Biscuit Régal,AG,,Sec,KG,,,,TRUE,,,بسكويت ريغال
+PRD-0082,AG-011,Cacao,AG,,Sec,KG,,,,TRUE,,,كاكاو
+PRD-0083,AG-012,Café Moulu,AG,,Sec,KG,,,,TRUE,,,قهوة
+PRD-0084,AG-013,Câpres,AG,,Sec,KG,,,,TRUE,,,قبار
+PRD-0085,AG-014,Champignons,AG,,Sec,KG,,,,TRUE,,,فطر
+PRD-0086,AG-015,Chocolat Tablette,AG,,Sec,KG,,,,TRUE,,,شوكولاتة ألواح
+PRD-0087,AG-016,Chocolat Poudre,AG,,Sec,KG,,,,TRUE,,,شوكولاتة مسحوق
+PRD-0088,AG-017,Confiture 4/4,AG,,Sec,U,4/4,,,TRUE,,,مربى
+PRD-0089,AG-018,Coquillette,AG,,Sec,KG,,,,TRUE,,,معكرونة صدفية
+PRD-0090,AG-019,Cornichons,AG,,Sec,L,,,,TRUE,,,كورنيشون مخلل الخيار
+PRD-0091,AG-020,Couscous,AG,,Sec,KG,,,,TRUE,,,كسكس
+PRD-0092,AG-021,Cumin,AG,,Sec,KG,,,,TRUE,,,كمون
+PRD-0093,AG-022,Eau de Fleur,AG,,Sec,KG,,,,TRUE,,,ماء الزهر
+PRD-0094,AG-023,Farine,AG,,Sec,CRT,,,,TRUE,,,فرينة
+PRD-0095,AG-024,Flan,AG,,Sec,KG,,,,TRUE,,,فلان
+PRD-0096,AG-025,Fondant,AG,,Sec,KG,,,,TRUE,,,فوندان
+PRD-0097,AG-026,Frik,AG,,Sec,KG,,,,TRUE,,,فريك
+PRD-0098,AG-027,Haricot Vert 4/4,AG,,Sec,KG,4/4,,,TRUE,,,لوبيا خضراء معلبة
+PRD-0099,AG-028,Haricot blanc,AG,,Sec,KG,,,,TRUE,,,لوبيا بيضاء
+PRD-0100,AG-029,Harissa ½,AG,,Sec,KG,,,,TRUE,,,هريسة
+PRD-0101,AG-030,Huile 5l,AG,,Sec,BID,5 L,,,TRUE,,,زيت المائدة
+PRD-0102,AG-031,Huile d’olive 1l,AG,,Sec,L,1 L,,,TRUE,,,زيت الزيتون
+PRD-0103,AG-032,Lahda,AG,,Sec,KG,,,,TRUE,,,
+PRD-0104,AG-033,Lentille,AG,,Sec,KG,,,,TRUE,,,عدس
+PRD-0105,AG-034,Levure boulangerie,AG,,Sec,KG,,,,TRUE,,,خميرة الخبز
+PRD-0106,AG-035,Levure chimique,AG,,Sec,FRD,,,,TRUE,,,خميرة كيميائية
+PRD-0107,AG-036,Macédoine 4/4,AG,,Sec,KG,4/4,,,TRUE,,,مكدونيا (خضر مشكلة معلبة)
+PRD-0108,AG-037,Maïs,AG,,Sec,BTE,,,,TRUE,,,ذرة
+PRD-0109,AG-038,Miel,AG,,Sec,KG,,,,TRUE,,,عسل
+PRD-0110,AG-039,Moutarde,AG,,Sec,BTE,,,,TRUE,,,خردل
+PRD-0111,AG-040,Nappage,AG,,Sec,KG,,,,TRUE,,,نابّاج (طلاء الحلويات)
+PRD-0112,AG-041,Nescafé,AG,,Sec,KG,,,,TRUE,,,نسكافيه
+PRD-0113,AG-042,Olive noire,AG,,Sec,KG,,,,TRUE,,,زيتون أسود
+PRD-0114,AG-043,Olive dénoyaute,AG,,Sec,BID,,,,TRUE,,,زيتون منزوع النوى
+PRD-0115,AG-044,Cannelle,AG,,Sec,KG,,,,TRUE,,,قرفة
+PRD-0116,AG-045,Carvi,AG,,Sec,KG,,,,TRUE,,,كراوية
+PRD-0117,AG-046,Cocktail de fruit,AG,,Sec,KG,,,,TRUE,,,كوكتيل فواكه
+PRD-0118,AG-047,Corné Flex,AG,,Sec,KG,,,,TRUE,,,
+PRD-0119,AG-048,Maizina,AG,,Sec,KG,,,,TRUE,,,مايزينا (نشا الذرة)
+PRD-0120,AG-049,Noix de muscade,AG,,Sec,KG,,,,TRUE,,,جوزة الطيب
+PRD-0121,AG-050,Olive verte,AG,,Sec,KG,,,,TRUE,,,زيتون أخضر
+PRD-0122,AG-051,Pâte a glacer,AG,,Sec,KG,,,,TRUE,,,عجينة التزيين
+PRD-0123,AG-052,Pâte d’amande,AG,,Sec,KG,,,,TRUE,,,عجينة اللوز
+PRD-0124,AG-053,Petit pois 4/4,AG,,Sec,KG,4/4,,,TRUE,,,جلبانة معلبة
+PRD-0125,AG-054,Pois chiche,AG,,Sec,BID,,,,TRUE,,,حمص
+PRD-0126,AG-055,Poivre rouge moulu,AG,,Sec,KG,,,,TRUE,,,فلفل أحمر مطحون
+PRD-0127,AG-056,Raisin sec,AG,Fruits secs,Sec,KG,,,,TRUE,,,زبيب
+PRD-0128,AG-057,Ras el hanout,AG,,Sec,KG,,,,TRUE,,,رأس الحانوت
+PRD-0129,AG-058,Riz,AG,,Sec,KG,,,,TRUE,,,أرز
+PRD-0130,AG-059,Safran,AG,,Sec,KG,,,,TRUE,,,زعفران
+PRD-0131,AG-060,Sardine 1/6,AG,,Sec,KG,1/6,,,TRUE,,,سردين
+PRD-0132,AG-061,Sardine 4/4,AG,,Sec,KG,4/4,,,TRUE,,,سردين
+PRD-0133,AG-062,Sel de Cuisine,AG,,Sec,CRT,,,,TRUE,,,ملح الطعام
+PRD-0134,AG-063,Sel de Table,AG,,Sec,KG,,,,TRUE,,,ملح المائدة
+PRD-0135,AG-064,Sel de Table Fin,AG,,Sec,KG,,,,TRUE,,,ملح المائدة ناعم
+PRD-0136,AG-065,Spaghettis,AG,,Sec,KG,,,,TRUE,,,سباغيتي
+PRD-0137,AG-066,Sucre Morceau,AG,,Sec,KG,,,,TRUE,,,سكر مكعبات
+PRD-0138,AG-067,Sucre Cristallise,AG,,Sec,KG,,,,TRUE,,,سكر
+PRD-0139,AG-068,Sucre Glace,AG,,Sec,KG,,,,TRUE,,,سكر ناعم
+PRD-0140,AG-069,Sucre Vanille,AG,,Sec,KG,,,,TRUE,,,سكر بالفانيلا
+PRD-0141,AG-070,Thé Vert,AG,,Sec,PLT,,,,TRUE,,,شاي
+PRD-0142,AG-071,Thé Vert Cond,AG,,Sec,KG,,,,TRUE,,,شاي أخضر معلب
+PRD-0143,AG-072,Thon 1/6,AG,,Sec,CRT,1/6,,,TRUE,,,تونة
+PRD-0144,AG-073,Thon 4/4,AG,,Sec,KG,4/4,,,TRUE,,,تونة
+PRD-0145,AG-074,Tomate 4/4,AG,,Sec,BTE,4/4,,,TRUE,,,طماطم مصبرة
+PRD-0146,AG-075,Vermicelle,AG,,Sec,KG,,,,TRUE,,,شعرية
+PRD-0147,AG-076,Vermicelle Pâtisserie,AG,,Sec,KG,,,,TRUE,,,شعرية للحلويات
+PRD-0148,AG-077,Vinaigre,AG,,Sec,FRD,,,,TRUE,,,خل
+PRD-0149,BOF-001,Beurre mono,BOF,,Frais,U,,,,TRUE,,,زبدة
+PRD-0150,BOF-002,Beurre star 200 g,BOF,,Frais,U,200 g,,,TRUE,,,زبدة ستار 200 غ
+PRD-0151,BOF-003,camembert,BOF,,Frais,U,,,,TRUE,,,جبن كامامبير
+PRD-0152,BOF-004,creme dessert,BOF,,Frais,U,,,,TRUE,,,كريم ديسير
+PRD-0153,BOF-005,flan caramel,BOF,,Frais,U,,,,TRUE,,,فلان بالكراميل
+PRD-0154,BOF-006,fromage fondu,BOF,,Frais,BAR,,,,TRUE,,,جبن ذائب
+PRD-0155,BOF-007,fromage gouda,BOF,,Frais,U,,,,TRUE,,,جبن غودا
+PRD-0156,BOF-008,Fromage gruyere,BOF,,Frais,U,,,,TRUE,,,جبن غروبير
+PRD-0157,BOF-009,fromage regime,BOF,,Frais,U,,,,TRUE,,,جبن دايت
+PRD-0158,BOF-010,Fromage rouge,BOF,,Frais,U,,,,TRUE,,,جبن أحمر
+PRD-0159,BOF-011,Fromage *16,BOF,,Frais,U,,,,TRUE,,,جبن 16 قطعة
+PRD-0160,BOF-012,margarine feuilletage,BOF,,Frais,U,,,,TRUE,,,مارغرين للعجين المورق
+PRD-0161,BOF-013,mayonnaise,BOF,,Frais,U,,,,TRUE,,,مايونيز
+PRD-0162,BOF-014,mayonnaise mono,BOF,,Frais,U,,,,TRUE,,,مايونيز (حصص)
+PRD-0163,BOF-015,œuf,BOF,,Frais,PLT,,,,TRUE,,,بيض
+PRD-0164,BOI-001,Jus 1/6,BOI,,Ambiant,U,1/6,,,TRUE,,,عصير 1/6
+PRD-0165,BOI-002,Jus 5/5,BOI,,Ambiant,U,5/5,,,TRUE,,,عصير 5/5
+PRD-0166,BOI-003,Jus titra brik,BOI,,Ambiant,U,,,,TRUE,,,عصير تيترابريك
+PRD-0167,BOI-004,Cannette 33 cl.,BOI,,Ambiant,U,33 cl,,,TRUE,,,مشروب غازي علبة 33 سل
+PRD-0168,BOI-005,Cannette light,BOI,,Ambiant,U,,,,TRUE,,,مشروب غازي دايت علبة
+PRD-0169,BOI-006,Soda 33cl.,BOI,,Ambiant,U,33cl,,,TRUE,,,صودا 33 سل
+PRD-0170,BOI-007,"EMA 0,50 cl.",BOI,,Ambiant,FRD,"0,50 cl",,,TRUE,,,ماء معدني 0.5 لتر
+PRD-0171,BOI-008,"EMA 1,5 cl.",BOI,,Ambiant,FRD,"1,5 cl",,,TRUE,,,ماء معدني 1.5 لتر
+PRD-0172,BOI-009,Eau potable,BOI,,Ambiant,U,,,,TRUE,,,ماء صالح للشرب
+PRD-0173,BOI-010,Fanta 1l,BOI,,Ambiant,U,1l,,,TRUE,,,فانتا 1 لتر
+PRD-0174,BOI-011,Lait frais,BOI,,Ambiant,U,,,,TRUE,,,حليب طازج
+PRD-0175,BOI-012,"Fanta 1,5l",BOI,,Ambiant,U,"1,5l",,,TRUE,,,فانتا 1.5 لتر
+PRD-0176,BOI-013,"Orangina 1,5l",BOI,,Ambiant,U,"1,5l",,,TRUE,,,أورانجينا 1.5 لتر
+PRD-0177,BOI-014,Pepsi cola 1l,BOI,,Ambiant,U,1l,,,TRUE,,,بيبسي 1 لتر
+PRD-0178,BOI-015,Sprit 1l,BOI,,Ambiant,U,1l,,,TRUE,,,سبرايت 1 لتر
+PRD-0179,BOI-016,Sirop,BOI,,Ambiant,U,,,,TRUE,,,شراب
+PRD-0180,PDE-001,Balai cantonnier,PDE,,Non alimentaire,U,,,,TRUE,,,مكنسة عمال النظافة
+PRD-0181,PDE-002,Bloc désodorisant,PDE,,Non alimentaire,U,,,,TRUE,,,معطر المراحيض
+PRD-0182,PDE-003,Balai,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,مكنسة
+PRD-0183,PDE-004,brosse métallique,PDE,,Non alimentaire,U,,,,TRUE,,,فرشاة معدنية
+PRD-0184,PDE-005,Brosse toilette,PDE,,Non alimentaire,U,,,,TRUE,,,فرشاة المرحاض
+PRD-0185,PDE-006,Bougie,PDE,,Non alimentaire,U,,,,TRUE,,,شمعة
+PRD-0186,PDE-007,Cire meuble,PDE,,Non alimentaire,U,,,,TRUE,,,شمع الأثاث
+PRD-0187,PDE-008,chamoisine,PDE,,Non alimentaire,U,,,,TRUE,,,قماش تلميع
+PRD-0188,PDE-009,Cure dent,PDE,,Non alimentaire,U,,,,TRUE,,,عيدان الأسنان
+PRD-0189,PDE-010,désodorisant flacon,PDE,,Non alimentaire,U,,,,TRUE,,,معطر جو
+PRD-0190,PDE-011,décape four,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,ديكارفور
+PRD-0191,PDE-012,éponges,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,إسفنجة
+PRD-0192,PDE-013,Esprit de sel,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,روح الملح
+PRD-0193,PDE-014,Frottoirs,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,فروطوار
+PRD-0194,PDE-015,grésil,PDE,,Non alimentaire,U,,,,TRUE,,,
+PRD-0195,PDE-016,Insecticide moubyde,PDE,,Non alimentaire,U,,,,TRUE,,,مبيد حشرات
+PRD-0196,PDE-017,Isis liquide,PDE,Produits d'entretien,Non alimentaire,BID,5 L,,,TRUE,,,سائل إيزيس 5 لتر
+PRD-0197,PDE-018,Isis poudre,PDE,Produits d'entretien,Non alimentaire,BID,,,,TRUE,,,إيزيس مسحوق
+PRD-0198,PDE-019,Javel,PDE,Produits d'entretien,Non alimentaire,BID,5 L,,,TRUE,,,جافيل 5 لتر
+PRD-0199,PDE-020,lavette métallique,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,ليف معدني
+PRD-0200,PDE-021,lave-glace,PDE,,Non alimentaire,U,,,,TRUE,,,منظف الزجاج
+PRD-0201,PDE-022,Manches à balai,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,مقبض
+PRD-0202,PDE-023,nada,PDE,,Non alimentaire,U,,,,TRUE,,,
+PRD-0203,PDE-024,film PM,PDE,,Non alimentaire,U,,,,TRUE,,,غلاف غذائي صغير
+PRD-0204,PDE-025,Film GM,PDE,,Non alimentaire,U,,,,TRUE,,,غلاف غذائي كبير
+PRD-0205,PDE-026,Goblet PM,PDE,,Non alimentaire,U,,,,TRUE,,,أكواب صغيرة
+PRD-0206,PDE-027,Goblet GM,PDE,,Non alimentaire,U,,,,TRUE,,,أكواب كبيرة
+PRD-0207,PDE-028,papier hygiénique,PDE,,Non alimentaire,U,,,,TRUE,,,ورق صحي
+PRD-0208,PDE-029,papier nappe,PDE,,Non alimentaire,U,,,,TRUE,,,ورق مائدة
+PRD-0209,PDE-030,papier aluminium GM,PDE,,Non alimentaire,U,,,,TRUE,,,ورق ألمنيوم كبير
+PRD-0210,PDE-031,Papier aluminium PM,PDE,,Non alimentaire,U,,,,TRUE,,,ورق ألمنيوم صغير
+PRD-0211,PDE-032,Pelle métallique,PDE,,Non alimentaire,U,,,,TRUE,,,مجرفة معدنية
+PRD-0212,PDE-033,serviette en papier,PDE,Consommables,Non alimentaire,CRT,,,,TRUE,,,مناديل ورقية
+PRD-0213,PDE-034,Serpillière,PDE,,Non alimentaire,U,,,,TRUE,,,ممسحة
+PRD-0214,PDE-035,sanibon,PDE,Produits d'entretien,Non alimentaire,BID,5 L,,,TRUE,,,سانيبون 5 لتر
+PRD-0215,PDE-036,savonnette,PDE,,Non alimentaire,U,,,,TRUE,,,صابون
+PRD-0216,PDE-037,sacs poubelle GM,PDE,,Non alimentaire,U,,,,TRUE,,,أكياس قمامة كبيرة
+PRD-0217,PDE-038,sacs poubelle PM,PDE,,Non alimentaire,U,,,,TRUE,,,أكياس قمامة صغيرة
+PRD-0218,PDE-039,sacs bretelle,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,كيس بمقابض
+PRD-0219,PDE-040,teldj,PDE,,Non alimentaire,U,,,,TRUE,,,ثلج
+PRD-0220,FL-045,Aubergine,FL,Légumes,Frais,KG,,,,TRUE,,,باذنجان
+PRD-0221,FL-046,Fenouil,FL,Légumes,Frais,KG,,,,TRUE,,,بسباس
+PRD-0222,FL-047,Citron,FL,Fruits,Frais,KG,,,,TRUE,,,ليمون
+PRD-0223,FL-048,Epinard,FL,Légumes,Frais,BOT,,,,TRUE,,,سبانخ
+PRD-0224,FL-049,Thym,FL,Légumes,Frais,BOT,,,,TRUE,,,زعتر
+PRD-0225,FL-050,Orange,FL,Fruits,Frais,KG,,,,TRUE,,,برتقال
+PRD-0226,FL-051,Clémentine,FL,Fruits,Frais,KG,,,,TRUE,,,كليمنتين
+PRD-0227,FL-052,Datte,FL,Fruits,Frais,KG,,,,TRUE,,,تمر
+PRD-0228,FL-053,Banane,FL,Fruits,Frais,KG,,,,TRUE,,,موز
+PRD-0229,FL-054,Ananas,FL,Fruits,Frais,KG,,,,TRUE,,,أناناس
+PRD-0230,FL-055,Figue,FL,Fruits,Frais,KG,,,,TRUE,,,تين
+PRD-0231,AG-078,Noix,AG,Fruits à coque,Ambiant,KG,,,,TRUE,,,جوز
+PRD-0232,AG-079,Noisette,AG,Fruits à coque,Ambiant,KG,,,,TRUE,,,بندق
+PRD-0233,AG-080,Pistache,AG,Fruits à coque,Ambiant,KG,,,,TRUE,,,فستق
+PRD-0234,AG-081,Noix de coco,AG,Fruits à coque,Ambiant,KG,,,,TRUE,,,جوز الهند
+PRD-0235,AG-082,Figue séchée,AG,Fruits secs,Ambiant,KG,,,,TRUE,,,تين مجفف
+PRD-0236,AG-083,Pruneau,AG,Fruits secs,Ambiant,KG,,,,TRUE,,,برقوق مجفف
+PRD-0237,AG-084,Abricot sec,AG,Fruits secs,Ambiant,KG,,,,TRUE,,,مشمش مجفف
+PRD-0238,AG-085,Banane sec,AG,Fruits secs,Ambiant,KG,,,,TRUE,,,موز مجفف
+PRD-0239,AG-086,Pois cassé,AG,,Ambiant,KG,,,,TRUE,,,جلبانة يابسة
+PRD-0240,AG-087,Pâte coude,AG,,Ambiant,KG,,,,TRUE,,,مقرونة كوع
+PRD-0241,AG-088,Lait en poudre,AG,,Ambiant,KG,,,,TRUE,,,حليب مجفف
+PRD-0242,BOF-016,Lait sachet,BOF,,Frais,SAC,,,,TRUE,,,حليب كيس
+PRD-0243,BOF-017,Lait caillé,BOF,,Frais,BTL,,,,TRUE,,,لبن
+PRD-0244,AG-089,Café caps,AG,,Ambiant,BTE,,,,TRUE,,,كبسولات القهوة
+PRD-0245,BOF-018,Beurre,BOF,,Frais,KG,,,,TRUE,,,زبدة
+PRD-0246,BOF-019,Margarine Labelle,BOF,,Frais,U,,,,TRUE,,,مارغرين لابيل
+PRD-0247,BOF-020,Yaourt AR,BOF,,Frais,U,,,,TRUE,,,ياغورت طبيعي
+PRD-0248,BOF-021,Yaourt Fruité,BOF,,Frais,U,,,,TRUE,,,ياغورت بالفواكه
+PRD-0249,AG-090,Thon huile 1/6,AG,,Ambiant,CRT,,,,TRUE,,,تونة بالزيت
+PRD-0250,AG-091,Harissa 4/4,AG,,Ambiant,CRT,,,,TRUE,,,هريسة
+PRD-0251,AG-092,Biscuit Cherchell,AG,,Ambiant,CRT,,,,TRUE,,,بسكويت شرشال
+PRD-0252,BOF-022,Fromage portion,BOF,,Frais,CRT,,,,TRUE,,,جبن حصص
+PRD-0253,BOF-023,Fromage PIZZA,BOF,,Frais,BAR,,,,TRUE,,,جبن بيزا
+PRD-0254,AG-093,Paprika,AG,,Ambiant,KG,,,,TRUE,,,بابريكا
+PRD-0255,BOI-017,Jus 20cl,BOI,,Ambiant,FRD,,,,TRUE,,,عصير 20 سنتيلتر
+PRD-0256,BOI-018,Limonade 33cl,BOI,,Ambiant,FRD,,,,TRUE,,,مشروب غازي
+PRD-0257,BOI-019,Limonade Hamoud canette,BOI,,Ambiant,FRD,,,,TRUE,,,مشروب غازي حمود علبة
+PRD-0258,BOI-020,Coca canette,BOI,,Ambiant,FRD,,,,TRUE,,,كوكا كولا علبة
+PRD-0259,BOI-021,Jus gazeux Ngaous canette,BOI,,Ambiant,FRD,,,,TRUE,,,عصير غازي نقاوس علبة
+PRD-0260,BOI-022,Jus gazeux Ramy canette,BOI,,Ambiant,FRD,,,,TRUE,,,عصير غازي رامي علبة
+PRD-0261,PDE-041,Sac poubelle,PDE,Consommables,Non alimentaire,U,,,,TRUE,,,كيس قمامة
+PRD-0262,PDE-042,Papier film,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,غلاف بلاستيكي غذائي
+PRD-0263,PDE-043,Papier aluminium,PDE,Consommables,Non alimentaire,ROU,,,,TRUE,,,ورق ألمنيوم
+PRD-0264,PDE-044,Cuillère à glace jetable,PDE,Consommables,Non alimentaire,KG,,,,TRUE,,,ملعقة صغيرة للقهوة
+PRD-0265,PDE-045,Cuillère en plastique,PDE,Consommables,Non alimentaire,KG,,,,TRUE,,,ملعقة بلاستيكية
+PRD-0266,PDE-046,Fourchette en plastique,PDE,Consommables,Non alimentaire,CRT,,,,TRUE,,,شوكة بلاستيكية
+PRD-0267,PDE-047,Gobelet en plastique,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,أكواب بلاستيكية
+PRD-0268,PDE-048,Gobelet en carton,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,أكواب ورقية
+PRD-0269,PDE-049,Assiette jetable,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,أطباق بلاستيكية للاستعمال مرة واحدة
+PRD-0270,PDE-050,Gants Latex,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,قفازات لاتكس
+PRD-0271,PDE-051,Barquette plastique GM,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,علبة بلاستيكية حجم كبير
+PRD-0272,PDE-052,Barquette plastique PM,PDE,Consommables,Non alimentaire,FRD,,,,TRUE,,,علبة بلاستيكية صغيرة
+PRD-0273,PDE-053,Lavette carrée,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,خرقة تنظيف مربعة
+PRD-0274,PDE-054,Serpillière GM,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,ممسحة حجم كبير
+PRD-0275,PDE-055,Serpillière PM,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,ممسحة حجم صغير
+PRD-0276,PDE-056,Déboucheur de canalisations,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,مسرح البالوعات
+PRD-0277,PDE-057,Produit anti-fourmis,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,مبيد النمل
+PRD-0278,PDE-058,Produit anti-mouches,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,مبيد الذباب
+PRD-0279,PDE-059,Produit cafard,PDE,Produits d'entretien,Non alimentaire,U,,,,TRUE,,,مبيد الصراصير
