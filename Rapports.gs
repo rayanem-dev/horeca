@@ -175,6 +175,9 @@ function ensureAttSheets_() {
   [['SAND', 'Sandwich'], ['COL', 'Collation'], ['FERIE', 'Spécial jours fériés (amélioré)']].forEach(function (t) {
     if (!Db_.find('Types_Repas', function (x) { return x.code === t[0]; })) Db_.insert('Types_Repas', { code: t[0], libelle: t[1], coeff_hj: 1, ordre: Db_.all('Types_Repas').length + 1, actif: true });
   });
+  [['horizon_previsionnel_j', 7, 'Horizon des besoins prévisionnels (jours)'], ['previsionnel_a_commander', 0, 'Ajouter les besoins des menus à venir à la liste « À commander » (1 = oui, 0 = non)']].forEach(function (x) {
+    if (!Db_.find('Parametres', function (y) { return y.cle === x[0]; })) Db_.insert('Parametres', { cle: x[0], valeur: x[1], type: 'number', groupe: 'Exploitation', libelle: x[2] });
+  });
   if (!Db_.find('Parametres', function (x) { return x.cle === 'seuil_ecart_sortie_pct'; })) Db_.insert('Parametres', { cle: 'seuil_ecart_sortie_pct', valeur: 5, type: 'number', groupe: 'Exploitation', libelle: 'Écart toléré entre la sortie de stock et la recette (%) : au-delà, un motif est obligatoire' });
   // Bases déjà migrées en v6 : les attachements et les tarifs gagnent la colonne client_id
   ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Mois'].forEach(function (n) { addColumnsIfMissing_(n, ['client_id']); });
@@ -522,6 +525,8 @@ const Dashboard_ = {
       const d = addDaysStr_(debut, i);
       jours.push({ date: d, conso: round2_(conso[d] || 0), hj: round2_(hj[d] || 0), prj: hj[d] > 0 ? round2_((conso[d] || 0) / hj[d]) : null });
     }
+    // Écart entre les sorties validées et les recettes, sur le mois (vue centrale, avec le droit de voir les prix)
+    if (central) { try { const e = Previsions_.ecarts(s, { site_id: 'ALL' }); out.ecarts = e.resume; } catch (e) { out.ecarts = null; } }
     out.tendance = jours;
     return out;
   },

@@ -212,6 +212,7 @@
     if (O) {
       out.push('<div class="db-h"><h2 class="display">Activité des 30 derniers jours</h2><span>Mouvements entre le Magasin Central et les sites</span></div>' +
         '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">' +
+        (P.ecarts && P.ecarts.nb_menus > 0 && P.ecarts.valeur_ecart != null ? kpi('Sorties contre recettes (mois)', (P.ecarts.ecart_pct > 0 ? '+' : '') + (P.ecarts.ecart_pct == null ? '—' : String(P.ecarts.ecart_pct).replace('.', ',') + ' %'), money(P.ecarts.valeur_ecart) + ' sur ' + P.ecarts.nb_menus + ' menu(s) sorti(s)', P.ecarts.ecart_pct > 5 ? 'bad' : P.ecarts.ecart_pct > 2 ? 'warn' : 'ok') : '') +
         kpi('Réceptions sur site', String(O.rec_30j), O.rec_ecarts_30j + ' avec écart', O.rec_ecarts_30j > 0 ? 'warn' : 'ok') +
         kpi('Cessions inter-sites', String(O.cessions_30j), 'transferts entre sites', 'neutral') +
         kpi('Commandes en attente', String(O.cmd_attente), 'à valider par la cellule opération', O.cmd_attente > 0 ? 'warn' : 'ok') +

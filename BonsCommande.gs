@@ -70,18 +70,25 @@ const BonsCommande_ = {
   // Quantité par défaut : ce qui manque pour retrouver le seuil, ou le lot de réapprovisionnement du catalogue s'il est plus grand.
   reappro_() {
     const prods = Db_.all('Catalogue_Produits').filter(function (p) { return toBool_(p.actif) && Number(p.seuil_alerte) > 0; });
-    if (!prods.length) return [];
     const central = Stock_.positions()['CENTRAL|'] || {}, ouverts = {}, enCours = {};
     this.safeAll_('Bons_Commande').forEach(function (b) { if (BC_EN_COURS_.indexOf(b.statut) >= 0) ouverts[b.bc_id] = true; });
     this.safeAll_('Bons_Commande_Lignes').forEach(function (l) {
       if (ouverts[l.bc_id]) enCours[l.produit_id] = (enCours[l.produit_id] || 0) + Math.max(0, Number(l.quantite) - Number(l.qte_recue || 0));
     });
-    return prods.map(function (p) {
+    const parSeuil = prods.map(function (p) {
       const stock = (central[p.produit_id] || { q: 0 }).q, seuil = Number(p.seuil_alerte), deja = enCours[p.produit_id] || 0;
       if (stock + deja >= seuil) return null;
       return { ligne_id: '', demande_id: '', demande_numero: 'Seuil d\'alerte', site_id: '', produit_id: p.produit_id,
         quantite: round2_(Math.max(seuil - stock - deja, Number(p.qte_reappro) || 0)) };
     }).filter(Boolean);
+    // Besoins des menus à venir (option « previsionnel_a_commander ») : un produit déjà proposé par le seuil garde la plus grande des deux quantités
+    let prevus = []; try { prevus = Previsions_.aAcheter_(); } catch (e) { prevus = []; } // ne jamais bloquer les achats à cause des prévisions
+    prevus.forEach(function (x) {
+      const ex = parSeuil.find(function (l) { return l.produit_id === x.produit_id; });
+      if (ex) { if (x.quantite > ex.quantite) { ex.quantite = round2_(x.quantite); ex.demande_numero = 'Seuil d\'alerte et menus'; } }
+      else parSeuil.push({ ligne_id: '', demande_id: '', demande_numero: 'Menus à venir', site_id: '', produit_id: x.produit_id, quantite: round2_(x.quantite) });
+    });
+    return parSeuil;
   },
 
   // Fournisseur habituel d'un produit : règle « produit » d'abord, puis règle « famille », sinon aucun

@@ -155,6 +155,51 @@ const Menus_ = {
       canEdit: Auth_.can_(s, 'MENUS', 'edit'), canSortir: Auth_.can_(s, 'PORTAIL_SORTIES', 'edit') };
   },
 
+  // Planning de la semaine (lundi à dimanche) d'un site : pour chaque jour et chaque repas, le menu prévu et l'effectif attendu
+  semaine(s, p) {
+    ensureAttSheets_();
+    const siteId = pickSite_(s, p), lundi = lundiDe_(pickDate_(p)), fin = addDaysStr_(lundi, 6);
+    const recettes = {}; Db_.all('Recettes').forEach(function (r) { recettes[r.recette_id] = r.nom; });
+    const platsDe = {}; Db_.all('Menus_Plats').forEach(function (x) { (platsDe[x.menu_id] = platsDe[x.menu_id] || []).push(recettes[x.recette_id] || 'Plat désactivé'); });
+    const menus = {}; Db_.all('Menus').forEach(function (m) { const d = String(m.date).slice(0, 10); if (m.site_id === siteId && d >= lundi && d <= fin) menus[d + '|' + m.repas_type] = m; });
+    const repas = Db_.all('Types_Repas').filter(function (x) { return toBool_(x.actif); }).sort(function (a, b) { return a.ordre - b.ordre; }), self = this, jours = [], utiles = {};
+    for (let d = lundi; d <= fin; d = addDaysStr_(d, 1)) {
+      const pre = self.prepares_(siteId, d);
+      jours.push({ date: d, repas: repas.map(function (r) {
+        const m = menus[d + '|' + r.code]; if (m || pre[r.code]) utiles[r.code] = true;
+        return { code: r.code, effectif: pre[r.code] || 0, menu: m ? { menu_id: m.menu_id, statut: m.statut, personnes: Number(m.personnes), numero: m.numero, plats: platsDe[m.menu_id] || [] } : null };
+      }) });
+    }
+    const liste = Object.keys(menus).map(function (k) { return menus[k]; });
+    return { site_id: siteId, site_nom: (Db_.find('Sites', function (x) { return x.site_id === siteId; }) || {}).nom, sites: siteList_(s), lundi: lundi, fin: fin,
+      repas: repas.filter(function (r) { return utiles[r.code]; }).map(function (r) { return { code: r.code, libelle: r.libelle }; }), jours: jours,
+      resume: { menus: liste.length, brouillons: liste.filter(function (m) { return m.statut === 'BROUILLON'; }).length, signes: liste.filter(function (m) { return m.statut === 'SIGNE'; }).length, sortis: liste.filter(function (m) { return m.statut === 'SORTI'; }).length },
+      canEdit: Auth_.can_(s, 'MENUS', 'edit') };
+  },
+
+  // Recopie le planning d'une semaine sur une autre (menus au brouillon ; les repas qui ont déjà un menu sont laissés tels quels)
+  copierSemaine(s, p) {
+    ensureAttSheets_();
+    const siteId = str_(p.site_id); this.assertSite_(s, siteId);
+    if (!isDate_(p.from) || !isDate_(p.to)) fail_('Dates invalides.');
+    const src = lundiDe_(p.from), dst = lundiDe_(p.to); if (src === dst) fail_('La semaine source et la semaine cible sont identiques.');
+    const decal = Math.round((new Date(dst + 'T12:00:00') - new Date(src + 'T12:00:00')) / 86400000);
+    const sourceMenus = Db_.all('Menus').filter(function (m) { const d = String(m.date).slice(0, 10); return m.site_id === siteId && d >= src && d <= addDaysStr_(src, 6); });
+    if (!sourceMenus.length) fail_('La semaine source ne contient aucun menu.');
+    const platsDe = {}; Db_.all('Menus_Plats').forEach(function (x) { (platsDe[x.menu_id] = platsDe[x.menu_id] || []).push(x.recette_id); });
+    const actifs = {}; Db_.all('Recettes').forEach(function (r) { if (toBool_(r.actif)) actifs[r.recette_id] = true; });
+    let crees = 0, ignores = 0;
+    sourceMenus.forEach(function (m) {
+      const cible = addDaysStr_(String(m.date).slice(0, 10), decal), plats = (platsDe[m.menu_id] || []).filter(function (id) { return actifs[id]; });
+      const existe = Db_.find('Menus', function (x) { return x.site_id === siteId && String(x.date).slice(0, 10) === cible && x.repas_type === m.repas_type; });
+      if (existe || !plats.length) { ignores++; return; }
+      const eff = Menus_.prepares_(siteId, cible)[m.repas_type] || Number(m.personnes);
+      Menus_.save(s, { site_id: siteId, date: cible, repas_type: m.repas_type, personnes: eff, plat_ids: plats }); crees++;
+    });
+    audit_(s, 'COPY', 'Menus', '', { site: siteId, de: src, vers: dst, crees: crees });
+    return { crees: crees, ignores: ignores };
+  },
+
   // Crée ou met à jour le menu d'un repas. Sans p.lignes, le bon est recalculé depuis les recettes ; avec p.lignes, les quantités demandées sont celles saisies.
   save(s, p) {
     ensureAttSheets_();

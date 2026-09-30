@@ -88,6 +88,7 @@ const MODULES_ = [
   ['PORTAIL_PRJ', 'Jauge PRJ', 'module', 'Mon site', 55, false],
   ['MENUS', 'Menus et bons de sortie', 'module', 'Mon site', 56, false],
   ['RECETTES', 'Recettes (fiches techniques)', 'module', 'Opérations', 45, false],
+  ['PREVISIONS', 'Prévisions et écarts', 'module', 'Opérations', 46, false],
   ['ATTACHEMENTS', 'Attachements', 'module', 'Reporting', 60, false],
   ['REPORTING', 'Reporting', 'module', 'Reporting', 61, false],
   ['VOIR_PRIX_ACHAT', 'Voir les prix d\'achat fournisseurs', 'droit', 'Droits spécifiques', 90, false],
@@ -101,15 +102,15 @@ const MODULES_ = [
 // DAF : visibilité financière globale, seul à enregistrer les paiements (module PAIEMENTS).
 const ROLE_DEFAULTS_ = {
   OPERATIONS: { edit: ['OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'OPS_INVENTAIRES', 'DEMANDES_ACHAT', 'BONS_COMMANDE', 'ATTACHEMENTS', 'RECETTES', 'MENUS'],
-    view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT'] },
+    view: ['DASHBOARD', 'CATALOGUE', 'REPORTING', 'MAGASIN', 'VOIR_PRIX_ACHAT', 'PREVISIONS'] },
   ACHAT: { edit: ['CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'OPS_COMMANDES'],
-    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS', 'RECETTES'] },
+    view: ['DASHBOARD', 'REPORTING', 'VOIR_PRIX_ACHAT', 'DEMANDES_ACHAT', 'OPS_RECEPTIONS', 'RECETTES', 'PREVISIONS'] },
   DAF: { edit: ['PAIEMENTS', 'ATTACHEMENTS'],
-    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING',
+    view: ['DASHBOARD', 'CATALOGUE', 'ACHATS', 'MAGASIN', 'BONS_COMMANDE', 'DEMANDES_ACHAT', 'OPS_COMMANDES', 'OPS_RECEPTIONS', 'OPS_CESSIONS', 'REPORTING', 'PREVISIONS',
       'VOIR_PRIX_ACHAT', 'VOIR_FINANCES', 'EXPORT_DONNEES'] },
-  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS', 'MENUS'], view: ['PORTAIL_PRJ', 'RECETTES'] },
+  INTENDANT: { edit: ['PORTAIL_COMMANDES', 'PORTAIL_RECEPTIONS', 'PORTAIL_SORTIES', 'PORTAIL_EFFECTIFS', 'PORTAIL_INVENTAIRES', 'ATTACHEMENTS', 'MENUS'], view: ['PORTAIL_PRJ', 'RECETTES', 'PREVISIONS'] },
   // Chef cuisinier : crée les menus et signe les bons de sortie ; le Gérant ajuste ses droits compte par compte
-  CHEF: { edit: ['MENUS'], view: ['RECETTES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ'] }
+  CHEF: { edit: ['MENUS'], view: ['RECETTES', 'PORTAIL_EFFECTIFS', 'PORTAIL_PRJ', 'PREVISIONS'] }
 };
 
 function setup() {
@@ -315,6 +316,23 @@ function migrateV8() {
 function migrateV9() {
   ensureCatalogue_();
   Logger.log('Migration v9 terminée : ' + Db_.all('Unites').length + ' unités, colonne designation_ar ajoutée au catalogue.');
+}
+
+// Migration v10 : menus de la semaine, besoins prévisionnels, écarts théorique / réel (module « Prévisions et écarts »).
+// À exécuter une seule fois ; sans effet si relancée. Ne retire aucun droit.
+function migrateV10() {
+  ensureAttSheets_();
+  const m = MODULES_.find(function (x) { return x[0] === 'PREVISIONS'; });
+  if (!Db_.find('Modules', function (x) { return x.code === 'PREVISIONS'; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
+  const roles = ['OPERATIONS', 'ACHAT', 'DAF', 'INTENDANT', 'CHEF'], rd = [];
+  roles.forEach(function (role) {
+    const d = ROLE_DEFAULTS_[role];
+    d.edit.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: true }); });
+    d.view.forEach(function (c) { rd.push({ id: newId_('RD'), role: role, module_code: c, can_view: true, can_edit: false }); });
+  });
+  Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
+  Db_.all('Users').filter(function (u) { return roles.indexOf(u.role) >= 0; }).forEach(function (u) { ensurePerm_(u.user_id, 'PREVISIONS', false); });
+  Logger.log('Migration v10 terminée : module Prévisions et écarts, droits de lecture pour Opération, Acheteur, DAF, Intendant et Chef cuisinier.');
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

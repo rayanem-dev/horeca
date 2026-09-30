@@ -1,7 +1,8 @@
 <div id="mn-root">
   <div class="mb-5"><h1 class="display text-2xl">Menus et bons de sortie</h1>
     <p class="hint">Choisissez les plats de chaque repas : les quantités à sortir du stock se calculent depuis les recettes et le nombre de personnes. Le chef signe le bon, puis l'intendant valide la sortie.</p></div>
-  <div class="panel p-4 mb-4 flex flex-wrap items-end gap-3">
+  <div id="mn-tabs" role="tablist" class="flex flex-wrap border-b mb-4" style="border-color:var(--line)"></div>
+  <div class="panel p-4 mb-4 flex flex-wrap items-end gap-3" id="mn-filters">
     <div id="mn-site-box" class="hidden"><label class="label" for="mn-site">Site</label><select class="input" id="mn-site"></select></div>
     <div><label class="label" for="mn-date">Date</label><input class="input" id="mn-date" type="date"></div>
     <div class="ml-auto text-sm" id="mn-info"></div>
@@ -12,7 +13,7 @@
 
 <script>
 (function () {
-  let D = null, canEdit = false;
+  let D = null, W = null, canEdit = false, vue = 'jour';
   const $m = function (id) { return document.getElementById(id); };
   const n3 = function (v) { return v === '' || v == null ? '' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 3 }); };
   const STAT = { BROUILLON: 'Brouillon', SIGNE: 'Signé par le chef', SORTI: 'Sortie faite' };
@@ -21,8 +22,51 @@
 
   window.moduleInit = async function (o) { canEdit = o.canEdit; await load({}); };
   async function load(p) { D = await api('menus.day', p); render(); }
-
   function render() {
+    $m('mn-tabs').innerHTML = [['jour', 'Jour'], ['semaine', 'Semaine']].map(function (t) { return '<button class="tab" role="tab" data-v="' + t[0] + '" aria-selected="' + (vue === t[0]) + '">' + t[1] + '</button>'; }).join('');
+    document.querySelectorAll('#mn-tabs [data-v]').forEach(function (b) { b.onclick = function () { vue = b.dataset.v; if (vue === 'semaine') loadSemaine({ site_id: D ? D.site_id : '', date: D ? D.date : '' }); else render(); }; });
+    if (vue === 'semaine') { $m('mn-filters').classList.add('hidden'); if (W) renderSemaine(); return; }
+    $m('mn-filters').classList.remove('hidden'); renderJour();
+  }
+
+  // ───────────── Planning de la semaine ─────────────
+  const JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+  const jourLib = function (iso) { const d = new Date(iso + 'T12:00:00'); return JOURS[d.getDay()] + ' ' + dateFr(iso).slice(0, 5); };
+  async function loadSemaine(p) { W = await api('menus.semaine', p); vue = 'semaine'; render(); }
+  function renderSemaine() {
+    const w = W, ST = { BROUILLON: ['Brouillon', 'var(--saffron)'], SIGNE: ['Signé', 'var(--sage)'], SORTI: ['Sorti', 'var(--ok)'] };
+    const site = w.sites.length > 1 ? '<div><label class="label" for="sm-site">Site</label><select class="input" id="sm-site">' + w.sites.map(function (x) { return '<option value="' + esc(x.site_id) + '"' + (x.site_id === w.site_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></div>' : '';
+    $m('mn-body').innerHTML = '<div class="panel p-4 mb-4 flex flex-wrap items-end gap-3">' + site + '<div class="flex gap-2"><button class="btn" id="sm-prev">Semaine précédente</button><button class="btn" id="sm-today">Cette semaine</button><button class="btn" id="sm-next">Semaine suivante</button></div>' +
+        '<div class="ml-auto text-sm"><b>' + esc(w.site_nom || '') + '</b> · du ' + esc(dateFr(w.lundi)) + ' au ' + esc(dateFr(w.fin)) + '</div></div>' +
+      '<div class="flex flex-wrap gap-3 mb-3 text-sm"><span class="badge">' + w.resume.menus + ' menu(s)</span><span class="badge">' + w.resume.brouillons + ' brouillon(s)</span><span class="badge">' + w.resume.signes + ' signé(s)</span><span class="badge">' + w.resume.sortis + ' sorti(s)</span>' +
+        (canEdit ? '<button class="btn btn-sm ml-auto" id="sm-copy">Copier la semaine précédente ici</button>' : '') + '</div>' +
+      (w.repas.length ? '<div class="panel overflow-x-auto"><table class="tbl"><thead><tr><th>Jour</th>' + w.repas.map(function (r) { return '<th>' + esc(r.libelle) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        w.jours.map(function (j) {
+          return '<tr><td class="whitespace-nowrap font-semibold">' + esc(jourLib(j.date)) + '</td>' + w.repas.map(function (r) {
+            const c = j.repas.find(function (x) { return x.code === r.code; }) || {}, m = c.menu;
+            const inner = m ? '<span class="badge" style="background:' + ST[m.statut][1] + ';color:#fff">' + ST[m.statut][0] + '</span> <span class="hint">' + m.personnes + ' pers.</span><div class="text-sm">' + (m.plats.length ? m.plats.map(esc).join(', ') : '<span class="hint">sans plat</span>') + '</div>'
+              : (c.effectif ? '<span class="hint">' + c.effectif + ' pers. attendues</span><div>' + (canEdit ? '<span class="text-sm" style="color:var(--sage)">+ Créer le menu</span>' : '') + '</div>' : '<span class="hint">—</span>');
+            return '<td style="min-width:9rem;cursor:pointer" data-d="' + j.date + '" data-r="' + esc(r.code) + '" tabindex="0" role="button">' + inner + '</td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody></table></div>' : '<div class="panel p-8 text-center hint">Aucun repas attendu cette semaine : renseignez les effectifs par défaut du site (Configuration) ou créez un premier menu dans l\'onglet Jour.</div>');
+    const nav = function (n) { loadSemaine({ site_id: w.site_id, date: addDays(w.lundi, n) }); };
+    $m('sm-prev').onclick = function () { nav(-7); }; $m('sm-next').onclick = function () { nav(7); }; $m('sm-today').onclick = function () { loadSemaine({ site_id: w.site_id, date: todayIso() }); };
+    if ($m('sm-site')) $m('sm-site').onchange = function (e) { loadSemaine({ site_id: e.target.value, date: w.lundi }); };
+    document.querySelectorAll('#mn-body [data-d]').forEach(function (td) {
+      const ouvrir = async function () {
+        await load({ site_id: w.site_id, date: td.dataset.d }); vue = 'jour'; render();
+        const r = D.repas.find(function (x) { return x.code === td.dataset.r; }), m = D.menus.find(function (x) { return x.repas_type === td.dataset.r; });
+        if (r && canEdit && (!m || m.statut === 'BROUILLON')) editor(r, m || null);
+      };
+      td.onclick = ouvrir; td.onkeydown = function (e) { if (e.key === 'Enter') ouvrir(); };
+    });
+    if ($m('sm-copy')) $m('sm-copy').onclick = async function (ev) {
+      if (!(await ask('Copier les menus de la semaine du ' + dateFr(addDays(w.lundi, -7)) + ' vers cette semaine ? Les repas qui ont déjà un menu sont laissés tels quels ; les nouveaux menus sont créés au brouillon.', 'Copier'))) return;
+      uiGuard(ev.target, async function () { const res = await api('menus.copierSemaine', { site_id: w.site_id, from: addDays(w.lundi, -7), to: w.lundi }); toast(res.crees + ' menu(s) créé(s)' + (res.ignores ? ', ' + res.ignores + ' ignoré(s) (déjà existants).' : '.')); loadSemaine({ site_id: w.site_id, date: w.lundi }); });
+    };
+  }
+
+  function renderJour() {
     if (D.sites.length > 1) {
       $m('mn-site-box').classList.remove('hidden');
       $m('mn-site').innerHTML = D.sites.map(function (x) { return '<option value="' + esc(x.site_id) + '"' + (x.site_id === D.site_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('');

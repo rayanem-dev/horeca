@@ -26,7 +26,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
   DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI',
-  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI' };
+  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -111,6 +111,12 @@ const ACTIONS_ = {
   'recettes.bootstrap':  { module: 'RECETTES', level: 'view', fn: function (s) { return Recettes_.bootstrap(s); } },
   'recettes.save':       { module: 'RECETTES', level: 'edit', fn: function (s, p) { return Recettes_.save(s, p); } },
   'recettes.remove':     { module: 'RECETTES', level: 'edit', fn: function (s, p) { return Recettes_.remove(s, p); } },
+  'menus.semaine':       { module: 'MENUS', level: 'view', fn: function (s, p) { return Menus_.semaine(s, p); } },
+  'menus.copierSemaine': { module: 'MENUS', level: 'edit', fn: function (s, p) { return Menus_.copierSemaine(s, p); } },
+  'previsions.bootstrap': { module: 'PREVISIONS', level: 'view', fn: function (s) { return Previsions_.bootstrap(s); } },
+  'previsions.besoins':  { module: 'PREVISIONS', level: 'view', fn: function (s, p) { return Previsions_.besoins(s, p); } },
+  'previsions.ecarts':   { module: 'PREVISIONS', level: 'view', fn: function (s, p) { return Previsions_.ecarts(s, p); } },
+  'previsions.genererCommande': { module: 'PORTAIL_COMMANDES', level: 'edit', fn: function (s, p) { return Previsions_.genererCommande(s, p); } },
   'menus.day':           { module: 'MENUS', level: 'view', fn: function (s, p) { return Menus_.day(s, p); } },
   'menus.save':          { module: 'MENUS', level: 'edit', fn: function (s, p) { return Menus_.save(s, p); } },
   'menus.sign':          { module: 'MENUS', level: 'edit', fn: function (s, p) { return Menus_.sign(s, p); } },
