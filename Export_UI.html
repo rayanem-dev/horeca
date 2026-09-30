@@ -80,7 +80,7 @@ function pdfAssemble_(pages, image, title) {
   objs[catalog - 1] = ['<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>'];
   objs[pagesObj - 1] = ['<< /Type /Pages /Count ' + kids.length + ' /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] >>'];
   const t16 = 'FEFF' + String(title || '').split('').map(function (ch) { const c = ch.charCodeAt(0); return ('0000' + c.toString(16)).slice(-4); }).join('');
-  const info = add(['<< /Title <' + t16 + '> /Producer (Horeca Catering Multi-site) >>']);
+  const info = add(['<< /Title <' + t16 + '> /Producer (Gestion de restauration multi-sites) >>']);
   const chunks = [bin('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')], offsets = []; let pos = chunks[0].length;
   objs.forEach(function (parts, i) {
     offsets.push(pos);
@@ -400,7 +400,7 @@ function pdfFromJpegPages_(pages, title) {
   objs[catalog - 1] = ['<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>'];
   objs[pagesObj - 1] = ['<< /Type /Pages /Count ' + kids.length + ' /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] >>'];
   const t16 = 'FEFF' + String(title || '').split('').map(function (ch) { return ('0000' + ch.charCodeAt(0).toString(16)).slice(-4); }).join('');
-  const info = add(['<< /Title <' + t16 + '> /Producer (Horeca Catering Multi-site) >>']);
+  const info = add(['<< /Title <' + t16 + '> /Producer (Gestion de restauration multi-sites) >>']);
   const chunks = [bin('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')], offsets = []; let pos = chunks[0].length;
   objs.forEach(function (parts, i) {
     offsets.push(pos);
@@ -447,8 +447,8 @@ async function formLogo_() {
 async function formHeader_(c, ent, titre, ref) {
   const logo = await formLogo_();
   if (logo) { const k = Math.min(240 / logo.naturalWidth, 130 / logo.naturalHeight), w = logo.naturalWidth * k, h = logo.naturalHeight * k; c.drawImage(logo, 60, 45 + (130 - h) / 2, w, h); }
-  formText_(c, ent.raison_sociale || 'Sarl HORECA Algérie', 660, 85, { s: 44, b: true, a: 'center', max: 660 });
-  formText_(c, ent.raison_sociale_ar || 'أوريكا الجيري ش.ذ.م.م', 660, 142, { s: 40, a: 'center', max: 660 });
+  formText_(c, ent.raison_sociale || '', 660, 85, { s: 44, b: true, a: 'center', max: 660 });
+  formText_(c, ent.raison_sociale_ar || '', 660, 142, { s: 40, a: 'center', max: 660 });
   formText_(c, ref, 1180, 40, { s: 18, a: 'right', col: '#555' });
   c.strokeRect(60, 205, 1120, 70);
   const tel = [ent.telephone, ent.fax, ent.mobile].filter(Boolean).join(' – ');
@@ -503,7 +503,7 @@ async function formJour_(d, ent) {
   c.strokeRect(60, y + 46, 550, 240); c.strokeRect(630, y + 46, 550, 240);
   const a = d.att || {};
   formWrap_(c, a.sortie_extra || '', 74, y + 74, 520, 28, { s: 21 });
-  formWrap_(c, (a.obs_client ? 'Client : ' + a.obs_client + '\n' : '') + (a.obs_prestataire ? 'SARL Horeca : ' + a.obs_prestataire : ''), 644, y + 74, 520, 28, { s: 21 });
+  formWrap_(c, (a.obs_client ? 'Client : ' + a.obs_client + '\n' : '') + (a.obs_prestataire ? 'Prestataire : ' + a.obs_prestataire : ''), 644, y + 74, 520, 28, { s: 21 });
   y += 286 + 64;
   formSignatures_(c, y, 'Signature Client  (توقيع الزبون)', 'Signature Prestataire  (توقيع مقدم الخدمة)',
     a.statut === 'SIGNE' ? 'Signé le ' + dateFr(a.date_signature) : '',

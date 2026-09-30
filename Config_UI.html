@@ -75,7 +75,7 @@
         '<div class="h-20 w-32 rounded border flex items-center justify-center overflow-hidden bg-white" style="border-color:var(--line)">' +
           '<img src="' + esc(APP.ctx.logo || (window.BRAND && window.BRAND.logo) || '') + '" alt="Logo actuel" class="max-h-full max-w-full">' + '</div>' +
         '<div><label class="label" for="logo-file">Logo de l\'entreprise</label><input id="logo-file" type="file" accept="image/png,image/jpeg,image/webp">' +
-          '<p class="hint">PNG, JPEG ou WEBP, 300 Ko maximum. Il s\'affiche sur la page de connexion, dans le menu et sur les documents. Tant qu\'aucun logo n\'est ajouté, le logo Horeca est utilisé.</p></div>' +
+          '<p class="hint">PNG, JPEG ou WEBP, 300 Ko maximum. Il s\'affiche sur la page de connexion, dans le menu et sur les documents. Tant qu\'aucun logo n\'est ajouté, le logo par défaut est utilisé.</p></div>' +
       '</div>';
 
     document.getElementById('f-ent').onsubmit = function (ev) {
@@ -128,7 +128,7 @@
 
   // ───────────── Apparence (couleurs de l'application) ─────────────
   const THEMES = [
-    ['Horeca Algérie (couleurs du logo)', { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' }],
+    ['Bleu (thème historique)', { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' }],
     ['Vert forêt', { couleur_menu: '#1f2a22', couleur_principale: '#4f6f52', couleur_accent: '#d9911a' }],
     ['Anthracite et bleu', { couleur_menu: '#23272f', couleur_principale: '#2b6cb0', couleur_accent: '#f2b84b' }],
     ['Bordeaux', { couleur_menu: '#4a1c24', couleur_principale: '#8e2c3b', couleur_accent: '#e8b04a' }]
@@ -139,7 +139,7 @@
     let cur = Object.assign({}, saved);
     panel().innerHTML =
       '<div class="panel p-6 mb-4"><h2 class="display text-lg mb-1">Thème de l\'application</h2>' +
-        '<p class="hint mb-4">Par défaut, l\'application reprend les couleurs du logo Horeca. Choisissez un thème prêt à l\'emploi ou réglez chaque couleur. L\'aperçu est immédiat ; rien n\'est changé pour les autres utilisateurs avant d\'enregistrer.</p>' +
+        '<p class="hint mb-4">Par défaut, l\'application reprend les couleurs du logo par défaut. Choisissez un thème prêt à l\'emploi ou réglez chaque couleur. L\'aperçu est immédiat ; rien n\'est changé pour les autres utilisateurs avant d\'enregistrer.</p>' +
         '<div class="flex flex-wrap gap-3 mb-5" id="th-presets">' +
           THEMES.map(function (t, i) {
             return '<button type="button" class="btn" data-preset="' + i + '" style="gap:.6rem"><span style="display:inline-flex"><i style="width:1rem;height:1rem;border-radius:3px 0 0 3px;background:' + t[1].couleur_menu + '"></i><i style="width:1rem;height:1rem;background:' + t[1].couleur_principale + '"></i><i style="width:1rem;height:1rem;border-radius:0 3px 3px 0;background:' + t[1].couleur_accent + '"></i></span>' + esc(t[0]) + '</button>';

@@ -36,7 +36,7 @@ function pageHtml(app, css) {
 }
 
 async function main() {
-  const app = await boot({ demo: true, catalogue: true });
+  const app = await boot({ demo: true, universel: true });
   const css = tailwindCss(), html = pageHtml(app, css), file = '/tmp/manuel_page.html';
   fs.writeFileSync(file, html);
   const { chromium } = playwright(), browser = await chromium.launch(), out = path.join(ROOT, 'manuel', 'img');
@@ -46,19 +46,21 @@ async function main() {
   let n = 0;
   for (const k of caps) {
     if (only && k.fichier !== only) continue;
-    const page = await browser.newPage({ viewport: { width: 1360, height: k.plein ? 1500 : 840 } });
+    const page = await browser.newPage({ viewport: k.viewport ? { width: k.viewport[0], height: k.viewport[1] } : { width: 1360, height: k.plein ? 1500 : 840 } });
     await page.route('**/*', r => { const u = r.request().url(); return u.startsWith('file:') || u.startsWith('data:') ? r.continue() : r.abort(); });
     await page.exposeFunction('__gas', async (fn, args) => { const r = app.call(fn, ...args); return JSON.parse(JSON.stringify(r === undefined ? null : r)); });
     page.on('pageerror', e => console.log('  ! erreur page', k.fichier, e.message));
     await page.goto('file://' + file);
     await page.waitForTimeout(300);
+    if (k.prep) app.run(k.prep);
     if (k.login) {
       await page.fill('#lg-login', k.login); await page.fill('#lg-pw', k.pw || 'Demo@2026'); await page.click('#lg-submit');
-      await page.waitForSelector('#menu [data-mod]', { timeout: 8000 });
+      await page.waitForSelector('#menu [data-mod]', { state: 'attached', timeout: 8000 });
       if (k.menu) { await page.click('#menu >> text="' + k.menu + '"', { timeout: 5000 }).catch(async () => { await page.click('#menu >> text=' + k.menu); }); await page.waitForTimeout(600); }
       const hier = new Date(Date.now() - 864e5), iso = hier.getFullYear() + '-' + String(hier.getMonth() + 1).padStart(2, '0') + '-' + String(hier.getDate()).padStart(2, '0');
       for (const c0 of (k.clics || [])) {
         const c = c0.replace('{hier}', iso);
+        if (c.startsWith('js:')) { await page.evaluate(c.slice(3)); await page.waitForTimeout(900); continue; }
         if (c.startsWith('fill:')) { const [sel, val] = c.slice(5).split('='); await page.fill(sel, val); await page.waitForTimeout(700); continue; }
         await page.click(c, { timeout: 5000 }).catch(e => console.log('  ! clic ignoré', k.fichier, c)); await page.waitForTimeout(500); }
     }

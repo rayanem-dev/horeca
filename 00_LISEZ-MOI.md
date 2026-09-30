@@ -305,3 +305,8 @@ plutôt qu'au coût moyen actuel.
 - Les sessions durent 6 h au maximum (limite du cache Google). Une modification de droits par le Gérant s'applique à la session ouverte au prochain clic ; désactivation ou réinitialisation de mot de passe ferment les sessions.
 - Le classeur contient les hachages : partagez-le uniquement avec le Gérant. Les mots de passe sont salés et poivrés (poivre dans les propriétés du script, hors classeur).
 - Pour tous les futurs services par site : filtrer avec `Auth_.visibleSites_(s)` / `Auth_.assertSite_(s, site_id)`.
+
+## v14c — Aide, manuel et présentation « universels »
+- Toutes les captures du manuel, l'aide intégrée (`Aide_UI.html`) et la présentation (`manuel/Presentation_Gestion_Restauration_Multi-sites.pptx`) utilisent des données de démonstration neutres : aucune marque, aucun client réel.
+- Revendre l'application : changer `PRODUIT_NOM_` (Service.gs), `LogoDefaut.gs` et `THEME_DEFAUT_`, puis lancer `node outils/manuel_captures.cjs` et `node outils/manuel_build.cjs` pour régénérer manuel + aide.
+- `outils/presentation_build.cjs` reconstruit la présentation (nécessite pptxgenjs, sharp, react-icons).

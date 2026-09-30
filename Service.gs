@@ -56,7 +56,7 @@ function genPassword_() {
 }
 // Nom du produit (affiché sous le nom de l'entreprise, dans l'onglet du navigateur et sur les PDF)
 const PRODUIT_NOM_ = 'Horeca Catering Multi-site';
-// Thème par défaut : couleurs du logo Horeca Algérie. Le Gérant les change dans Configuration → Apparence.
+// Thème par défaut (à adapter pour chaque client : voir PRODUIT_NOM_, LogoDefaut.gs et ce thème). Le Gérant les change dans Configuration → Apparence.
 const THEME_DEFAUT_ = { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' };
 function theme_() {
   const t = {};

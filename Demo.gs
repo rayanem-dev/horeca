@@ -1,7 +1,7 @@
 /**
  * Demo.gs — Données de démonstration pour tester l'application de bout en bout, puis les effacer.
  *
- *   demoData()   crée 2 bases, 2 clients, du personnel, 8 comptes (un par rôle), des recettes, du stock, des effectifs, des menus, un attachement signé,
+ *   demoData()   crée 2 sites, 2 clients, du personnel, 8 comptes (un par rôle), des recettes, du stock, des effectifs, des menus, un attachement signé,
  *                une commande, une caisse alimentée, des incidents, une perte et un rapport quotidien transmis. Utilise les produits DÉJÀ présents dans le catalogue.
  *   demoClear()  efface TOUT ce qui a été créé par demoData() (et ce que vous avez saisi sur les bases de démonstration), sans toucher au reste.
  *
@@ -20,17 +20,17 @@ function demoData() {
   const hier = addDaysStr_(today_(), -1), avant = addDaysStr_(today_(), -2), ins = function (n, o) { Db_.insert(n, o); }, D = 'DEMO-';
 
   // Sites, clients, effectifs contractuels, personnel
-  [['S1', 'DEM1', 'Base démo Alger'], ['S2', 'DEM2', 'Base démo Oran']].forEach(function (x) { ins('Sites', { site_id: D + x[0], code: x[1], nom: x[2], adresse: 'Zone industrielle', client_nom: 'Client démo A', contrat_id: '', objectif_prj: 450, taux_majoration: '', actif: true, created_at: now_() }); });
+  [['S1', 'NORD', 'Site démo Nord'], ['S2', 'SUD', 'Site démo Sud']].forEach(function (x) { ins('Sites', { site_id: D + x[0], code: x[1], nom: x[2], adresse: 'Zone industrielle', client_nom: 'Client démo A', contrat_id: '', objectif_prj: 450, taux_majoration: '', actif: true, created_at: now_() }); });
   ins('Clients', { client_id: D + 'C1', nom: 'Client démo A', contact: '', telephone: '', adresse: '', actif: true }); ins('Clients', { client_id: D + 'C2', nom: 'Client démo B', contact: '', telephone: '', adresse: '', actif: true });
   [['S1', 'C1', true], ['S2', 'C1', true], ['S2', 'C2', false]].forEach(function (l, i) { ins('Site_Clients', { id: D + 'SC' + i, site_id: D + l[0], client_id: D + l[1], principal: l[2] }); });
   [['S1', 'C1', 'PDJ', 120], ['S1', 'C1', 'DEJ', 200], ['S1', 'C1', 'DIN', 180], ['S2', 'C1', 'DEJ', 150], ['S2', 'C2', 'DEJ', 80], ['S2', 'C1', 'DIN', 100]].forEach(function (e, i) { ins('Effectifs_Contrat', { id: D + 'EC' + i, site_id: D + e[0], client_id: D + e[1], repas_type: e[2], effectif: e[3] }); });
-  [['S1', 'Benali', 'Karim', 'Responsable de base'], ['S1', 'Haddad', 'Sofiane', 'Chef de cuisine'], ['S1', 'Merabet', 'Yacine', 'Magasinier'], ['S2', 'Amrani', 'Nadia', 'Responsable de base'], ['S2', 'Kaci', 'Rachid', 'Chef de cuisine']]
+  [['S1', 'Martin', 'Claire', 'Responsable de base'], ['S1', 'Durand', 'Paul', 'Chef de cuisine'], ['S1', 'Bernard', 'Sam', 'Magasinier'], ['S2', 'Petit', 'Camille', 'Responsable de base'], ['S2', 'Roux', 'Alex', 'Chef de cuisine']]
     .forEach(function (x, i) { ins('Personnel_Site', { personnel_id: D + 'PS' + i, site_id: D + x[0], nom: x[1], prenom: x[2], fonction: x[3], est_signataire: true, actif: true }); });
 
   // Comptes : un par rôle, mêmes droits que les modèles du Gérant
   const salt = Utilities.getUuid(), hash = Auth_.hash_(DEMO_PW_, salt);
-  [['dop', 'OPERATIONS', 'Directeur des opérations', ''], ['superviseur', 'SUPERVISEUR', 'Superviseur', ''], ['achat', 'ACHAT', 'Acheteur', ''], ['daf', 'DAF', 'Directeur financier', ''], ['rb1', 'INTENDANT', 'Responsable base Alger', 'S1'],
-    ['chef1', 'CHEF', 'Chef cuisine Alger', 'S1'], ['mag1', 'MAGASINIER', 'Magasinier Alger', 'S1'], ['rb2', 'INTENDANT', 'Responsable base Oran', 'S2']].forEach(function (u, i) {
+  [['dop', 'OPERATIONS', 'Directeur des opérations', ''], ['superviseur', 'SUPERVISEUR', 'Superviseur', ''], ['achat', 'ACHAT', 'Acheteur', ''], ['daf', 'DAF', 'Directeur financier', ''], ['rb1', 'INTENDANT', 'Responsable site Nord', 'S1'],
+    ['chef1', 'CHEF', 'Chef cuisine Nord', 'S1'], ['mag1', 'MAGASINIER', 'Magasinier Nord', 'S1'], ['rb2', 'INTENDANT', 'Responsable site Sud', 'S2']].forEach(function (u, i) {
     const uid = D + 'U' + i, def = ROLE_DEFAULTS_[u[1]];
     ins('Users', { user_id: uid, login: 'demo.' + u[0], nom: u[2], prenom: 'Démo', email: '', role: u[1], password_hash: hash, salt: salt, actif: true, must_change_pw: false, last_login: '', created_at: now_(), created_by: 'demo' });
     if (u[3]) ins('User_Sites', { id: D + 'US' + i, user_id: uid, site_id: D + u[3] });
@@ -59,7 +59,7 @@ function demoData() {
   // Recettes et menus (hier : sorti ; aujourd'hui : brouillon)
   const rec = [['R1', 'Couscous au poulet (démo)', P.slice(0, 3)], ['R2', 'Gratin de légumes (démo)', P.slice(3, 6)]];
   rec.forEach(function (r) { ins('Recettes', { recette_id: D + r[0], nom: r[1], nom_ar: '', categorie: 'Plat', base_personnes: 100, actif: true, note: '', created_by: D + 'U0', updated_at: now_() }); r[2].forEach(function (p, k) { ins('Recettes_Lignes', { ligne_id: D + r[0] + 'L' + k, recette_id: D + r[0], produit_id: p.produit_id, quantite: 10 + k * 2 }); }); });
-  ins('Menus', { menu_id: D + 'MN1', numero: 'BS-DEMO-001', site_id: D + 'S1', date: hier, repas_type: 'DEJ', personnes: 195, statut: 'SORTI', cree_par: D + 'U5', date_creation: avant, signe_par: D + 'U5', date_signature: hier, sorti_par: D + 'U4', date_sortie: hier, updated_at: now_(), signe_nom: 'Sofiane Haddad', signe_poste: 'Chef de cuisine', sorti_nom: 'Yacine Merabet', sorti_poste: 'Magasinier' });
+  ins('Menus', { menu_id: D + 'MN1', numero: 'BS-DEMO-001', site_id: D + 'S1', date: hier, repas_type: 'DEJ', personnes: 195, statut: 'SORTI', cree_par: D + 'U5', date_creation: avant, signe_par: D + 'U5', date_signature: hier, sorti_par: D + 'U4', date_sortie: hier, updated_at: now_(), signe_nom: 'Paul Durand', signe_poste: 'Chef de cuisine', sorti_nom: 'Sam Bernard', sorti_poste: 'Magasinier' });
   ins('Menus_Plats', { id: D + 'MP1', menu_id: D + 'MN1', recette_id: D + 'R1' });
   P.slice(0, 3).forEach(function (p, k) { const q = round2_((10 + k * 2) * 195 / 100); ins('Menus_Lignes', { ligne_id: D + 'ML' + k, menu_id: D + 'MN1', produit_id: p.produit_id, qte_theorique: q, qte_demandee: q, qte_sortie: q, pu: pu(p), motif: '' });
     ins('Mouvements_Stock', { mvt_id: D + 'M-S' + k, date: hier, lieu_type: 'SITE', site_id: D + 'S1', produit_id: p.produit_id, type_mvt: 'SORTIE_CONSO', quantite: -q, prix_unitaire: pu(p), montant: -round2_(q * pu(p)), repas_type: 'DEJ', doc_type: 'BON_SORTIE', doc_id: D + 'MN1' }); });
@@ -68,16 +68,16 @@ function demoData() {
   P.slice(3, 6).forEach(function (p, k) { const q = round2_((10 + k * 2) * 200 / 100); ins('Menus_Lignes', { ligne_id: D + 'ML2' + k, menu_id: D + 'MN2', produit_id: p.produit_id, qte_theorique: q, qte_demandee: q, qte_sortie: '', pu: '', motif: '' }); });
 
   // Attachement journalier signé d'hier (deux signataires nominatifs)
-  ins('Att_Client_Jours', { attc_id: D + 'AT1', date: hier, site_id: D + 'S1', client_id: D + 'C1', statut: 'SIGNE', obs_client: '', obs_prestataire: '', sortie_extra: '', signe_client_nom: 'M. Client', date_signature: hier, signe_par: D + 'U4', cree_par: D + 'U4', updated_at: now_(),
-    signe_client_qualite: 'Responsable base de vie', presta_nom: 'Karim Benali', presta_poste: 'Responsable de base' });
+  ins('Att_Client_Jours', { attc_id: D + 'AT1', date: hier, site_id: D + 'S1', client_id: D + 'C1', statut: 'SIGNE', obs_client: '', obs_prestataire: '', sortie_extra: '', signe_client_nom: 'Représentant du client', date_signature: hier, signe_par: D + 'U4', cree_par: D + 'U4', updated_at: now_(),
+    signe_client_qualite: 'Responsable base de vie', presta_nom: 'Claire Martin', presta_poste: 'Responsable de base' });
   [['PDJ', 118], ['DEJ', 195], ['DIN', 176]].forEach(function (l, k) { ins('Att_Client_Lignes', { ligne_id: D + 'ATL' + k, attc_id: D + 'AT1', repas_type: l[0], nombre: l[1], prix_unitaire: '', montant: 0, observation: '' }); });
 
   // Commande du site en attente, caisse alimentée avec une dépense, incidents, perte, rapport quotidien
   ins('Commandes', { commande_id: D + 'CMD1', numero: 'CMD-DEMO-01', site_id: D + 'S1', date: today_(), statut: 'EN_ATTENTE', demandeur_id: D + 'U4', valide_par: '', date_validation: '', commentaire: 'Commande de démonstration', date_livraison: addDaysStr_(today_(), 2) });
   P.slice(6, 9).forEach(function (p, k) { ins('Commandes_Lignes', { ligne_id: D + 'CL' + k, commande_id: D + 'CMD1', produit_id: p.produit_id, qte_demandee: 20, qte_validee: '', stock_site: 30, motif_ajustement: '' }); });
-  ins('Caisse_Demandes', { caisse_id: D + 'CA1', numero: 'CAI-DEMO-001', site_id: D + 'S1', date: avant, statut: 'ALIMENTEE', montant_demande: 20000, motif: 'Achats locaux de la semaine', demandeur_id: D + 'U4', demandeur_nom: 'Karim Benali', demandeur_poste: 'Responsable de base', montant_valide: 15000, valide_par: D + 'U0', date_validation: avant,
-    motif_rejet: '', montant_verse: 15000, verse_par: D + 'U3', date_versement: avant, mode_versement: 'Espèces', num_piece: 'DEMO-R1', recu_nom: 'Karim Benali', recu_poste: 'Responsable de base', reliquat_restitue: '', justification: '', cloture_demandee_par: '', date_demande_cloture: '', cloture_par: '', date_cloture: '', created_at: now_() });
-  ins('Caisse_Demandes', { caisse_id: D + 'CA2', numero: 'CAI-DEMO-002', site_id: D + 'S2', date: hier, statut: 'DEMANDEE', montant_demande: 10000, motif: 'Dépannage légumes frais', demandeur_id: D + 'U7', demandeur_nom: 'Nadia Amrani', demandeur_poste: 'Responsable de base', montant_valide: '', valide_par: '', date_validation: '', motif_rejet: '', montant_verse: '', verse_par: '', date_versement: '', mode_versement: '', num_piece: '', recu_nom: '', recu_poste: '',
+  ins('Caisse_Demandes', { caisse_id: D + 'CA1', numero: 'CAI-DEMO-001', site_id: D + 'S1', date: avant, statut: 'ALIMENTEE', montant_demande: 20000, motif: 'Achats locaux de la semaine', demandeur_id: D + 'U4', demandeur_nom: 'Claire Martin', demandeur_poste: 'Responsable de base', montant_valide: 15000, valide_par: D + 'U0', date_validation: avant,
+    motif_rejet: '', montant_verse: 15000, verse_par: D + 'U3', date_versement: avant, mode_versement: 'Espèces', num_piece: 'DEMO-R1', recu_nom: 'Claire Martin', recu_poste: 'Responsable de base', reliquat_restitue: '', justification: '', cloture_demandee_par: '', date_demande_cloture: '', cloture_par: '', date_cloture: '', created_at: now_() });
+  ins('Caisse_Demandes', { caisse_id: D + 'CA2', numero: 'CAI-DEMO-002', site_id: D + 'S2', date: hier, statut: 'DEMANDEE', montant_demande: 10000, motif: 'Dépannage légumes frais', demandeur_id: D + 'U7', demandeur_nom: 'Camille Petit', demandeur_poste: 'Responsable de base', montant_valide: '', valide_par: '', date_validation: '', motif_rejet: '', montant_verse: '', verse_par: '', date_versement: '', mode_versement: '', num_piece: '', recu_nom: '', recu_poste: '',
     reliquat_restitue: '', justification: '', cloture_demandee_par: '', date_demande_cloture: '', cloture_par: '', date_cloture: '', created_at: now_() });
   const dp = P[9], tot = round2_(10 * pu(dp));
   ins('Achats', { achat_id: D + 'ACH2', date: hier, fournisseur_id: D + 'F1', num_document: 'DEMO-T-01', type_achat: 'LOCAL', site_id: D + 'S1', total: tot, statut_reglement: 'PAYE', created_by: D + 'U4' });
@@ -85,16 +85,16 @@ function demoData() {
   ins('Mouvements_Stock', { mvt_id: D + 'M-L1', date: hier, lieu_type: 'SITE', site_id: D + 'S1', produit_id: dp.produit_id, type_mvt: 'ACHAT_LOCAL', quantite: 10, prix_unitaire: pu(dp), montant: tot, repas_type: '', doc_type: 'ACHAT', doc_id: D + 'ACH2' });
   ins('Reglements', { reglement_id: D + 'REG2', achat_id: D + 'ACH2', date: hier, montant: tot, mode_paiement: 'Espèces', num_piece: 'CAI-DEMO-001', statut: 'PAYE', saisi_par: D + 'U4' });
   ins('Caisse_Depenses', { dep_id: D + 'DEP1', caisse_id: D + 'CA1', site_id: D + 'S1', date: hier, fournisseur_id: D + 'F1', fournisseur_nom: 'Fournisseur démo', num_piece: 'DEMO-T-01', achat_id: D + 'ACH2', total: tot, statut: 'VALIDE', resume: dp.designation + ' × 10', saisi_par: D + 'U4', created_at: now_() });
-  ins('Incidents', { inc_id: D + 'INC1', numero: 'INC-DEMO-001', type: 'INCIDENT', site_id: D + 'S1', date: avant, categorie: 'Rupture de produit', gravite: 'MAJEURE', description: 'Rupture de ' + P[0].designation + ' au déjeuner', client_id: '', client_nom: '', declare_par: D + 'U4', declare_nom: 'Karim Benali', declare_poste: 'Responsable de base', statut: 'EN_COURS', cause: 'Stock minimum mal défini', controle_note: '', clos_par: '', date_cloture: '', motif_renvoi: '', created_at: now_() });
+  ins('Incidents', { inc_id: D + 'INC1', numero: 'INC-DEMO-001', type: 'INCIDENT', site_id: D + 'S1', date: avant, categorie: 'Rupture de produit', gravite: 'MAJEURE', description: 'Rupture de ' + P[0].designation + ' au déjeuner', client_id: '', client_nom: '', declare_par: D + 'U4', declare_nom: 'Claire Martin', declare_poste: 'Responsable de base', statut: 'EN_COURS', cause: 'Stock minimum mal défini', controle_note: '', clos_par: '', date_cloture: '', motif_renvoi: '', created_at: now_() });
   ins('Incidents_Actions', { action_id: D + 'ACT1', inc_id: D + 'INC1', action: 'Réviser le seuil de stock minimum', responsable: 'Magasinier', echeance: hier, statut: 'A_FAIRE', date_faite: '', resultat: '', created_at: now_() });
-  ins('Incidents', { inc_id: D + 'INC2', numero: 'REC-DEMO-002', type: 'RECLAMATION', site_id: D + 'S1', date: avant, categorie: 'Quantité insuffisante', gravite: 'MINEURE', description: 'Portions jugées légères au dîner', client_id: D + 'C1', client_nom: 'Client démo A', declare_par: D + 'U4', declare_nom: 'Karim Benali', declare_poste: 'Responsable de base', statut: 'CLOS', cause: 'Grammage non respecté', controle_note: 'Vérifié sur le service du lendemain', clos_par: D + 'U1', date_cloture: hier, motif_renvoi: '', created_at: now_() });
+  ins('Incidents', { inc_id: D + 'INC2', numero: 'REC-DEMO-002', type: 'RECLAMATION', site_id: D + 'S1', date: avant, categorie: 'Quantité insuffisante', gravite: 'MINEURE', description: 'Portions jugées légères au dîner', client_id: D + 'C1', client_nom: 'Client démo A', declare_par: D + 'U4', declare_nom: 'Claire Martin', declare_poste: 'Responsable de base', statut: 'CLOS', cause: 'Grammage non respecté', controle_note: 'Vérifié sur le service du lendemain', clos_par: D + 'U1', date_cloture: hier, motif_renvoi: '', created_at: now_() });
   ins('Incidents_Actions', { action_id: D + 'ACT2', inc_id: D + 'INC2', action: 'Rappel des grammages à l\'équipe', responsable: 'Chef de cuisine', echeance: hier, statut: 'FAITE', date_faite: hier, resultat: 'Équipe briefée', created_at: now_() });
   const pp = P[2], pq = 2;
   ins('Pertes', { perte_id: D + 'PT1', date: hier, site_id: D + 'S1', produit_id: pp.produit_id, quantite: pq, motif: 'PERIME', commentaire: 'DLC dépassée', pu: pu(pp), montant: round2_(pq * pu(pp)), saisi_par: D + 'U6', created_at: now_() });
   ins('Mouvements_Stock', { mvt_id: D + 'M-P1', date: hier, lieu_type: 'SITE', site_id: D + 'S1', produit_id: pp.produit_id, type_mvt: 'SORTIE_CONSO', quantite: -pq, prix_unitaire: pu(pp), montant: -round2_(pq * pu(pp)), repas_type: '', doc_type: 'PERTE', doc_id: D + 'PT1' });
-  ins('Rapports_Jour', { rj_id: D + 'RJ1', site_id: D + 'S1', date: hier, statut: 'TRANSMIS', personnel_absent: 2, absents_detail: '2 agents de service', commentaire: 'Journée normale', actions: 'Seuil de stock à réviser', redige_nom: 'Karim Benali', redige_poste: 'Responsable de base', transmis_par: D + 'U4', date_transmission: now_(),
+  ins('Rapports_Jour', { rj_id: D + 'RJ1', site_id: D + 'S1', date: hier, statut: 'TRANSMIS', personnel_absent: 2, absents_detail: '2 agents de service', commentaire: 'Journée normale', actions: 'Seuil de stock à réviser', redige_nom: 'Claire Martin', redige_poste: 'Responsable de base', transmis_par: D + 'U4', date_transmission: now_(),
     snapshot_json: JSON.stringify(RapportJour_.auto_(D + 'S1', hier)), created_at: now_(), updated_at: now_() });
-  Logger.log('Démonstration créée : 2 bases (Base démo Alger, Base démo Oran), 8 comptes demo.* (mot de passe ' + DEMO_PW_ + '). Effacez avec demoClear().');
+  Logger.log('Démonstration créée : 2 sites (Site démo Nord, Site démo Sud), 8 comptes demo.* (mot de passe ' + DEMO_PW_ + '). Effacez avec demoClear().');
 }
 
 // Efface toute ligne qui porte un identifiant « DEMO-… » dans n'importe quel champ (données créées par demoData() et saisies ensuite sur les bases de démonstration)

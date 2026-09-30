@@ -8,7 +8,7 @@
 const DEMO = 'Demo@2026';
 
 module.exports = {
-  titre: 'Horeca Catering Multi-site — Manuel utilisateur',
+  titre: 'Gestion de restauration multi-sites — Manuel utilisateur',
   version: 'Version 14',
   intro: [
     'Ce manuel explique, pas à pas, comment utiliser l\'application au quotidien. Chaque chapitre indique qui utilise la fonction, où la trouver dans le menu, les étapes et les points d\'attention.',
@@ -30,7 +30,9 @@ module.exports = {
       but: 'Ouvrir votre session, changer votre mot de passe temporaire et choisir la langue.',
       etapes: ['Saisissez votre identifiant et votre mot de passe (fournis par le Gérant).', 'À la première connexion, choisissez un mot de passe que vous seul connaissez (8 caractères minimum).', 'L\'icône globe en haut à droite change la langue : Français, English, العربية.', 'Le menu de gauche liste vos modules ; le nom et le rôle sont rappelés en bas, avec « Se déconnecter ».'],
       astuces: ['Après 5 mauvais mots de passe, le compte est bloqué 15 minutes.', 'La session se ferme au bout de quelques heures : reconnectez-vous simplement.'],
-      captures: [{ fichier: 'connexion', legende: 'Page de connexion avec le logo, le nom de l\'entreprise et le choix de la langue', login: null }] },
+      captures: [{ fichier: 'connexion', legende: 'Page de connexion avec le logo, le nom de l\'entreprise et le choix de la langue', login: null },
+        { fichier: 'langue-arabe', legende: 'Interface en arabe (écriture de droite à gauche)', login: 'admin', pw: 'Admin@2026', menu: 'Tableau de bord', clics: ['js:window.i18n.setLang("ar")'], attente: 800 },
+        { fichier: 'mobile', legende: 'Sur téléphone : le rapport quotidien', login: 'demo.rb1', clics: ['js:openModule("RAPPORT_JOUR")'], viewport: [390, 844], attente: 800 }] },
 
     { id: 'tableau-de-bord', titre: 'Tableau de bord du Gérant', qui: ['Gérant', 'DOP', 'DAF'], menu: 'Pilotage → Tableau de bord',
       but: 'Voir d\'un coup d\'œil l\'activité de toute l\'entreprise : achats, paiements, dettes, stock, PRJ des sites, points à traiter.',
@@ -57,7 +59,8 @@ module.exports = {
       etapes: ['« Générer la commande depuis le stock » : l\'application calcule, produit par produit, ce qu\'il faut commander (besoin des menus à venir ou consommation moyenne × jours de couverture, moins le stock et ce qui est déjà en route). Les produits épuisés sont proposés en priorité.', 'Réglez la couverture (jours) et la date de livraison prévue, puis « Envoyer la commande » ; ou « Modifier avant d\'envoyer » pour ajuster les quantités.', '« Nouvelle commande » : saisie libre produit par produit.', '« Fiche inventaire / commande (PDF) » : le formulaire papier par famille (noms en arabe, unité, stock, quantité proposée), prêt à imprimer pour l\'inventaire.', 'Suivez le statut : En attente → Validée → Expédiée (ou Rejetée avec motif).'],
       astuces: ['La commande part en « En attente » : elle n\'engage rien tant que la Cellule Opération ne l\'a pas validée.'],
       captures: [{ fichier: 'commandes-site', legende: 'Mes commandes : les trois boutons du haut', login: 'demo.rb1', menu: 'Mes commandes', attente: 900 },
-        { fichier: 'commande-depuis-stock', legende: 'Commande depuis le stock : proposition calculée', login: 'demo.rb1', menu: 'Mes commandes', clics: ['#cmd-auto'], attente: 1200 }] },
+        { fichier: 'commande-depuis-stock', legende: 'Commande depuis le stock : proposition calculée', login: 'demo.rb1', menu: 'Mes commandes', clics: ['#cmd-auto'], attente: 1200,
+          prep: "T.Catalogue_Produits.slice(0, 10).forEach(function (p, i) { T.Mouvements_Stock.push({ mvt_id: 'DEMO-M-X' + i, date: addDaysStr_(today_(), -3), lieu_type: 'SITE', site_id: 'DEMO-S1', produit_id: p.produit_id, type_mvt: 'SORTIE_CONSO', quantite: -(i < 5 ? 30 : 18), prix_unitaire: p.prix_reference, montant: -(i < 5 ? 30 : 18) * p.prix_reference, repas_type: 'DEJ', doc_type: 'BON_SORTIE', doc_id: 'DEMO-X' + i }); });" }] },
 
     { id: 'traitement-commandes', titre: 'Valider et expédier les commandes des sites', qui: ['DOP', 'Acheteur'], menu: 'Commandes et livraisons → Traitement des commandes',
       but: 'Décider des quantités accordées puis expédier depuis le Magasin Central.',

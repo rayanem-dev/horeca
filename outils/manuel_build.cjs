@@ -96,7 +96,7 @@ try {
     await p.goto('file://' + path.join(ROOT, 'manuel', 'Manuel_Utilisateur.htm'));
     await p.waitForTimeout(500);
     await p.pdf({ path: path.join(ROOT, 'manuel', 'Manuel_Utilisateur.pdf'), format: 'A4', printBackground: true, margin: { top: '14mm', bottom: '14mm', left: '12mm', right: '12mm' }, displayHeaderFooter: true,
-      headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Horeca Catering Multi-site — Manuel utilisateur — page <span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
+      headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Gestion de restauration multi-sites — Manuel utilisateur — page <span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
     await b.close(); console.log('PDF écrit.');
   })();
 } catch (e) { console.log('PDF non généré :', e.message); }

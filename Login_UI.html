@@ -3,7 +3,7 @@
     <div>
       <div class="brand-plate"><img id="lg-logo" alt="" style="max-height:8rem;max-width:100%;object-fit:contain"></div>
       <div id="lg-company" class="display text-2xl mt-6 leading-tight"></div>
-      <div class="text-sm mt-1" style="color:#b9cfe0">Horeca Catering Multi-site</div>
+      <div id="lg-product" class="text-sm mt-1" style="color:#b9cfe0"></div>
     </div>
     <div>
       <h1 class="display text-4xl leading-tight max-w-md">Approvisionnement, stocks et coûts de tous vos sites, au même endroit.</h1>
@@ -58,9 +58,9 @@
   const $l = function (id) { return document.getElementById(id); };
   // Nom de l'entreprise et logo (le logo Horeca par défaut tant qu'aucun autre n'est téléversé)
   (function () {
-    const B = window.BRAND || {}, nom = B.nom || B.produit || 'Horeca Catering Multi-site';
+    const B = window.BRAND || {}, nom = B.nom || B.produit || '';
     ['lg-logo', 'lg-logo-m'].forEach(function (id) { const im = $l(id); if (B.logo) { im.src = B.logo; im.alt = 'Logo ' + nom; } else im.parentNode.classList.add('hidden'); });
-    $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
+    $l('lg-product').textContent = B.produit || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
   })();
 
   $l('login-form').addEventListener('submit', async function (ev) {
