@@ -169,11 +169,15 @@ function addDays(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.ge
 // Les moteurs PDF et Excel sont dans Export_UI.html (printDoc(spec), xlsxDownload(…), docFileName(type, numero)).
 // Chaque écran décrit son document (titre, informations, tableau, totaux, signatures) et son nom de fichier standardisé.
 
+// Client(s) servi(s) par un site (identifiant ou nom du site) : chaque site a au moins un client, qui figure sur les documents du site.
+function siteClient(ref) { const l = (APP.ctx && APP.ctx.sites) || [], s = l.find(function (x) { return x.site_id === ref || x.nom === ref; }); return s ? (s.client_nom || '') : ''; }
+function clientMeta(ref, label) { const c = siteClient(ref); return c ? [[label || 'Client', c]] : []; }
+
 // Bon de livraison (partagé par « Commandes » et « Réceptions »). Les prix n'apparaissent que si le bon les contient.
 function docBL(bl, siteNom, cmdNumero) {
   const prix = bl.lignes.length > 0 && bl.lignes[0].pu_majore !== '' && bl.lignes[0].pu_majore != null;
   return { titre: 'Bon de livraison', numero: bl.numero, fichier: docFileName('BL', bl.numero), date: bl.date, statut: bl.statut === 'RECEPTIONNEE' ? 'Réceptionné' : 'En transit',
-    meta: [['Expéditeur', 'Magasin Central'], ['Site destinataire', siteNom], ['Commande', cmdNumero]],
+    meta: [['Expéditeur', 'Magasin Central'], ['Site destinataire', siteNom]].concat(clientMeta(siteNom), [['Commande', cmdNumero]]),
     cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Quantité', r: true }].concat(prix ? [{ h: 'Prix unitaire', r: true }, { h: 'Montant', r: true }] : []),
     rows: bl.lignes.map(function (l) { return [l.code || '', l.designation || l.produit_id, l.quantite + ' ' + (l.unite || '')].concat(prix ? [money(l.pu_majore), money(l.montant)] : []); }),
     totaux: prix ? [['Total', money(bl.total_majore)]] : [],

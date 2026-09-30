@@ -102,7 +102,7 @@ const Auth_ = {
     return Object.assign(base, {
       modules: mods.map(function (m) { return { code: m.code, libelle: m.libelle, type: m.type, groupe: m.groupe }; }),
       sites: this.visibleSites_(s).filter(function (x) { return toBool_(x.actif); })
-        .map(function (x) { return { site_id: x.site_id, code: x.code, nom: x.nom, objectif_prj: x.objectif_prj }; }),
+        .map(function (x) { return { site_id: x.site_id, code: x.code, nom: x.nom, objectif_prj: x.objectif_prj, client_nom: Clients_.label_(x.site_id) || x.client_nom || '', clients: Clients_.forSite_(x.site_id).map(function (c) { return c.nom; }) }; }),
       entreprise: { raison_sociale: ent.raison_sociale || '', raison_sociale_ar: ent.raison_sociale_ar || '', devise: ent.devise || 'DZD',
         // mentions légales imprimées en en-tête / pied des documents (bons, fiches)
         adresse: ent.adresse || '', telephone: ent.telephone || '', fax: ent.fax || '', mobile: ent.mobile || '', email: ent.email || '',

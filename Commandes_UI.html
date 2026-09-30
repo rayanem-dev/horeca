@@ -92,7 +92,7 @@
   function docCommande(c) {
     const validated = c.statut !== 'EN_ATTENTE';
     return { titre: 'Commande', numero: c.numero, fichier: docFileName('CMD', c.numero), date: c.date, statut: (STAT[c.statut] || [c.statut])[0],
-      meta: [['Site', c.site_nom], ['Demandeur', c.demandeur_nom], ['Validée par', c.valide_par_nom]],
+      meta: [['Site', c.site_nom]].concat(clientMeta(c.site_nom), [['Demandeur', c.demandeur_nom], ['Validée par', c.valide_par_nom]]),
       cols: [{ h: 'Code' }, { h: 'Désignation' }, { h: 'Demandé', r: true }].concat(validated ? [{ h: 'Validé', r: true }, { h: 'Motif de l\'écart' }] : []),
       rows: c.lignes.map(function (l) {
         const pr = D.produits.find(function (x) { return x.produit_id === l.produit_id; }) || {}, u = ' ' + (pr.unite || '');

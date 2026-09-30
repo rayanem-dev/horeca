@@ -117,6 +117,13 @@ L'onglet **Attachements** compte maintenant deux choses : les **attachements cli
 - **Entreprise.** Nouveau champ « Raison sociale en arabe » (Configuration → Entreprise), imprimé en en-tête des attachements.
 - **Mise à jour :** remplacez `Setup.gs`, `Code.gs`, `Service.gs`, `Auth.gs`, `Bdd.gs`, `Rapports.gs` et les vues `Attachements_UI.html`, `Config_UI.html`, `Dashboard_UI.html`, `Export_UI.html`. Exécutez **`migrateV6`** une fois (crée les 4 onglets, donne les droits d'édition Attachements à la Cellule Opération, au DAF et à l'Intendant), puis créez une nouvelle version du déploiement.
 
+### Clients par site (v7)
+Chaque site sert **au moins un client**, et ce client figure sur les documents du site.
+- **Fiches clients** : Configuration → Clients (nom, contact, téléphone, adresse). Dans « Sites et personnel », on choisit les clients servis par chaque site (au moins un, un principal) ou on en crée un à la volée. Un site sans client ne peut pas être enregistré, et les sites existants sans client sont signalés « Sans client ». On ne peut pas désactiver le seul client d'un site.
+- **Attachements par client** : quand un site sert plusieurs clients, chaque attachement (journalier et mensuel) est établi, signé et validé **par client** (sélecteur « Client »). Les nombres ne sont pré-remplis depuis les effectifs que s'il n'y a qu'un client, car les effectifs se saisissent par site. Les tarifs de vente se règlent par site **et** par client (Configuration → Tarifs de vente). Les anciennes données (d'avant la v7) sont rattachées au client principal du site.
+- **Documents où le client apparaît** : attachements clients (journalier et mensuel), attachements de coûts, commandes de site, bons de livraison et de réception, bons d'anomalie, fiches de comptage et d'inventaire, cessions (client de chaque site), demandes d'achat.
+- **Mise à jour :** remplacez `Setup.gs`, `Service.gs`, `Auth.gs`, `Code.gs`, `Rapports.gs` et toutes les vues `_UI.html` modifiées (Attachements, Config, Client_Core, Commandes, Réceptions, Inventaires, Cessions, Demandes d'achat), exécutez **`migrateV7`** une fois (reprend le champ « Client » de chaque site en fiche client et liste dans le journal les sites encore sans client), puis créez une nouvelle version du déploiement.
+
 ### Identité visuelle : logo, nom de l'entreprise et couleurs
 - La **page de connexion** affiche le **nom de l'entreprise** (raison sociale) et son **logo**, sur ordinateur comme sur téléphone. Le logo Horeca Algérie (`LogoDefaut.gs`) est utilisé tant qu'aucun autre logo n'est téléversé dans Configuration → Entreprise.
 - Le produit s'appelle **Horeca Catering Multi-site** (onglet du navigateur, menu, PDF).

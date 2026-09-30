@@ -45,10 +45,12 @@ const SCHEMA_ = {
   "Effectifs_Journaliers": 'eff_id,date,site_id,repas_type,prevus,prepares,servis,factures,saisi_par,updated_at',
   "PRJ_Journalier": 'prj_id,date,site_id,conso_denrees,conso_boissons,conso_pde,homme_jour,prj,objectif_prj,ecart',
   "Attachements_Jour": 'att_id,date,site_id,homme_jour,montant_denrees,montant_boissons,montant_pde,montant_total,prj,statut',
-  "Tarifs_Repas": 'tarif_id,site_id,repas_type,prix_vente',
-  "Att_Client_Jours": 'attc_id,date,site_id,statut,obs_client,obs_prestataire,sortie_extra,signe_client_nom,date_signature,signe_par,cree_par,updated_at',
+  "Clients": 'client_id,nom,contact,telephone,adresse,actif',
+  "Site_Clients": 'id,site_id,client_id,principal',
+  "Tarifs_Repas": 'tarif_id,site_id,client_id,repas_type,prix_vente',
+  "Att_Client_Jours": 'attc_id,date,site_id,client_id,statut,obs_client,obs_prestataire,sortie_extra,signe_client_nom,date_signature,signe_par,cree_par,updated_at',
   "Att_Client_Lignes": 'ligne_id,attc_id,repas_type,nombre,prix_unitaire,montant,observation',
-  "Att_Client_Mois": 'attm_id,mois,site_id,statut,total_repas,montant_total,grille_json,valide_par,date_validation,decision,genere_par,updated_at',
+  "Att_Client_Mois": 'attm_id,mois,site_id,client_id,statut,total_repas,montant_total,grille_json,valide_par,date_validation,decision,genere_par,updated_at',
   "Attachements_Mois": 'att_id,mois,site_id,inventaire_initial,inventaire_final,conso_reelle,homme_mois,prj_mensuel,prj_mois_precedent,food_cost_ratio,statut,valide_par,commentaire_intendant,decision_dop'
 };
 
@@ -261,6 +263,15 @@ function migrateV6() {
   Db_.replace('Roles_Defaut', function (o) { return roles.indexOf(o.role) >= 0; }, rd);
   Db_.all('Users').filter(function (u) { return roles.indexOf(u.role) >= 0; }).forEach(function (u) { ensurePerm_(u.user_id, 'ATTACHEMENTS', true); });
   Logger.log('Migration v6 terminée : attachements client, tarifs de vente, droits Opération, DAF et Intendant sur les attachements.');
+}
+
+// Migration v7 : clients rattachés aux sites (au moins un par site), attachements et tarifs par client.
+// Reprend le champ « Client » de chaque site en fiche client. À exécuter une fois ; sans effet si relancée.
+function migrateV7() {
+  ensureAttSheets_();
+  Clients_.sync_();
+  const sans = Db_.all('Sites').filter(function (x) { return toBool_(x.actif) && !Clients_.forSite_(x.site_id).length; });
+  Logger.log('Migration v7 terminée : ' + Db_.all('Clients').length + ' client(s). ' + (sans.length ? 'Sites SANS client à renseigner (Configuration → Sites et personnel) : ' + sans.map(function (x) { return x.nom; }).join(', ') : 'Tous les sites actifs ont un client.'));
 }
 
 // Relève un droit sans jamais en retirer : crée la ligne si absente, ajoute la modification si le modèle l'exige

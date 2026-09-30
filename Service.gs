@@ -71,6 +71,28 @@ function branding_() {
 function brandingJson_() {
   return JSON.stringify(branding_()).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
+// Clients servis : un site en a au moins un (le premier est le « principal »). client_nom du site garde le nom du principal (compatibilité).
+const Clients_ = {
+  rows_(n) { try { return Db_.all(n); } catch (e) { return []; } },
+  sync_() { // reprend les champs « Client » saisis avant les fiches clients
+    const sites = Db_.all('Sites'), clients = this.rows_('Clients'), liens = this.rows_('Site_Clients');
+    sites.forEach(function (site) {
+      const nom = str_(site.client_nom); if (!nom || liens.some(function (l) { return l.site_id === site.site_id; })) return;
+      let c = clients.find(function (x) { return String(x.nom).toLowerCase() === nom.toLowerCase(); });
+      if (!c) { c = { client_id: newId_('CLI'), nom: nom, contact: '', telephone: '', adresse: '', actif: true }; Db_.insert('Clients', c); clients.push(c); }
+      Db_.insert('Site_Clients', { id: newId_('SCL'), site_id: site.site_id, client_id: c.client_id, principal: true });
+    });
+  },
+  // Clients d'un site, principal en premier : [{ client_id, nom, principal }]
+  forSite_(siteId) {
+    const noms = {}; this.rows_('Clients').forEach(function (c) { if (toBool_(c.actif)) noms[c.client_id] = c.nom; });
+    return this.rows_('Site_Clients').filter(function (l) { return l.site_id === siteId && noms[l.client_id]; })
+      .map(function (l) { return { client_id: l.client_id, nom: noms[l.client_id], principal: toBool_(l.principal) }; })
+      .sort(function (a, b) { return (b.principal ? 1 : 0) - (a.principal ? 1 : 0); });
+  },
+  principal_(siteId) { const l = this.forSite_(siteId); return l.length ? l[0] : null; },
+  label_(siteId) { return this.forSite_(siteId).map(function (c) { return c.nom; }).join(' / '); }
+};
 function param_(key, def) {
   const r = Db_.find('Parametres', function (x) { return x.cle === key; });
   return r && r.valeur !== '' ? r.valeur : def;
@@ -162,7 +184,9 @@ const Config_ = {
       roles: ROLES_,
       entreprise: Db_.all('Entreprise')[0] || {},
       parametres: Db_.all('Parametres'),
-      tarifs: (function () { ensureAttSheets_(); return Db_.all('Tarifs_Repas'); })(),
+      tarifs: (function () { ensureAttSheets_(); Clients_.sync_(); return Db_.all('Tarifs_Repas'); })(),
+      clients: Db_.all('Clients'),
+      siteClients: Db_.all('Site_Clients'),
       designations: ATT_DESIGNATIONS_,
       sites: Db_.all('Sites'),
       personnel: Db_.all('Personnel_Site'),
@@ -199,6 +223,25 @@ const Config_ = {
     return true;
   },
 
+  saveClient(s, p) {
+    ensureAttSheets_();
+    const nom = str_(p.nom); if (!nom) fail_('Le nom du client est obligatoire.');
+    if (Db_.all('Clients').some(function (c) { return String(c.nom).toLowerCase() === nom.toLowerCase() && c.client_id !== p.client_id; })) fail_('Ce client existe déjà.');
+    const rec = { nom: nom, contact: str_(p.contact), telephone: str_(p.telephone), adresse: str_(p.adresse), actif: p.actif !== false };
+    if (p.client_id) {
+      if (rec.actif === false) {
+        const bloque = Db_.all('Sites').filter(function (x) { const l = Clients_.forSite_(x.site_id); return l.some(function (c) { return c.client_id === p.client_id; }) && l.length === 1; });
+        if (bloque.length) fail_('Ce client est le seul client de : ' + bloque.map(function (x) { return x.nom; }).join(', ') + '. Ajoutez d\'abord un autre client à ce(s) site(s).');
+      }
+      if (!Db_.update('Clients', 'client_id', p.client_id, rec)) fail_('Client introuvable.');
+      audit_(s, 'UPDATE', 'Clients', p.client_id);
+      Db_.all('Site_Clients').filter(function (l) { return l.client_id === p.client_id && toBool_(l.principal); }).forEach(function (l) { Db_.update('Sites', 'site_id', l.site_id, { client_nom: nom }); });
+      return p.client_id;
+    }
+    rec.client_id = newId_('CLI'); Db_.insert('Clients', rec); audit_(s, 'CREATE', 'Clients', rec.client_id);
+    return rec.client_id;
+  },
+
   // Prix de vente par désignation et par site (attachements clients). Vide ou 0 : pas de prix, le repas n'est pas valorisé.
   saveTarifs(s, p) {
     ensureAttSheets_();
@@ -206,9 +249,9 @@ const Config_ = {
     const codes = {}; ATT_DESIGNATIONS_.forEach(function (d) { codes[d.code] = true; });
     const rows = [];
     (p.items || []).forEach(function (it) {
-      if (!sites[it.site_id] || !codes[it.repas_type]) return;
+      if (!sites[it.site_id] || !codes[it.repas_type] || !Clients_.forSite_(it.site_id).some(function (c) { return c.client_id === it.client_id; })) return;
       const v = num_(it.prix_vente, 'Prix de vente'); if (v === '' || v === 0) return;
-      rows.push({ tarif_id: newId_('TAR'), site_id: it.site_id, repas_type: it.repas_type, prix_vente: v });
+      rows.push({ tarif_id: newId_('TAR'), site_id: it.site_id, client_id: it.client_id, repas_type: it.repas_type, prix_vente: v });
     });
     Db_.replace('Tarifs_Repas', function () { return true; }, rows);
     audit_(s, 'UPDATE', 'Tarifs_Repas', '', { lignes: rows.length });
@@ -245,17 +288,33 @@ const Config_ = {
     const code = str_(p.code).toUpperCase(), nom = str_(p.nom);
     if (!code || !nom) fail_('Le code et le nom du site sont obligatoires.');
     if (Db_.all('Sites').some(function (x) { return String(x.code) === code && x.site_id !== p.site_id; })) fail_('Ce code de site existe déjà.');
-    const rec = { code: code, nom: nom, adresse: str_(p.adresse), client_nom: str_(p.client_nom),
-      objectif_prj: num_(p.objectif_prj, 'Objectif PRJ'), taux_majoration: num_(p.taux_majoration, 'Taux de majoration'), actif: p.actif !== false };
-    if (p.site_id) {
-      if (!Db_.update('Sites', 'site_id', p.site_id, rec)) fail_('Site introuvable.');
-      audit_(s, 'UPDATE', 'Sites', p.site_id);
-      return p.site_id;
+    ensureAttSheets_();
+    // Clients servis : au moins un, choisi parmi les fiches clients ou créé à la volée (p.nouveau_client)
+    const actifs = {}; Db_.all('Clients').forEach(function (c) { if (toBool_(c.actif)) actifs[c.client_id] = c; });
+    const ids = (p.client_ids || []).filter(function (id, i, a) { return actifs[id] && a.indexOf(id) === i; });
+    const nouveau = str_(p.nouveau_client);
+    if (nouveau) {
+      let c = Db_.find('Clients', function (x) { return String(x.nom).toLowerCase() === nouveau.toLowerCase(); });
+      if (!c) { c = { client_id: newId_('CLI'), nom: nouveau, contact: '', telephone: '', adresse: '', actif: true }; Db_.insert('Clients', c); }
+      else if (!toBool_(c.actif)) Db_.update('Clients', 'client_id', c.client_id, { actif: true });
+      if (ids.indexOf(c.client_id) < 0) ids.push(c.client_id);
+      actifs[c.client_id] = c;
     }
-    rec.site_id = newId_('SITE'); rec.created_at = now_();
-    Db_.insert('Sites', rec);
-    audit_(s, 'CREATE', 'Sites', rec.site_id);
-    return rec.site_id;
+    if (!ids.length) fail_('Un site doit avoir au moins un client : choisissez-en un ou saisissez un nouveau client.');
+    const principal = ids.indexOf(p.principal_id) >= 0 ? p.principal_id : ids[0];
+    const rec = { code: code, nom: nom, adresse: str_(p.adresse), client_nom: actifs[principal].nom,
+      objectif_prj: num_(p.objectif_prj, 'Objectif PRJ'), taux_majoration: num_(p.taux_majoration, 'Taux de majoration'), actif: p.actif !== false };
+    let siteId = p.site_id;
+    if (siteId) {
+      if (!Db_.update('Sites', 'site_id', siteId, rec)) fail_('Site introuvable.');
+      audit_(s, 'UPDATE', 'Sites', siteId);
+    } else {
+      rec.site_id = siteId = newId_('SITE'); rec.created_at = now_();
+      Db_.insert('Sites', rec);
+      audit_(s, 'CREATE', 'Sites', rec.site_id);
+    }
+    Db_.replace('Site_Clients', function (o) { return o.site_id === siteId; }, ids.map(function (id) { return { id: newId_('SCL'), site_id: siteId, client_id: id, principal: id === principal }; }));
+    return siteId;
   },
 
   savePersonnel(s, p) {

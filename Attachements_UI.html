@@ -24,6 +24,7 @@
   async function renderCJ(p) {
     const d = cj = await api('attclient.day', p || {}), att = d.att, signe = !!att && att.statut === 'SIGNE', edit = d.canWrite && !d.verrouille && !signe;
     const site = d.sites.length > 1 ? '<div><label class="label" for="cj-site">Site</label><select class="input" id="cj-site">' + d.sites.map(function (x) { return '<option value="' + esc(x.site_id) + '"' + (x.site_id === d.site_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></div>' : '';
+    const cli = d.clients.length > 1 ? '<div><label class="label" for="cj-cli">Client</label><select class="input" id="cj-cli">' + d.clients.map(function (x) { return '<option value="' + esc(x.client_id) + '"' + (x.client_id === d.client_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></div>' : '';
     const cell = function (l) {
       return '<tr><td>' + esc(l.fr) + '<div class="hint" dir="rtl" style="text-align:left">' + esc(l.ar) + '</div></td>' +
         '<td style="width:8rem">' + (edit ? '<input class="input text-right" type="number" min="0" step="1" data-c="' + l.code + '" value="' + (l.nombre || '') + '" aria-label="Nombre ' + esc(l.fr) + '">' : '<div class="text-right font-semibold">' + (l.nombre || '') + '</div>') + '</td>' +
@@ -31,8 +32,8 @@
         (d.showPrix ? '<td class="text-right hint" style="white-space:nowrap">' + (l.prix_unitaire === '' ? '—' : money(l.prix_unitaire)) + '</td><td class="text-right" style="white-space:nowrap">' + (signe && l.montant !== '' ? money(l.montant) : '') + '</td>' : '') + '</tr>';
     };
     const area = function (id, label, val) { return '<div><label class="label" for="' + id + '">' + label + '</label>' + (edit ? '<textarea class="input" id="' + id + '" rows="4">' + esc(val) + '</textarea>' : '<div class="panel p-3 text-sm" style="min-height:4rem;white-space:pre-wrap">' + esc(val) + '</div>') + '</div>'; };
-    $a('at-panel').innerHTML = '<div class="panel p-4 mb-4 flex flex-wrap items-end gap-3">' + site + '<div><label class="label" for="cj-date">Date</label><input class="input" id="cj-date" type="date" value="' + d.date + '"></div>' +
-        '<div class="ml-auto flex flex-wrap items-center gap-2"><span class="badge">' + esc(signe ? STAT_JOUR.SIGNE : att ? STAT_JOUR.BROUILLON : 'Non saisi') + '</span>' + printBtn('cj-pdf') + '</div></div>' +
+    $a('at-panel').innerHTML = '<div class="panel p-4 mb-4 flex flex-wrap items-end gap-3">' + site + cli + '<div><label class="label" for="cj-date">Date</label><input class="input" id="cj-date" type="date" value="' + d.date + '"></div>' +
+        '<div class="ml-auto flex flex-wrap items-center gap-2"><span class="text-sm"><b>Client :</b> ' + esc(d.client_nom) + '</span><span class="badge">' + esc(signe ? STAT_JOUR.SIGNE : att ? STAT_JOUR.BROUILLON : 'Non saisi') + '</span>' + printBtn('cj-pdf') + '</div></div>' +
       (d.verrouille ? '<p class="hint mb-3">Le mois est validé : cet attachement est verrouillé.</p>' : '') +
       (d.prerempli && edit ? '<p class="hint mb-3">Les nombres sont repris des effectifs saisis par le site (facturés, sinon servis). Vérifiez-les, ajoutez l\'eau minérale et les repas spéciaux, puis enregistrez.</p>' : '') +
       (signe ? '<p class="mb-3 text-sm"><b>Signé pour le client par ' + esc(att.signe_client_nom) + '</b>, enregistré le ' + esc(dateFr(att.date_signature)) + ' par ' + esc(att.signe_par_nom) + '.</p>' : '') +
@@ -43,32 +44,34 @@
         (edit ? '<button class="btn" id="cj-save">Enregistrer</button>' : '') + (edit && att ? '<button class="btn btn-primary" id="cj-sign">Marquer signé par le client</button>' : '') +
         (signe && d.canReopen && !d.verrouille ? '<button class="btn btn-danger" id="cj-reopen">Rouvrir</button>' : '') + '</div>';
     if (d.sites.length > 1) $a('cj-site').onchange = function (e) { renderCJ({ site_id: e.target.value, date: $a('cj-date').value }); };
-    $a('cj-date').onchange = function (e) { renderCJ({ site_id: d.site_id, date: e.target.value }); };
+    $a('cj-date').onchange = function (e) { renderCJ({ site_id: d.site_id, client_id: d.client_id, date: e.target.value }); };
+    if (d.clients.length > 1) $a('cj-cli').onchange = function (e) { renderCJ({ site_id: d.site_id, client_id: e.target.value, date: $a('cj-date').value }); };
     $a('at-panel').querySelectorAll('[data-c]').forEach(function (i) { i.oninput = function () { let t = 0; d.lignes.forEach(function (l) { if (!l.boisson) t += Number(($a('at-panel').querySelector('[data-c="' + l.code + '"]') || {}).value) || 0; }); $a('cj-total').textContent = t; }; });
     const gather = function () {
-      return { site_id: d.site_id, date: d.date, obs_client: ($a('cj-oc') || {}).value || '', obs_prestataire: ($a('cj-op') || {}).value || '', sortie_extra: ($a('cj-extra') || {}).value || '',
+      return { site_id: d.site_id, client_id: d.client_id, date: d.date, obs_client: ($a('cj-oc') || {}).value || '', obs_prestataire: ($a('cj-op') || {}).value || '', sortie_extra: ($a('cj-extra') || {}).value || '',
         lignes: d.lignes.map(function (l) { return { repas_type: l.code, nombre: (($a('at-panel').querySelector('[data-c="' + l.code + '"]') || {}).value) || 0, observation: (($a('at-panel').querySelector('[data-o="' + l.code + '"]') || {}).value) || '' }; }) };
     };
-    if ($a('cj-save')) $a('cj-save').onclick = function (ev) { uiGuard(ev.target, async function () { await api('attclient.saveDay', gather()); toast('Attachement enregistré.'); await renderCJ({ site_id: d.site_id, date: d.date }); }); };
+    if ($a('cj-save')) $a('cj-save').onclick = function (ev) { uiGuard(ev.target, async function () { await api('attclient.saveDay', gather()); toast('Attachement enregistré.'); await renderCJ({ site_id: d.site_id, client_id: d.client_id, date: d.date }); }); };
     if ($a('cj-sign')) $a('cj-sign').onclick = function (ev) {
       uiGuard(ev.target, async function () {
         await api('attclient.saveDay', gather());
         const m = openModal({ title: 'Signature du client', body: '<p class="hint mb-3">Le formulaire papier a été signé par le client. Indiquez le nom du signataire : l\'attachement sera figé et les tarifs de vente du jour enregistrés.</p>' + uiFld('Nom du signataire (client)', 'sg-nom', ''),
           footer: '<button class="btn" data-no>Annuler</button><button class="btn btn-primary" id="sg-ok">Figer l\'attachement</button>' });
-        m.querySelector('[data-no]').onclick = function () { closeModal(); renderCJ({ site_id: d.site_id, date: d.date }); };
-        m.querySelector('#sg-ok').onclick = function (e2) { uiGuard(e2.target, async function () { await api('attclient.signDay', { attc_id: att ? att.attc_id : (await api('attclient.day', { site_id: d.site_id, date: d.date })).att.attc_id, signe_client_nom: m.querySelector('#sg-nom').value }); closeModal(); toast('Attachement signé et figé.'); await renderCJ({ site_id: d.site_id, date: d.date }); }); };
+        m.querySelector('[data-no]').onclick = function () { closeModal(); renderCJ({ site_id: d.site_id, client_id: d.client_id, date: d.date }); };
+        m.querySelector('#sg-ok').onclick = function (e2) { uiGuard(e2.target, async function () { await api('attclient.signDay', { attc_id: att ? att.attc_id : (await api('attclient.day', { site_id: d.site_id, client_id: d.client_id, date: d.date })).att.attc_id, signe_client_nom: m.querySelector('#sg-nom').value }); closeModal(); toast('Attachement signé et figé.'); await renderCJ({ site_id: d.site_id, client_id: d.client_id, date: d.date }); }); };
       });
     };
-    if ($a('cj-reopen')) $a('cj-reopen').onclick = async function (ev) { if (!(await ask('Rouvrir cet attachement signé ? Il redeviendra modifiable.', 'Rouvrir'))) return; uiGuard(ev.target, async function () { await api('attclient.reopenDay', { attc_id: att.attc_id }); toast('Attachement rouvert.'); await renderCJ({ site_id: d.site_id, date: d.date }); }); };
+    if ($a('cj-reopen')) $a('cj-reopen').onclick = async function (ev) { if (!(await ask('Rouvrir cet attachement signé ? Il redeviendra modifiable.', 'Rouvrir'))) return; uiGuard(ev.target, async function () { await api('attclient.reopenDay', { attc_id: att.attc_id }); toast('Attachement rouvert.'); await renderCJ({ site_id: d.site_id, client_id: d.client_id, date: d.date }); }); };
     $a('cj-pdf').onclick = function () { attFormDownload('jour', Object.assign({}, d, { att: att, lignes: d.lignes })); };
   }
 
   // ───────────── Attachement client : mois ─────────────
   async function renderCM(p) {
     const d = cm = await api('attclient.month', p || {}), valide = d.statut === 'VALIDE';
+    const cli = d.clients.length > 1 ? '<div><label class="label" for="cm-cli">Client</label><select class="input" id="cm-cli">' + d.clients.map(function (x) { return '<option value="' + esc(x.client_id) + '"' + (x.client_id === d.client_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></div>' : '';
     const site = d.sites.length > 1 ? '<div><label class="label" for="cm-site">Site</label><select class="input" id="cm-site">' + d.sites.map(function (x) { return '<option value="' + esc(x.site_id) + '"' + (x.site_id === d.site_id ? ' selected' : '') + '>' + esc(x.nom) + '</option>'; }).join('') + '</select></div>' : '';
-    $a('at-panel').innerHTML = '<div class="panel p-4 mb-4 flex flex-wrap items-end gap-3">' + site + '<div><label class="label" for="cm-mois">Mois</label><input class="input" id="cm-mois" type="month" value="' + d.mois + '"></div>' +
-        '<div class="ml-auto flex flex-wrap items-center gap-2"><span class="badge">' + (valide ? 'Validé' : 'Brouillon') + '</span>' + printBtn('cm-pdf') + '</div></div>' +
+    $a('at-panel').innerHTML = '<div class="panel p-4 mb-4 flex flex-wrap items-end gap-3">' + site + cli + '<div><label class="label" for="cm-mois">Mois</label><input class="input" id="cm-mois" type="month" value="' + d.mois + '"></div>' +
+        '<div class="ml-auto flex flex-wrap items-center gap-2"><span class="text-sm"><b>Client :</b> ' + esc(d.client_nom) + '</span><span class="badge">' + (valide ? 'Validé' : 'Brouillon') + '</span>' + printBtn('cm-pdf') + '</div></div>' +
       '<div class="grid sm:grid-cols-3 gap-4 mb-4"><div class="panel p-4"><div class="hint">Repas du mois (hors eau)</div><div class="display text-xl">' + d.total_repas + '</div></div>' +
         '<div class="panel p-4"><div class="hint">Jours signés</div><div class="display text-xl">' + d.jours_signes + '</div><div class="hint">' + (d.jours_brouillon ? d.jours_brouillon + ' jour(s) non signé(s), non comptés' : 'Tous les jours saisis sont signés') + '</div></div>' +
         (d.showPrix ? '<div class="panel p-4"><div class="hint">Montant à facturer</div><div class="display text-xl">' + (d.montant == null ? '—' : money(d.montant)) + '</div><div class="hint">aux tarifs figés à chaque signature</div></div>' : '<div></div>') + '</div>' +
@@ -79,15 +82,16 @@
       '<div class="flex flex-wrap justify-end gap-2">' + (d.canValidate && !valide ? uiFld('', 'cm-dec', '', { ph: 'Note de validation (facultatif)' }) + '<button class="btn btn-primary" id="cm-val">Valider le mois (définitif)</button>' : '') +
         (valide && d.isAdmin ? '<button class="btn btn-danger" id="cm-reopen">Rouvrir le mois (Gérant)</button>' : '') + '</div>';
     if (d.sites.length > 1) $a('cm-site').onchange = function (e) { renderCM({ site_id: e.target.value, mois: $a('cm-mois').value }); };
-    $a('cm-mois').onchange = function (e) { if (e.target.value) renderCM({ site_id: d.site_id, mois: e.target.value }); };
+    $a('cm-mois').onchange = function (e) { if (e.target.value) renderCM({ site_id: d.site_id, client_id: d.client_id, mois: e.target.value }); };
+    if (d.clients.length > 1) $a('cm-cli').onchange = function (e) { renderCM({ site_id: d.site_id, client_id: e.target.value, mois: $a('cm-mois').value }); };
     $a('cm-pdf').onclick = function () { attFormDownload('mois', d); };
     if ($a('cm-val')) $a('cm-val').onclick = async function (ev) {
       if (!(await ask('Valider définitivement le mois ? Les attachements journaliers signés seront verrouillés.', 'Valider'))) return;
-      uiGuard(ev.target, async function () { await api('attclient.validateMonth', { site_id: d.site_id, mois: d.mois, decision: $a('cm-dec').value }); toast('Mois validé.'); await renderCM({ site_id: d.site_id, mois: d.mois }); });
+      uiGuard(ev.target, async function () { await api('attclient.validateMonth', { site_id: d.site_id, client_id: d.client_id, mois: d.mois, decision: $a('cm-dec').value }); toast('Mois validé.'); await renderCM({ site_id: d.site_id, client_id: d.client_id, mois: d.mois }); });
     };
     if ($a('cm-reopen')) $a('cm-reopen').onclick = async function (ev) {
       if (!(await ask('Rouvrir ce mois validé ? Il redeviendra modifiable.', 'Rouvrir'))) return;
-      uiGuard(ev.target, async function () { await api('attclient.reopenMonth', { site_id: d.site_id, mois: d.mois }); toast('Mois rouvert.'); await renderCM({ site_id: d.site_id, mois: d.mois }); });
+      uiGuard(ev.target, async function () { await api('attclient.reopenMonth', { site_id: d.site_id, client_id: d.client_id, mois: d.mois }); toast('Mois rouvert.'); await renderCM({ site_id: d.site_id, client_id: d.client_id, mois: d.mois }); });
     };
   }
 
@@ -117,7 +121,7 @@
     onPrint($a('at-panel'), 'at-print', function () {
       const site = d.sites.find(function (x) { return x.site_id === d.site_id; }) || {}, tot = function (v) { return money(v.denrees + v.boissons + v.pde); };
       const mv = function (lib, v) { return [lib, money(v.denrees), money(v.boissons), money(v.pde), tot(v)]; };
-      return { titre: 'Attachement journalier', fichier: 'ATT-' + docSlug(site.nom) + '-' + d.date, date: d.date, meta: [['Site', site.nom], ['PRJ du jour', d.prj == null ? '—' : money(d.prj)], ['Objectif PRJ', money(d.objectif_prj)], ['Homme/jour', String(d.homme_jour)]],
+      return { titre: 'Attachement journalier', fichier: 'ATT-' + docSlug(site.nom) + '-' + d.date, date: d.date, meta: [['Site', site.nom], ['PRJ du jour', d.prj == null ? '—' : money(d.prj)], ['Objectif PRJ', money(d.objectif_prj)], ['Homme/jour', String(d.homme_jour)]].concat(clientMeta(d.site_id)),
         tables: [{ titre: 'Mouvements de stock du jour', cols: [{ h: 'Mouvement' }, { h: 'Denrées', r: true }, { h: 'Boissons', r: true }, { h: 'Prod. dépensables', r: true }, { h: 'Total', r: true }],
             rows: [mv('Entrées (réceptions, achats locaux, cessions reçues)', d.entrees), mv('Sorties de consommation', d.sorties), mv('Cessions sorties', d.cessions_sortantes)] },
           { titre: 'Effectifs du jour', cols: [{ h: 'Repas' }, { h: 'Prévus', r: true }, { h: 'Servis', r: true }], rows: d.effectifs.map(function (e) { return [e.repas_type, String(e.prevus), String(e.servis)]; }) }],
@@ -171,7 +175,7 @@
     p.querySelector('[data-c2]').onclick = closeModal;
     onPrint(p, 'm-print', function () {
       const v = function (x) { return x === '' || x == null ? '—' : money(x); };
-      return { titre: 'Attachement mensuel', numero: a.mois, fichier: 'ATT-' + docSlug(a.site_nom) + '-' + a.mois, statut: a.statut === 'VALIDE' ? 'Validé' : 'Brouillon', meta: [['Site', a.site_nom], ['Mois', a.mois]],
+      return { titre: 'Attachement mensuel', numero: a.mois, fichier: 'ATT-' + docSlug(a.site_nom) + '-' + a.mois, statut: a.statut === 'VALIDE' ? 'Validé' : 'Brouillon', meta: [['Site', a.site_nom]].concat(clientMeta(a.site_id), [['Mois', a.mois]]),
         cols: [{ h: 'Désignation' }, { h: 'Valeur', r: true }],
         rows: [['Stock initial (inventaire)', v(a.inventaire_initial)], ['Stock final (inventaire)', v(a.inventaire_final)], ['Consommation réelle', v(a.conso_reelle)], ['Homme/mois', String(a.homme_mois)],
           ['PRJ mensuel', v(a.prj_mensuel)], ['PRJ du mois précédent', v(a.prj_mois_precedent)], ['Coût matière / chiffre d\'affaires', a.food_cost_ratio === '' || a.food_cost_ratio == null ? '—' : String(a.food_cost_ratio) + ' %']],

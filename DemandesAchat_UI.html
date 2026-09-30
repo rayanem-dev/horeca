@@ -46,7 +46,7 @@
     p.querySelector('[data-c2]').onclick = closeModal;
     onPrint(p, 'da-print', function () {
       return { titre: 'Demande d\'achat', numero: d.numero, fichier: docFileName('BD', d.numero), date: d.date, statut: (STAT[d.statut] || [d.statut])[0],
-        meta: [['Site demandeur', d.site_nom], ['Commande liée', d.commande_numero], ['Décision', d.approuve_par_nom ? (d.statut === 'REJETEE' ? 'Rejetée' : 'Validée') + ' par ' + d.approuve_par_nom : ''], ['Bon de commande', (d.bons_commande || []).join(', ')]],
+        meta: [['Site demandeur', d.site_nom]].concat(clientMeta(d.site_nom), [['Commande liée', d.commande_numero], ['Décision', d.approuve_par_nom ? (d.statut === 'REJETEE' ? 'Rejetée' : 'Validée') + ' par ' + d.approuve_par_nom : ''], ['Bon de commande', (d.bons_commande || []).join(', ')]]),
         cols: [{ h: 'Désignation' }, { h: 'Quantité manquante', r: true }].concat(D.showPrix ? [{ h: 'Valeur estimée', r: true }] : []),
         rows: d.lignes.map(function (l) { return [l.designation, l.quantite + ' ' + (l.unite || '')].concat(D.showPrix ? [money(l.valeur_estimee)] : []); }),
         totaux: D.showPrix ? [['Total estimé', money(d.valeur_totale_estimee)]] : [], notes: d.motif_rejet ? 'Motif du rejet : ' + d.motif_rejet : '',

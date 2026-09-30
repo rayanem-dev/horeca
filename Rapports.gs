@@ -168,12 +168,16 @@ const ATT_COLS_MOIS_ = ['PDJ', 'DEJ', 'DIN', 'FTOUR', 'SHOUR']; // colonnes du f
 const ATT_SHEETS_VERIFIES_ = {};
 function ensureAttSheets_() {
   if (ATT_SHEETS_VERIFIES_.ok) return;
-  ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  ['Clients', 'Site_Clients', 'Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
+  // Bases déjà migrées en v6 : les attachements et les tarifs gagnent la colonne client_id
+  ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Mois'].forEach(function (n) { addColumnsIfMissing_(n, ['client_id']); });
   ATT_SHEETS_VERIFIES_.ok = true;
 }
 
+// Chaque site sert au moins un client. Un attachement, un mois et un tarif se rattachent à UN client du site ;
+// une ligne sans client_id (données d'avant la v7) appartient au client principal du site.
 const AttClient_ = {
-  // Les sites (Intendants) saisissent et font signer leur site ; le personnel central ne modifie qu'avec le droit « modification » d'Attachements.
+  // Les comptes de site préparent et font signer avec le droit « modification » ; valider et rouvrir sont réservés au personnel central habilité.
   staff_(s) { return !s.sites && Auth_.can_(s, 'ATTACHEMENTS', 'edit'); },
   assertWrite_(s, siteId) {
     Auth_.assertSite_(s, siteId);
@@ -181,12 +185,23 @@ const AttClient_ = {
   },
   showPrix_(s) { return Auth_.can_(s, 'VOIR_FINANCES', 'view'); },
   site_(siteId) { const x = Db_.find('Sites', function (y) { return y.site_id === siteId; }); if (!x) fail_('Site invalide.'); return x; },
+  // Client concerné : celui demandé (il doit servir ce site), sinon le principal. Un site sans client ne peut pas produire d'attachement.
+  client_(siteId, clientId) {
+    Clients_.sync_();
+    const l = Clients_.forSite_(siteId);
+    if (!l.length) fail_('Aucun client n\'est rattaché à ce site : renseignez-le dans Configuration → Sites et personnel.');
+    if (!clientId) return l[0];
+    const c = l.find(function (x) { return x.client_id === clientId; });
+    if (!c) fail_('Ce client ne fait pas partie des clients du site.');
+    return c;
+  },
+  rowClient_(row) { return row.client_id || ((Clients_.principal_(row.site_id) || {}).client_id) || ''; },
   dateKey_(d) { return String(d).slice(0, 10); },
-  locked_(siteId, mois) { return !!Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois && m.statut === 'VALIDE'; }); },
-  tarifs_(siteId) { const t = {}; Db_.all('Tarifs_Repas').forEach(function (x) { if (x.site_id === siteId && x.prix_vente !== '') t[x.repas_type] = Number(x.prix_vente); }); return t; },
-  findDay_(siteId, date) { const self = this; return Db_.find('Att_Client_Jours', function (x) { return x.site_id === siteId && self.dateKey_(x.date) === date; }); },
+  locked_(siteId, mois, clientId) { const self = this; return !!Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois && m.statut === 'VALIDE' && self.rowClient_(m) === clientId; }); },
+  tarifs_(siteId, clientId) { const t = {}, self = this; Db_.all('Tarifs_Repas').forEach(function (x) { if (x.site_id === siteId && self.rowClient_(x) === clientId && x.prix_vente !== '') t[x.repas_type] = Number(x.prix_vente); }); return t; },
+  findDay_(siteId, clientId, date) { const self = this; return Db_.find('Att_Client_Jours', function (x) { return x.site_id === siteId && self.rowClient_(x) === clientId && self.dateKey_(x.date) === date; }); },
 
-  // Chiffre d'affaires d'un site sur un mois : somme des jours signés, aux prix figés à la signature
+  // Chiffre d'affaires d'un site sur un mois, tous clients confondus : somme des jours signés, aux prix figés à la signature
   caMois_(siteId, mois) {
     ensureAttSheets_();
     const rng = monthRange_(mois), self = this, ids = {};
@@ -196,10 +211,10 @@ const AttClient_ = {
 
   day(s, p) {
     ensureAttSheets_();
-    const siteId = pickSite_(s, p), date = pickDate_(p), site = this.site_(siteId), showPrix = this.showPrix_(s);
-    const att = this.findDay_(siteId, date), saved = {}, tarifs = this.tarifs_(siteId), pre = {};
+    const siteId = pickSite_(s, p), date = pickDate_(p), site = this.site_(siteId), showPrix = this.showPrix_(s), cli = this.client_(siteId, str_(p && p.client_id));
+    const clients = Clients_.forSite_(siteId), att = this.findDay_(siteId, cli.client_id, date), saved = {}, tarifs = this.tarifs_(siteId, cli.client_id), pre = {};
     if (att) Db_.all('Att_Client_Lignes').forEach(function (l) { if (l.attc_id === att.attc_id) saved[l.repas_type] = l; });
-    else {
+    else if (clients.length === 1) { // les effectifs sont saisis par site : ils ne se répartissent seuls que s'il n'y a qu'un client
       const bySrc = {}; Db_.all('Effectifs_Journaliers').forEach(function (e) {
         if (e.site_id === siteId && AttClient_.dateKey_(e.date) === date) bySrc[e.repas_type] = (bySrc[e.repas_type] || 0) + (Number(e.factures) > 0 ? Number(e.factures) : Number(e.servis || 0));
       });
@@ -211,19 +226,20 @@ const AttClient_ = {
         prix_unitaire: showPrix ? (l && l.prix_unitaire !== '' ? Number(l.prix_unitaire) : (tarifs[d.code] != null ? tarifs[d.code] : '')) : '', montant: showPrix && l ? Number(l.montant || 0) : '' };
     });
     const users = Db_.all('Users');
-    return { site_id: siteId, site_nom: site.nom, client_nom: site.client_nom || '', sites: siteList_(s), date: date, lignes: lignes, prerempli: !att && Object.keys(pre).length > 0, showPrix: showPrix,
+    return { site_id: siteId, site_nom: site.nom, client_id: cli.client_id, client_nom: cli.nom, clients: clients, sites: siteList_(s), date: date, lignes: lignes, prerempli: !att && Object.keys(pre).length > 0, showPrix: showPrix,
       att: att ? { attc_id: att.attc_id, statut: att.statut, obs_client: att.obs_client, obs_prestataire: att.obs_prestataire, sortie_extra: att.sortie_extra,
         signe_client_nom: att.signe_client_nom, date_signature: att.date_signature, signe_par_nom: userName_(users, att.signe_par) } : null,
-      canWrite: Auth_.can_(s, 'ATTACHEMENTS', 'edit'), canReopen: this.staff_(s), verrouille: this.locked_(siteId, date.slice(0, 7)),
+      canWrite: Auth_.can_(s, 'ATTACHEMENTS', 'edit'), canReopen: this.staff_(s), verrouille: this.locked_(siteId, date.slice(0, 7), cli.client_id),
       total_repas: lignes.reduce(function (t, l) { return l.boisson ? t : t + l.nombre; }, 0), montant: showPrix && att && att.statut === 'SIGNE' ? round2_(lignes.reduce(function (t, l) { return t + (Number(l.montant) || 0); }, 0)) : null };
   },
 
   saveDay(s, p) {
     ensureAttSheets_();
     const siteId = str_(p.site_id), date = str_(p.date); this.site_(siteId); this.assertWrite_(s, siteId);
+    const cli = this.client_(siteId, str_(p.client_id));
     if (!isDate_(date)) fail_('Date invalide.');
-    if (this.locked_(siteId, date.slice(0, 7))) fail_('Le mois est validé : cet attachement ne peut plus être modifié.');
-    let att = this.findDay_(siteId, date);
+    if (this.locked_(siteId, date.slice(0, 7), cli.client_id)) fail_('Le mois est validé : cet attachement ne peut plus être modifié.');
+    let att = this.findDay_(siteId, cli.client_id, date);
     if (att && att.statut === 'SIGNE') fail_('Cet attachement est signé par le client : demandez sa réouverture au service habilité.');
     const codes = {}; ATT_DESIGNATIONS_.forEach(function (d) { codes[d.code] = true; });
     const lignes = (p.lignes || []).filter(function (l) { return codes[l.repas_type]; }).map(function (l) {
@@ -231,12 +247,12 @@ const AttClient_ = {
     }).filter(function (l) { return l.nombre > 0 || l.observation; });
     const head = { obs_client: str_(p.obs_client), obs_prestataire: str_(p.obs_prestataire), sortie_extra: str_(p.sortie_extra), updated_at: now_() };
     if (att) Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, head);
-    else { att = Object.assign({ attc_id: newId_('ATC'), date: date, site_id: siteId, statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', cree_par: s.user_id }, head); Db_.insert('Att_Client_Jours', att); }
+    else { att = Object.assign({ attc_id: newId_('ATC'), date: date, site_id: siteId, client_id: cli.client_id, statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', cree_par: s.user_id }, head); Db_.insert('Att_Client_Jours', att); }
     Db_.replace('Att_Client_Lignes', function (o) { return o.attc_id === att.attc_id; }, lignes.map(function (l) {
       return { ligne_id: newId_('ACL'), attc_id: att.attc_id, repas_type: l.repas_type, nombre: l.nombre, prix_unitaire: '', montant: '', observation: l.observation };
     }));
-    audit_(s, 'SAVE', 'Att_Client_Jours', att.attc_id, { site: siteId, date: date });
-    return this.day(s, { site_id: siteId, date: date });
+    audit_(s, 'SAVE', 'Att_Client_Jours', att.attc_id, { site: siteId, client: cli.nom, date: date });
+    return this.day(s, { site_id: siteId, client_id: cli.client_id, date: date });
   },
 
   // « Signé par le client » : le papier a été signé ; l'attachement est figé et les prix de vente du moment sont enregistrés.
@@ -245,20 +261,21 @@ const AttClient_ = {
     const att = Db_.find('Att_Client_Jours', function (x) { return x.attc_id === p.attc_id; });
     if (!att) fail_('Attachement introuvable : enregistrez-le d\'abord.');
     this.assertWrite_(s, att.site_id);
+    const cid = this.rowClient_(att); this.client_(att.site_id, cid);
     if (att.statut === 'SIGNE') fail_('Cet attachement est déjà signé.');
     const mois = this.dateKey_(att.date).slice(0, 7);
-    if (this.locked_(att.site_id, mois)) fail_('Le mois est validé.');
+    if (this.locked_(att.site_id, mois, cid)) fail_('Le mois est validé.');
     const nom = str_(p.signe_client_nom); if (!nom) fail_('Indiquez le nom de la personne qui a signé pour le client.');
     const lignes = Db_.all('Att_Client_Lignes').filter(function (l) { return l.attc_id === att.attc_id; });
     if (!lignes.some(function (l) { return Number(l.nombre) > 0; })) fail_('Aucun repas à signer : saisissez au moins un nombre.');
-    const tarifs = this.tarifs_(att.site_id);
+    const tarifs = this.tarifs_(att.site_id, cid);
     Db_.replace('Att_Client_Lignes', function (o) { return o.attc_id === att.attc_id; }, lignes.map(function (l) {
       const pu = tarifs[l.repas_type] != null ? tarifs[l.repas_type] : '';
       return Object.assign({}, l, { prix_unitaire: pu, montant: pu === '' ? 0 : round2_(Number(l.nombre) * pu) });
     }));
-    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { statut: 'SIGNE', signe_client_nom: nom, date_signature: now_(), signe_par: s.user_id, updated_at: now_() });
+    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'SIGNE', signe_client_nom: nom, date_signature: now_(), signe_par: s.user_id, updated_at: now_() });
     audit_(s, 'SIGN', 'Att_Client_Jours', att.attc_id, { client: nom });
-    return this.day(s, { site_id: att.site_id, date: this.dateKey_(att.date) });
+    return this.day(s, { site_id: att.site_id, client_id: cid, date: this.dateKey_(att.date) });
   },
 
   reopenDay(s, p) {
@@ -266,25 +283,27 @@ const AttClient_ = {
     if (!this.staff_(s)) fail_('Vous n\'avez pas le droit de rouvrir un attachement signé.');
     const att = Db_.find('Att_Client_Jours', function (x) { return x.attc_id === p.attc_id; });
     if (!att) fail_('Attachement introuvable.');
-    if (this.locked_(att.site_id, this.dateKey_(att.date).slice(0, 7))) fail_('Le mois est validé : réouvrez d\'abord le mois (Gérant).');
-    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', updated_at: now_() });
+    const cid = this.rowClient_(att);
+    if (this.locked_(att.site_id, this.dateKey_(att.date).slice(0, 7), cid)) fail_('Le mois est validé : réouvrez d\'abord le mois (Gérant).');
+    Db_.update('Att_Client_Jours', 'attc_id', att.attc_id, { client_id: cid, statut: 'BROUILLON', signe_client_nom: '', date_signature: '', signe_par: '', updated_at: now_() });
     audit_(s, 'REOPEN', 'Att_Client_Jours', att.attc_id);
-    return this.day(s, { site_id: att.site_id, date: this.dateKey_(att.date) });
+    return this.day(s, { site_id: att.site_id, client_id: cid, date: this.dateKey_(att.date) });
   },
 
-  // Grille du mois : une ligne par date, une colonne par désignation ; seuls les jours signés comptent
+  // Grille du mois d'UN client : une ligne par date, une colonne par désignation ; seuls les jours signés comptent
   month(s, p) {
     ensureAttSheets_();
     const siteId = pickSite_(s, p), mois = /^\d{4}-\d{2}$/.test(str_(p && p.mois)) ? p.mois : today_().slice(0, 7), site = this.site_(siteId), showPrix = this.showPrix_(s);
-    const rng = monthRange_(mois), self = this, rec = Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois; }), users = Db_.all('Users');
-    const base = { site_id: siteId, site_nom: site.nom, client_nom: site.client_nom || '', sites: siteList_(s), mois: mois, showPrix: showPrix, canValidate: this.staff_(s), isAdmin: s.role === 'ADMIN',
+    const cli = this.client_(siteId, str_(p && p.client_id)), cid = cli.client_id;
+    const rng = monthRange_(mois), self = this, rec = Db_.find('Att_Client_Mois', function (m) { return m.site_id === siteId && m.mois === mois && self.rowClient_(m) === cid; }), users = Db_.all('Users');
+    const base = { site_id: siteId, site_nom: site.nom, client_id: cid, client_nom: cli.nom, clients: Clients_.forSite_(siteId), sites: siteList_(s), mois: mois, showPrix: showPrix, canValidate: this.staff_(s), isAdmin: s.role === 'ADMIN',
       statut: rec ? rec.statut : 'BROUILLON', decision: rec ? rec.decision : '', date_validation: rec ? rec.date_validation : '', valide_par_nom: rec ? userName_(users, rec.valide_par) : '' };
     if (rec && rec.statut === 'VALIDE') {
       const g = JSON.parse(rec.grille_json || '{}');
       return Object.assign(base, g, { montant: showPrix ? Number(rec.montant_total || 0) : null, figee: true });
     }
     const jours = {}, ids = {};
-    Db_.all('Att_Client_Jours').forEach(function (a) { const d = self.dateKey_(a.date); if (a.site_id === siteId && d >= rng.start && d <= rng.end) { jours[d] = a; ids[a.attc_id] = d; } });
+    Db_.all('Att_Client_Jours').forEach(function (a) { const d = self.dateKey_(a.date); if (a.site_id === siteId && self.rowClient_(a) === cid && d >= rng.start && d <= rng.end) { jours[d] = a; ids[a.attc_id] = d; } });
     const cnt = {}, ligMontant = {};
     Db_.all('Att_Client_Lignes').forEach(function (l) {
       const d = ids[l.attc_id]; if (!d || jours[d].statut !== 'SIGNE') return;
@@ -302,34 +321,35 @@ const AttClient_ = {
     const colonnes = ATT_DESIGNATIONS_.filter(function (x) { return ATT_COLS_MOIS_.indexOf(x.code) >= 0 || totaux[x.code] > 0; }).map(function (x) { return { code: x.code, fr: x.fr, ar: x.ar }; });
     const totalRepas = ATT_DESIGNATIONS_.reduce(function (t, x) { return x.boisson ? t : t + (totaux[x.code] || 0); }, 0);
     return Object.assign(base, { colonnes: colonnes, grille: grille, totaux: totaux, total_repas: totalRepas, jours_signes: nSignes, jours_brouillon: nBrouillon,
-      montant: showPrix ? round2_(montant) : null, figee: false });
+      montant: showPrix ? round2_(montant) : null, figee: false, montant_interne: round2_(montant) });
   },
 
   validateMonth(s, p) {
     ensureAttSheets_();
     if (!this.staff_(s)) fail_('Vous n\'avez pas le droit de valider les attachements.');
     const siteId = str_(p.site_id), mois = str_(p.mois); Auth_.assertSite_(s, siteId);
-    const m = this.month(s, { site_id: siteId, mois: mois });
+    const m = this.month(s, { site_id: siteId, client_id: p.client_id, mois: mois }), cid = m.client_id;
     if (m.figee) fail_('Ce mois est déjà validé.');
     if (m.jours_brouillon > 0) fail_(m.jours_brouillon + ' jour(s) ne sont pas encore signés par le client : signez-les ou supprimez leurs nombres avant de valider.');
     if (m.jours_signes === 0) fail_('Aucun attachement signé pour ce mois.');
-    const rec = { mois: mois, site_id: siteId, statut: 'VALIDE', total_repas: m.total_repas, montant_total: this.caMois_(siteId, mois),
+    const rec = { mois: mois, site_id: siteId, client_id: cid, statut: 'VALIDE', total_repas: m.total_repas, montant_total: m.montant_interne,
       grille_json: JSON.stringify({ colonnes: m.colonnes, grille: m.grille, totaux: m.totaux, total_repas: m.total_repas, jours_signes: m.jours_signes, jours_brouillon: 0 }),
       valide_par: s.user_id, date_validation: now_(), decision: str_(p.decision), genere_par: s.user_id, updated_at: now_() };
-    const ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === siteId && x.mois === mois; });
+    const self = this, ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === siteId && x.mois === mois && self.rowClient_(x) === cid; });
     if (ex) Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, rec); else Db_.insert('Att_Client_Mois', Object.assign({ attm_id: newId_('ATM') }, rec));
-    audit_(s, 'VALIDATE', 'Att_Client_Mois', ex ? ex.attm_id : '', { site: siteId, mois: mois });
-    return this.month(s, { site_id: siteId, mois: mois });
+    audit_(s, 'VALIDATE', 'Att_Client_Mois', ex ? ex.attm_id : '', { site: siteId, client: m.client_nom, mois: mois });
+    return this.month(s, { site_id: siteId, client_id: cid, mois: mois });
   },
 
   reopenMonth(s, p) {
     ensureAttSheets_();
     assertAdmin_(s);
-    const ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === p.site_id && x.mois === p.mois; });
+    const self = this, cid = this.client_(p.site_id, str_(p.client_id)).client_id;
+    const ex = Db_.find('Att_Client_Mois', function (x) { return x.site_id === p.site_id && x.mois === p.mois && self.rowClient_(x) === cid; });
     if (!ex) fail_('Ce mois n\'est pas validé.');
-    Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, { statut: 'BROUILLON', valide_par: '', date_validation: '', updated_at: now_() });
+    Db_.update('Att_Client_Mois', 'attm_id', ex.attm_id, { client_id: cid, statut: 'BROUILLON', valide_par: '', date_validation: '', updated_at: now_() });
     audit_(s, 'REOPEN', 'Att_Client_Mois', ex.attm_id);
-    return this.month(s, { site_id: p.site_id, mois: p.mois });
+    return this.month(s, { site_id: p.site_id, client_id: cid, mois: p.mois });
   }
 };
 

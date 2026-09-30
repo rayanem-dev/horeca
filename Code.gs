@@ -130,6 +130,7 @@ const ACTIONS_ = {
   'attclient.month':             { module: 'ATTACHEMENTS', level: 'view', fn: function (s, p) { return AttClient_.month(s, p); } },
   'attclient.validateMonth':     { module: 'ATTACHEMENTS', level: 'edit', fn: function (s, p) { return AttClient_.validateMonth(s, p); } },
   'attclient.reopenMonth':       { admin: true, module: 'ATTACHEMENTS', level: 'edit', fn: function (s, p) { return AttClient_.reopenMonth(s, p); } },
+  'config.saveClient':           { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveClient(s, p); } },
   'config.saveTarifs':           { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.saveTarifs(s, p); } },
   'attachements.commentMonth':   { module: 'ATTACHEMENTS', level: 'view', fn: function (s, p) { return Attachements_.commentMonth(s, p); } },
 

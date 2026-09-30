@@ -46,7 +46,7 @@
   // Bon de réception : ce qui a été livré, reçu et jugé conforme, avec les écarts
   function docReception(r) {
     return { titre: 'Bon de réception', fichier: docFileName('BL', r.bl_numero || r.reception_id) + '-RECEPTION', date: r.date, statut: r.statut === 'CONFORME' ? 'Conforme' : 'Écart signalé',
-      meta: [['Site', r.site_nom], ['Bon de livraison', r.bl_numero], ['Réceptionné par', r.receptionnaire_nom]],
+      meta: [['Site', r.site_nom]].concat(clientMeta(r.site_nom), [['Bon de livraison', r.bl_numero], ['Réceptionné par', r.receptionnaire_nom]]),
       cols: [{ h: 'Désignation' }, { h: 'Livré', r: true }, { h: 'Reçu', r: true }, { h: 'Conforme', r: true }, { h: 'Écart', r: true }, { h: 'Motif' }],
       rows: r.lignes.map(function (l) { const u = ' ' + (l.unite || ''); return [l.designation || l.produit_id, l.qte_livree + u, l.qte_recue + u, l.qte_conforme + u, String(Math.round((Number(l.qte_livree) - Number(l.qte_conforme)) * 100) / 100), l.anomalie || '']; }),
       notes: r.commentaire, signatures: ['Réceptionnaire du site — nom et signature', 'Livreur / Magasin Central — nom et signature'] };
@@ -55,7 +55,7 @@
   function docAnomalie(r) {
     const a = r.bon_anomalie;
     return { titre: 'Bon d\'anomalie', numero: a.numero, fichier: docFileName('ANO', a.numero), date: a.date, statut: a.statut === 'OUVERT' ? 'Ouvert' : a.statut,
-      meta: [['Site', r.site_nom], ['Bon de livraison', r.bl_numero], ['Motif', a.motif]],
+      meta: [['Site', r.site_nom]].concat(clientMeta(r.site_nom), [['Bon de livraison', r.bl_numero], ['Motif', a.motif]]),
       cols: [{ h: 'Désignation' }, { h: 'Quantité', r: true }, { h: 'Prix unitaire', r: true }, { h: 'Montant', r: true }],
       rows: a.lignes.map(function (l) { return [l.designation || l.produit_id, l.quantite + ' ' + (l.unite || ''), money(l.pu), money(l.montant)]; }),
       totaux: [['Total de l\'anomalie', money(a.total)]], signatures: ['Intendant du site', 'Cellule Opérations'] };
