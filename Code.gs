@@ -60,6 +60,7 @@ const ACTIONS_ = {
   'bdd.sante':        { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Bdd_.sante(s); } },
   'bdd.optimiser':    { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.optimiser(s, p); } },
   'bdd.clear':        { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.clear(s, p); } },
+  'bdd.reinitialiser': { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.reinitialiser(s, p); } },
   'bdd.restore':      { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.restore(s, p); } },
 
   'catalogue.list':   { module: 'CATALOGUE', level: 'view', fn: function (s) { return Catalogue_.list(s); } },

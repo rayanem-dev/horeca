@@ -344,3 +344,10 @@ plutôt qu'au coût moyen actuel.
 - **Doublons** : un même module n'apparaît jamais deux fois ; pour le personnel central, les écrans « site » (mes commandes, réceptions du site, inventaire du site) sont masqués quand l'écran central équivalent est présent (les droits ne changent pas).
 - Nouveaux compteurs : Caisse (à valider, à verser, réception à confirmer) et Rapport quotidien (bases sans rapport hier).
 - **Mise à jour :** ajouter `Accueil.gs` et `Accueil_UI.html`, remplacer `Setup.gs`, `Service.gs`, `Auth.gs`, `Code.gs`, `Client_Core_UI.html`, `Index_UI.html`, `I18n_UI.html` ; exécuter `migrateV14` une fois (libellés et ordre des modules) ; nouveau déploiement.
+
+## v18 — Réinitialiser tout (site vierge)
+- Configuration → Base de données → bloc rouge **« Réinitialiser tout »** (Gérant seulement) : efface absolument tout (sites, clients, personnel, utilisateurs et droits, catalogue, fournisseurs, paramètres, nom et logo de l'entreprise, historique, journal, signatures), recrée les données de référence (modules, modèles de droits, familles, unités, types de repas, paramètres par défaut) et un compte **admin** neuf.
+- Garde-fous : mot de passe actuel du Gérant + saisie de `REINITIALISER TOUT` + sauvegarde complète automatique avant. Le nouveau mot de passe temporaire s'affiche **une seule fois** (bouton Copier), puis le Gérant est déconnecté ; il le change à la première connexion.
+- Différence avec « Vider les données de test » : ce dernier ne touche que l'historique (commandes, stock, achats…) et garde sites, utilisateurs, catalogue et paramètres.
+- Le fichier du logo dans le Drive est mis à la corbeille. Pour restaurer, utiliser la sauvegarde `BACKUP-…-avant-reinitialisation`.
+- **Mise à jour :** `Bdd.gs`, `Setup.gs`, `Code.gs`, `Config_UI.html`, `I18n_UI.html` ; nouveau déploiement (aucune migration).

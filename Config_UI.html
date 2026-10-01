@@ -501,6 +501,11 @@
         '</tbody></table></div>' +
         '<p class="mb-3"><b>' + stats.total + '</b> ligne(s) au total seraient effacées.</p>' +
         '<button class="btn btn-danger" id="b-clear"' + (stats.total === 0 ? ' disabled' : '') + '>Vider les données de test</button>' +
+      '</div>' +
+      '<div class="panel p-6 mt-4" style="border:2px solid var(--danger)">' +
+        '<h2 class="display text-lg mb-1" style="color:var(--danger)">Réinitialiser tout (site vierge)</h2>' +
+        '<p class="hint mb-3">Efface <b>absolument tout</b> : sites, clients, personnel, utilisateurs et droits, catalogue, fournisseurs, paramètres, nom et logo de l\'entreprise, historique, journal et signatures. Le logiciel redevient comme à la première installation, avec un seul compte <b>admin</b> et un nouveau mot de passe temporaire affiché une seule fois. Une sauvegarde complète est créée avant. À utiliser pour repartir de zéro ou livrer une installation propre à un client.</p>' +
+        '<button class="btn btn-danger" id="b-reset">Réinitialiser tout…</button>' +
       '</div>';
 
     document.getElementById('b-list').innerHTML = backups.length ? backups.map(function (b) {
@@ -519,6 +524,28 @@
       b.onclick = function () { confirmRestore(b.dataset.restore, b.dataset.name); };
     });
     document.getElementById('b-clear').onclick = function () { confirmClear(stats.total); };
+    document.getElementById('b-reset').onclick = confirmReset;
+  }
+
+  function confirmReset() {
+    const p = openModal({ title: 'Réinitialiser tout', wide: true,
+      body: '<div class="py-2" style="border:1px solid var(--danger);border-radius:.5rem;padding:.8rem 1rem;margin-bottom:1rem;background:color-mix(in srgb, var(--danger) 8%, transparent)"><b style="color:var(--danger)">Attention : action irréversible.</b><br>Tout sera effacé, y compris tous les utilisateurs, vos sites, votre catalogue, le nom et le logo de l\'entreprise. Vous serez déconnecté et il ne restera que le compte admin, avec un nouveau mot de passe temporaire. Une sauvegarde complète est créée avant (dans le Drive du compte qui a déployé l\'application), mais la restaurer ensuite est un travail manuel.</div>' +
+        '<p class="mb-2">1. Votre mot de passe actuel :</p><input class="input mb-3" type="password" id="rst-pw" autocomplete="current-password">' +
+        '<p class="mb-2">2. Tapez <b>REINITIALISER TOUT</b> pour confirmer :</p><input class="input" id="rst-confirm" autocomplete="off">',
+      footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-danger" id="rst-go">Réinitialiser définitivement</button>' });
+    p.querySelector('[data-c2]').onclick = closeModal;
+    p.querySelector('#rst-go').onclick = function (ev) {
+      uiGuard(ev.target, async function () {
+        const r = await api('bdd.reinitialiser', { password: p.querySelector('#rst-pw').value, confirm: p.querySelector('#rst-confirm').value });
+        const m = openModal({ title: 'Site réinitialisé',
+          body: '<p class="py-2">Tout a été effacé (' + esc(r.onglets_vides) + ' onglet(s) vidé(s)). Sauvegarde : <b>' + esc(r.sauvegarde.name) + '</b>.</p><p class="mb-2">Nouveau compte Gérant. <b>Notez-le maintenant : le mot de passe ne sera plus jamais affiché.</b></p>' +
+            '<div class="panel p-4"><div>Identifiant : <b>' + esc(r.login) + '</b></div><div>Mot de passe temporaire : <b id="rst-newpw" style="user-select:all;font-size:1.2rem">' + esc(r.mot_de_passe) + '</b></div></div><p class="hint mt-2">Il devra être changé à la première connexion.</p>',
+          footer: '<button class="btn" id="rst-copy">Copier le mot de passe</button><button class="btn btn-primary" id="rst-out">J\'ai noté le mot de passe, me déconnecter</button>' });
+        m.querySelector('#rst-copy').onclick = function () { try { navigator.clipboard.writeText(r.mot_de_passe).then(function () { toast('Mot de passe copié.'); }); } catch (e) { toast('Sélectionnez le mot de passe et copiez-le.'); } };
+        m.querySelector('#rst-out').onclick = function () { closeModal(); doLogout(); };
+        m.querySelector('[data-close]').onclick = function () { /* pas de fermeture sans avoir vu le mot de passe */ };
+      });
+    };
   }
 
   function confirmClear(total) {

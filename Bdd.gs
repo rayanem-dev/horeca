@@ -131,6 +131,33 @@ const Bdd_ = {
     return { audit_purge: purge, onglets_compactes: compactes, lignes_retirees: lignes, colonnes_retirees: colonnes, cellules_avant: avant.cellules, cellules_apres: apres.cellules, sauvegarde: safety, sante: apres };
   },
 
+  // Remise à l'état d'usine : efface TOUT (sites, clients, utilisateurs, catalogue, paramètres, nom et logo de l'entreprise, journal, signatures…),
+  // puis recrée les données de référence et un compte « admin » neuf. Réservé au Gérant, avec son mot de passe et la confirmation écrite.
+  // Une sauvegarde complète est prise avant ; le nouveau mot de passe temporaire est renvoyé une seule fois.
+  reinitialiser(s, p) {
+    assertAdmin_(s);
+    if (str_(p && p.confirm) !== 'REINITIALISER TOUT') fail_('Confirmation invalide : tapez exactement REINITIALISER TOUT pour continuer.');
+    ESign_.motDePasse_(s, String((p && p.password) || ''));
+    const safety = this.backup(s, { label: 'avant-reinitialisation' });
+    ensureAttSheets_(); ensureCatalogue_();
+    const ss = Db_.ss_(), anciens = Db_.all('Users').map(function (u) { return u.user_id; });
+    const ent = Db_.all('Entreprise')[0] || {};
+    if (ent.logo_file_id) { try { DriveApp.getFileById(ent.logo_file_id).setTrashed(true); } catch (e) { /* logo déjà supprimé ou introuvable */ } }
+    let vides = 0;
+    Object.keys(SCHEMA_).forEach(function (name) {
+      const sh = ss.getSheetByName(name);
+      if (!sh || sh.getLastRow() < 2) return;
+      sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(sh.getLastColumn(), 1)).clearContent(); vides++;
+    });
+    Db_.flush_();
+    anciens.forEach(function (id) { try { Auth_.revoke_(id, true); } catch (e) { /* session déjà expirée */ } });
+    seedReference_();
+    const pw = createAdmin_();
+    Db_.flush_();
+    audit_(null, 'RESET', 'Spreadsheet', '', { onglets_vides: vides, sauvegarde: safety.name });
+    return { login: 'admin', mot_de_passe: pw, onglets_vides: vides, sauvegarde: safety };
+  },
+
   // Remplace le contenu de chaque onglet existant par celui de la sauvegarde choisie (correspondance par nom).
   restore(s, p) {
     assertAdmin_(s);

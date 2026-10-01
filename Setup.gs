@@ -162,6 +162,18 @@ function setup() {
     if (s && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s);
   });
 
+  seedReference_();
+
+  if (!Db_.all('Users').length) {
+    const pw = createAdmin_();
+    Logger.log('COMPTE ADMIN — identifiant : admin | mot de passe temporaire : ' + pw + ' (à changer à la première connexion)');
+  }
+  Logger.log('Base initialisée : ' + Object.keys(SCHEMA_).length + ' onglets.');
+}
+
+/** Régénère le mot de passe du compte « admin » (en cas d'oubli). Résultat dans le journal d'exécution. */
+// Données de référence d'une base vierge : entreprise, paramètres, modules, modèles de droits, familles, unités, types de repas
+function seedReference_() {
   seedIfEmpty_('Entreprise', [{ ent_id: 'ENT', raison_sociale: 'Ma société', devise: 'DZD', updated_at: now_() }]);
   seedIfEmpty_('Parametres', [
     { cle: 'taux_majoration_defaut', valeur: 0, type: 'number', groupe: 'Finance', libelle: 'Taux de majoration par défaut (%)' },
@@ -193,17 +205,16 @@ function setup() {
   seedIfEmpty_('Types_Repas', [['PDJ', 'Petit-déjeuner'], ['DEJ', 'Déjeuner'], ['DIN', 'Dîner (+ repas emporté)'], ['GOU', 'Goûter'],
     ['FTOUR', 'F\'tour'], ['CC', 'Casse-croûte'], ['SHOUR', 'S\'hour'], ['AUT', 'Autres'], ['SAND', 'Sandwich'], ['COL', 'Collation'], ['FERIE', 'Spécial jours fériés (amélioré)']]
     .map(function (t, i) { return { code: t[0], libelle: t[1], coeff_hj: 1, ordre: i + 1, actif: true }; }));
-
-  if (!Db_.all('Users').length) {
-    const pw = genPassword_(), salt = Utilities.getUuid();
-    Db_.insert('Users', { user_id: newId_('USR'), login: 'admin', nom: 'Gérant', prenom: '', role: 'ADMIN', salt: salt,
-      password_hash: Auth_.hash_(pw, salt), actif: true, must_change_pw: true, created_at: now_() });
-    Logger.log('COMPTE ADMIN — identifiant : admin | mot de passe temporaire : ' + pw + ' (à changer à la première connexion)');
-  }
-  Logger.log('Base initialisée : ' + Object.keys(SCHEMA_).length + ' onglets.');
 }
 
-/** Régénère le mot de passe du compte « admin » (en cas d'oubli). Résultat dans le journal d'exécution. */
+// Crée le compte Gérant « admin » avec un mot de passe temporaire (renvoyé) à changer à la première connexion
+function createAdmin_() {
+  const pw = genPassword_(), salt = Utilities.getUuid();
+  Db_.insert('Users', { user_id: newId_('USR'), login: 'admin', nom: 'Gérant', prenom: '', role: 'ADMIN', salt: salt,
+    password_hash: Auth_.hash_(pw, salt), actif: true, must_change_pw: true, created_at: now_() });
+  return pw;
+}
+
 function resetAdminPassword() {
   const u = Db_.find('Users', function (x) { return x.login === 'admin'; });
   if (!u) throw new Error('Compte admin introuvable : exécutez setup().');

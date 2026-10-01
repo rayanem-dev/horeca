@@ -1082,5 +1082,81 @@
  "Non transmis": [
   "Not submitted",
   "غير مُرسل"
+ ],
+ "Confirmation invalide : tapez exactement REINITIALISER TOUT pour continuer.": [
+  "Invalid confirmation: type exactly REINITIALISER TOUT to continue.",
+  "تأكيد غير صالح: اكتب REINITIALISER TOUT بالضبط للمتابعة."
+ ],
+ "Réinitialiser tout (site vierge)": [
+  "Reset everything (blank site)",
+  "إعادة تعيين كل شيء (موقع فارغ)"
+ ],
+ ": sites, clients, personnel, utilisateurs et droits, catalogue, fournisseurs, paramètres, nom et logo de l'entreprise, historique, journal et signatures. Le logiciel redevient comme à la première installation, avec un seul compte": [
+  ": sites, clients, staff, users and rights, catalogue, suppliers, settings, company name and logo, history, log and signatures. The software returns to its first-installation state, with a single account",
+  ": المواقع والعملاء والموظفون والمستخدمون والصلاحيات والكتالوج والموردون والإعدادات واسم الشركة وشعارها والسجل والتوقيعات. يعود البرنامج إلى حالة التثبيت الأولى، مع حساب واحد"
+ ],
+ "et un nouveau mot de passe temporaire affiché une seule fois. Une sauvegarde complète est créée avant. À utiliser pour repartir de zéro ou livrer une installation propre à un client.": [
+  "and a new temporary password shown only once. A full backup is created first. Use it to start from scratch or to hand a clean installation to a client.",
+  "وكلمة مرور مؤقتة جديدة تظهر مرة واحدة فقط. تُنشأ نسخة احتياطية كاملة قبل ذلك. استخدمها للبدء من الصفر أو لتسليم تثبيت نظيف إلى عميل."
+ ],
+ "Attention : action irréversible.": [
+  "Warning: irreversible action.",
+  "تنبيه: إجراء لا رجعة فيه."
+ ],
+ "Tout sera effacé, y compris tous les utilisateurs, vos sites, votre catalogue, le nom et le logo de l'entreprise. Vous serez déconnecté et il ne restera que le compte admin, avec un nouveau mot de passe temporaire. Une sauvegarde complète est créée avant (dans le Drive du compte qui a déployé l'application), mais la restaurer ensuite est un travail manuel.": [
+  "Everything will be erased, including all users, your sites, your catalogue, the company name and logo. You will be signed out and only the admin account will remain, with a new temporary password. A full backup is created first (in the Drive of the account that deployed the application), but restoring it afterwards is manual work.",
+  "سيتم مسح كل شيء، بما في ذلك جميع المستخدمين ومواقعك وكتالوجك واسم الشركة وشعارها. سيتم تسجيل خروجك ولن يبقى سوى حساب admin، بكلمة مرور مؤقتة جديدة. تُنشأ نسخة احتياطية كاملة قبل ذلك (في Drive الخاص بالحساب الذي نشر التطبيق)، لكن استعادتها لاحقاً عمل يدوي."
+ ],
+ "1. Votre mot de passe actuel :": [
+  "1. Your current password:",
+  "1. كلمة مرورك الحالية:"
+ ],
+ "pour confirmer :": [
+  "to confirm:",
+  "للتأكيد:"
+ ],
+ "Réinitialiser définitivement": [
+  "Reset permanently",
+  "إعادة التعيين نهائياً"
+ ],
+ "Site réinitialisé": [
+  "Site reset",
+  "تمت إعادة تعيين الموقع"
+ ],
+ "Tout a été effacé (": [
+  "Everything has been erased (",
+  "تم مسح كل شيء ("
+ ],
+ "onglet(s) vidé(s)). Sauvegarde :": [
+  "tab(s) cleared). Backup:",
+  "ورقة (أوراق) تم تفريغها). النسخة الاحتياطية:"
+ ],
+ "Nouveau compte Gérant.": [
+  "New Manager account.",
+  "حساب المدير الجديد."
+ ],
+ "Notez-le maintenant : le mot de passe ne sera plus jamais affiché.": [
+  "Write it down now: the password will never be shown again.",
+  "دوّنها الآن: لن تظهر كلمة المرور مرة أخرى أبداً."
+ ],
+ "Il devra être changé à la première connexion.": [
+  "It must be changed at first sign-in.",
+  "يجب تغييرها عند أول دخول."
+ ],
+ "Copier le mot de passe": [
+  "Copy the password",
+  "نسخ كلمة المرور"
+ ],
+ "J'ai noté le mot de passe, me déconnecter": [
+  "I have noted the password, sign me out",
+  "دوّنت كلمة المرور، سجّل خروجي"
+ ],
+ "Mot de passe copié.": [
+  "Password copied.",
+  "تم نسخ كلمة المرور."
+ ],
+ "Sélectionnez le mot de passe et copiez-le.": [
+  "Select the password and copy it.",
+  "حدّد كلمة المرور وانسخها."
  ]
 }
