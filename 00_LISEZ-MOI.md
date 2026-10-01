@@ -360,3 +360,11 @@ plutôt qu'au coût moyen actuel.
 - À la première connexion du Gérant sur une base **sans aucun site** (installation neuve ou après « Réinitialiser tout »), l'écran **Assistant d'installation** s'ouvre : entreprise (nom, arabe, adresse, contacts, RC / NIF / AI, devise, logo), couleurs, premier site avec son client et ses effectifs contractuels, puis accès au catalogue et aux utilisateurs. Tout est facultatif (« Passer cette étape »).
 - « Terminer » ou passer l'assistant enregistre `assistant_termine` (Parametres, groupe Système) : il ne revient plus seul. Il reste disponible dans Administration → Assistant d'installation. Une installation en service (avec des sites) n'est jamais dérangée.
 - **Mise à jour :** ajouter `Assistant.gs` et `Assistant_UI.html`, remplacer `Code.gs`, `Auth.gs`, `Setup.gs`, `Service.gs`, `Client_Core_UI.html`, `Config_UI.html`, `I18n_UI.html` ; **nouveau déploiement** (le module s'ajoute tout seul, aucune migration).
+
+## v20 — Application installable (PWA)
+- Dossier **`docs/`** : site statique HTML/JS (sans framework) à publier en HTTPS (GitHub Pages, dossier `/docs`) : `index.html` (cadre plein écran vers l'application Apps Script + bande d'invitation « Installer »), `manifest.json`, `sw.js` (service worker sans cache), `icon-192.png`, `icon-512.png`, `config.js` (adresse `/exec` à renseigner), `LISEZ-MOI.md`.
+- Une application Apps Script ne peut pas servir elle-même un manifest ni un service worker : c'est pourquoi l'installation passe par ce petit site qui l'affiche en plein écran.
+- Chrome / Edge / Android : bouton natif « Installer » ; iPhone : instruction « Partager → Sur l'écran d'accueil » (Safari uniquement) ; la bande est mémorisée fermée 7 jours.
+- **Logo → icônes** : Configuration → Entreprise → « Application installable » (aperçu + téléchargement des icônes 192 / 512 carrées avec marge de sécurité, et du manifest à votre nom) ; en ligne de commande `node outils/pwa_icones.cjs logo.png`.
+- `.claspignore` ajouté : `clasp push` n'envoie plus que `appsscript.json`, `*.gs` et `*_UI.html` (le dossier `docs/`, `manuel/`, `outils/` restent hors d'Apps Script).
+- **Mise à jour :** `Config_UI.html`, `Export_UI.html`, `I18n_UI.html` (+ nouveau déploiement) ; publier `docs/` séparément.

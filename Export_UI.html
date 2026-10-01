@@ -365,6 +365,27 @@ function saveBlob_(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
 }
+// Icône carrée de l'application installable (PWA) à partir du logo : logo entier centré sur fond blanc, marge de sécurité de 14 % de chaque côté
+// (Android peut arrondir ou découper les bords de l'icône)
+function pwaIcone_(src, taille) {
+  return new Promise(function (resolve, reject) {
+    const im = new Image();
+    im.onload = function () {
+      const c = document.createElement('canvas'); c.width = c.height = taille; const x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, taille, taille);
+      const zone = taille * 0.72, k = Math.min(zone / im.width, zone / im.height), w = im.width * k, h = im.height * k;
+      x.imageSmoothingQuality = 'high'; x.drawImage(im, (taille - w) / 2, (taille - h) / 2, w, h);
+      c.toBlob(function (b) { b ? resolve(b) : reject(new Error('Icône impossible à créer.')); }, 'image/png');
+    };
+    im.onerror = function () { reject(new Error('Logo illisible : ajoutez un logo PNG, JPEG ou WEBP.')); };
+    im.src = src;
+  });
+}
+function pwaManifest_() {
+  const nom = (APP.ctx.entreprise.raison_sociale || 'Application').trim(), th = (window.BRAND && window.BRAND.theme) || {}, nomCourt = nom.length > 12 ? nom.split(/\s+/)[0].slice(0, 12) : nom;
+  return JSON.stringify({ name: nom, short_name: nomCourt, description: 'Gestion de restauration multi-sites', id: './', start_url: './', scope: './', display: 'standalone', orientation: 'any', background_color: '#ffffff', theme_color: th.couleur_menu || '#1d4e5f', lang: 'fr',
+    icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 2);
+}
 const pdfName_ = function (spec) { return String(spec.fichier || docFileName('DOC', spec.numero)).replace(/[^A-Za-z0-9._-]+/g, '-') + '.pdf'; };
 
 // Génère le PDF du document et le télécharge sous son nom standardisé

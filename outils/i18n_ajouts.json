@@ -1290,5 +1290,33 @@
  "Gestion de restauration multi-sites": [
   "Multi-site catering management",
   "إدارة المطاعم متعددة المواقع"
+ ],
+ "Application installable sur l'écran d'accueil": [
+  "App installable on the home screen",
+  "تطبيق قابل للتثبيت على الشاشة الرئيسية"
+ ],
+ "(publié en HTTPS, par exemple avec GitHub Pages) : l'application devient installable, avec une bande d'invitation « Installer ». Un nouveau logo ? Retéléchargez les icônes.": [
+  "(published over HTTPS, for example with GitHub Pages): the application becomes installable, with an « Install » invitation banner. New logo? Download the icons again.",
+  "(منشور عبر HTTPS، مثلاً مع GitHub Pages): يصبح التطبيق قابلاً للتثبيت مع شريط دعوة « تثبيت ». شعار جديد؟ نزّل الأيقونات من جديد."
+ ],
+ "Télécharger les icônes et le manifest": [
+  "Download the icons and the manifest",
+  "تنزيل الأيقونات وملف manifest"
+ ],
+ "Ajoutez d'abord le logo de l'entreprise.": [
+  "First add the company logo.",
+  "أضف شعار الشركة أولاً."
+ ],
+ "Logo enregistré. Les icônes de l'application installable sont prêtes plus bas (« Application installable »).": [
+  "Logo saved. The icons for the installable app are ready below (« Installable app »).",
+  "تم حفظ الشعار. أيقونات التطبيق القابل للتثبيت جاهزة أدناه (« تطبيق قابل للتثبيت »)."
+ ],
+ "Icône impossible à créer.": [
+  "Icon could not be created.",
+  "تعذّر إنشاء الأيقونة."
+ ],
+ "Logo illisible : ajoutez un logo PNG, JPEG ou WEBP.": [
+  "Logo unreadable: add a PNG, JPEG or WEBP logo.",
+  "الشعار غير مقروء: أضف شعاراً بصيغة PNG أو JPEG أو WEBP."
  ]
 }
