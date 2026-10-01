@@ -26,7 +26,7 @@ const VIEWS_ = { CONFIG: 'Config_UI', CATALOGUE: 'Catalogue_UI', ACHATS: 'Achats
   OPS_INVENTAIRES: 'Inventaires_UI', PORTAIL_INVENTAIRES: 'Inventaires_UI', OPS_CESSIONS: 'Cessions_UI',
   ATTACHEMENTS: 'Attachements_UI', DASHBOARD: 'Dashboard_UI', REPORTING: 'Reporting_UI',
   DEMANDES_ACHAT: 'DemandesAchat_UI', BONS_COMMANDE: 'BonsCommande_UI', PAIEMENTS: 'Paiements_UI',
-  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI', CAISSE: 'Caisse_UI', INCIDENTS: 'Incidents_UI', PERTES: 'Pertes_UI', RAPPORT_JOUR: 'RapportJour_UI', AIDE: 'Aide_UI', ACCUEIL: 'Accueil_UI' };
+  RECETTES: 'Recettes_UI', MENUS: 'Menus_UI', PREVISIONS: 'Previsions_UI', CAISSE: 'Caisse_UI', INCIDENTS: 'Incidents_UI', PERTES: 'Pertes_UI', RAPPORT_JOUR: 'RapportJour_UI', AIDE: 'Aide_UI', ACCUEIL: 'Accueil_UI', ASSISTANT: 'Assistant_UI' };
 
 /**
  * Registre des actions. Champs :
@@ -40,6 +40,8 @@ const ACTIONS_ = {
   'auth.context':        { fn: function (s) { return Auth_.context_(s); } },
   'auth.changePassword': { fn: function (s, p) { return Auth_.changePassword(s, p); } },
   'signataires.liste':   { fn: function (s, p) { Auth_.assertSite_(s, str_(p.site_id)); return Signataires_.liste(s, str_(p.site_id)); } },
+  'assistant.etat':      { admin: true, fn: function (s) { return Assistant_.etat(s); } },
+  'assistant.terminer':  { admin: true, fn: function (s) { return Assistant_.terminer(s); } },
   'accueil.summary':     { fn: function (s) { return Accueil_.summary(s); } },
   'notifications.counts': { fn: function (s) { return Notifications_.counts(s); } },
 

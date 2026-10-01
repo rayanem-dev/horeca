@@ -344,7 +344,7 @@
 
   function matrixHtml() {
     const groups = {}, order = [];
-    D.modules.filter(function (m) { return !isOn(m.admin_only) && m.code !== 'AIDE'; }).forEach(function (m) { (groups[m.groupe] = groups[m.groupe] || (order.push(m.groupe), [])).push(m); });
+    D.modules.filter(function (m) { return !isOn(m.admin_only) && m.code !== 'AIDE' && m.code !== 'ACCUEIL'; }).forEach(function (m) { (groups[m.groupe] = groups[m.groupe] || (order.push(m.groupe), [])).push(m); });
     return '<table class="tbl" id="u-matrix"><thead><tr><th>Module ou droit</th><th class="text-center w-20">Voir</th><th class="text-center w-24">Modifier</th></tr></thead><tbody>' +
       order.map(function (g) {
         return '<tr><td colspan="3" class="font-semibold text-sm" style="background:#f4f6f1">' + esc(g) + '</td></tr>' + groups[g].map(function (m) {
@@ -431,7 +431,7 @@
   function viewFinance() {
     const params = D.parametres, dev = esc(D.entreprise.devise || '');
     const byG = {}, order = [];
-    params.filter(function (x) { return x.groupe !== 'Apparence'; }).forEach(function (x) { (byG[x.groupe] = byG[x.groupe] || (order.push(x.groupe), [])).push(x); });
+    params.filter(function (x) { return x.groupe !== 'Apparence' && x.groupe !== 'Système'; }).forEach(function (x) { (byG[x.groupe] = byG[x.groupe] || (order.push(x.groupe), [])).push(x); });
     const dflt = function (k) { const x = params.find(function (q) { return q.cle === k; }); return x ? x.valeur : ''; };
     panel().innerHTML = '<form id="f-fin" novalidate>' +
       order.map(function (g) {
@@ -450,7 +450,7 @@
     document.getElementById('f-fin').onsubmit = function (ev) {
       ev.preventDefault();
       guard(ev.target.querySelector('[type=submit]'), async function () {
-        await api('config.saveParams', { items: params.filter(function (x) { return x.groupe !== 'Apparence'; }).map(function (x) { return { cle: x.cle, valeur: document.getElementById('prm_' + x.cle).value }; }) });
+        await api('config.saveParams', { items: params.filter(function (x) { return x.groupe !== 'Apparence' && x.groupe !== 'Système'; }).map(function (x) { return { cle: x.cle, valeur: document.getElementById('prm_' + x.cle).value }; }) });
         for (const s of D.sites) {
           const o = document.querySelector('[data-s="' + s.site_id + '"][data-f=objectif_prj]'), t = document.querySelector('[data-s="' + s.site_id + '"][data-f=taux_majoration]');
           if (String(o.value) !== String(s.objectif_prj) || String(t.value) !== String(s.taux_majoration)) {

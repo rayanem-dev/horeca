@@ -111,9 +111,9 @@ function checkPassword_(pw) {
 }
 function modulesSorted_() {
   let all = Db_.all('Modules');
-  if (!all.some(function (m) { return m.code === 'ACCUEIL'; })) { // base migrée avant la v14 : la page d'accueil s'ajoute toute seule
-    Db_.insert('Modules', { code: 'ACCUEIL', libelle: 'Tableau de bord', type: 'module', groupe: 'Pilotage', ordre: 9, admin_only: false, actif: true }); all = Db_.all('Modules');
-  }
+  [['ACCUEIL', 'Tableau de bord', 'Pilotage', 9, false], ['ASSISTANT', 'Assistant d\'installation', 'Administration', 81, true]].forEach(function (x) { // base migrée avant : ces modules s'ajoutent tout seuls
+    if (!all.some(function (m) { return m.code === x[0]; })) { Db_.insert('Modules', { code: x[0], libelle: x[1], type: 'module', groupe: x[2], ordre: x[3], admin_only: x[4], actif: true }); all = Db_.all('Modules'); }
+  });
   const vu = {}; // jamais deux fois le même module dans le menu
   return all.filter(function (m) { if (!toBool_(m.actif) || vu[m.code]) return false; vu[m.code] = true; return true; }).sort(function (a, b) { return a.ordre - b.ordre; });
 }

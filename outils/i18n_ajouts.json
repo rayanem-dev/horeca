@@ -1158,5 +1158,137 @@
  "Sélectionnez le mot de passe et copiez-le.": [
   "Select the password and copy it.",
   "حدّد كلمة المرور وانسخها."
+ ],
+ "Assistant d'installation": [
+  "Setup wizard",
+  "مساعد التثبيت"
+ ],
+ "Assistant d'installation terminé": [
+  "Setup wizard completed",
+  "اكتمل مساعد التثبيت"
+ ],
+ "Quelques informations de base pour démarrer. Tout est facultatif : passez une étape quand vous voulez, tout se modifie plus tard dans Configuration.": [
+  "A few basic details to get started. Everything is optional: skip a step whenever you like, everything can be changed later in Configuration.",
+  "بعض المعلومات الأساسية للبدء. كل شيء اختياري: تخطَّ أي خطوة متى شئت، ويمكن تعديل كل شيء لاحقاً في الإعدادات."
+ ],
+ "Étapes": [
+  "Steps",
+  "الخطوات"
+ ],
+ "Premier site": [
+  "First site",
+  "الموقع الأول"
+ ],
+ "Produits et utilisateurs": [
+  "Products and users",
+  "المنتجات والمستخدمون"
+ ],
+ "Terminé": [
+  "Done",
+  "منتهي"
+ ],
+ "Dinar algérien (DA)": [
+  "Algerian dinar (DA)",
+  "الدينار الجزائري (دج)"
+ ],
+ "Passer cette étape": [
+  "Skip this step",
+  "تخطَّ هذه الخطوة"
+ ],
+ "Votre entreprise": [
+  "Your company",
+  "شركتك"
+ ],
+ "Ces informations s'impriment sur les documents (en-tête et pied de page).": [
+  "This information is printed on documents (header and footer).",
+  "تُطبع هذه المعلومات على الوثائق (الترويسة والتذييل)."
+ ],
+ "Logo (PNG, JPEG ou WEBP, 300 Ko maximum)": [
+  "Logo (PNG, JPEG or WEBP, 300 KB maximum)",
+  "الشعار (PNG أو JPEG أو WEBP، 300 كيلوبايت كحد أقصى)"
+ ],
+ "Couleurs de l'application": [
+  "Application colours",
+  "ألوان التطبيق"
+ ],
+ "Menu, boutons et accent. Vous pouvez les changer plus tard dans Configuration → Apparence.": [
+  "Menu, buttons and accent. You can change them later in Configuration → Appearance.",
+  "القائمة والأزرار واللون المميز. يمكنك تغييرها لاحقاً في الإعدادات ← المظهر."
+ ],
+ "Couleurs enregistrées.": [
+  "Colours saved.",
+  "تم حفظ الألوان."
+ ],
+ "Votre premier site et son client": [
+  "Your first site and its client",
+  "موقعك الأول وعميله"
+ ],
+ "Un site sert toujours au moins un client, avec un effectif prévu au contrat. Renseignez au moins un repas.": [
+  "A site always serves at least one client, with a contract headcount. Fill in at least one meal.",
+  "يخدم الموقع دائماً عميلاً واحداً على الأقل، بعدد أشخاص محدد في العقد. أدخل وجبة واحدة على الأقل."
+ ],
+ "Vous pouvez en ajouter un autre ou passer.": [
+  "You can add another one or skip.",
+  "يمكنك إضافة موقع آخر أو التخطي."
+ ],
+ "Personnes prévues au contrat, par repas": [
+  "People expected under the contract, per meal",
+  "عدد الأشخاص المتوقع في العقد، لكل وجبة"
+ ],
+ "Créer le site et continuer": [
+  "Create the site and continue",
+  "أنشئ الموقع وتابع"
+ ],
+ "Ces deux étapes se font dans leurs écrans habituels.": [
+  "These two steps are done in their usual screens.",
+  "تتم هاتان الخطوتان في شاشتيهما المعتادتين."
+ ],
+ "Importez votre liste depuis un fichier Excel : familles, unités, prix, seuils.": [
+  "Import your list from an Excel file: families, units, prices, thresholds.",
+  "استورد قائمتك من ملف Excel: العائلات والوحدات والأسعار والحدود."
+ ],
+ "Ouvrir le catalogue": [
+  "Open the catalogue",
+  "افتح الكتالوج"
+ ],
+ "dans le catalogue)": [
+  "in the catalogue)",
+  "في الكتالوج)"
+ ],
+ "Créez les comptes par rôle, rattachez-les à leurs sites et liez le personnel signataire à son compte pour la signature électronique.": [
+  "Create accounts by role, attach them to their sites and link signatory staff to their account for the electronic signature.",
+  "أنشئ الحسابات حسب الدور، واربطها بمواقعها، واربط الموظفين الموقّعين بحساباتهم للتوقيع الإلكتروني."
+ ],
+ "Ouvrir la configuration": [
+  "Open the configuration",
+  "افتح الإعدادات"
+ ],
+ "L'installation de base est faite. Vous pouvez à tout moment compléter ou modifier ces informations dans": [
+  "The basic setup is done. You can complete or change this information at any time in",
+  "تم التثبيت الأساسي. يمكنك في أي وقت استكمال هذه المعلومات أو تعديلها في"
+ ],
+ ", ou relancer cet assistant depuis Administration.": [
+  ", or restart this wizard from Administration.",
+  "، أو إعادة تشغيل هذا المساعد من الإدارة."
+ ],
+ "Pour tester avec des données d'exemple : exécutez": [
+  "To try it with sample data: run",
+  "للتجربة ببيانات نموذجية: نفّذ"
+ ],
+ "dans Apps Script (effaçable avec": [
+  "in Apps Script (erasable with",
+  "في Apps Script (قابلة للمسح بواسطة"
+ ],
+ "Le manuel illustré et l'aide sont dans « Aide et manuel ».": [
+  "The illustrated manual and help are in « Help and manual ».",
+  "الدليل المصوّر والمساعدة في « المساعدة والدليل »."
+ ],
+ "Terminer et ouvrir le tableau de bord": [
+  "Finish and open the dashboard",
+  "إنهاء وفتح لوحة القيادة"
+ ],
+ "Gestion de restauration multi-sites": [
+  "Multi-site catering management",
+  "إدارة المطاعم متعددة المواقع"
  ]
 }

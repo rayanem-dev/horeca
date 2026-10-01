@@ -355,3 +355,8 @@ plutôt qu'au coût moyen actuel.
 ## v18b — Installation vierge vraiment neutre
 - Logo par défaut neutre (`LogoDefaut.gs`) et nom du produit « Gestion de restauration multi-sites » (`PRODUIT_NOM_`, `Service.gs`) : après « Réinitialiser tout », plus aucune trace de Horeca. Le logo et le nom d'une entreprise se règlent dans Configuration → Entreprise.
 - Pour une installation à vos couleurs : remplacer `LOGO_DEFAUT_` et `PRODUIT_NOM_`, ou téléverser le logo dans l'application.
+
+## v19 — Assistant d'installation
+- À la première connexion du Gérant sur une base **sans aucun site** (installation neuve ou après « Réinitialiser tout »), l'écran **Assistant d'installation** s'ouvre : entreprise (nom, arabe, adresse, contacts, RC / NIF / AI, devise, logo), couleurs, premier site avec son client et ses effectifs contractuels, puis accès au catalogue et aux utilisateurs. Tout est facultatif (« Passer cette étape »).
+- « Terminer » ou passer l'assistant enregistre `assistant_termine` (Parametres, groupe Système) : il ne revient plus seul. Il reste disponible dans Administration → Assistant d'installation. Une installation en service (avec des sites) n'est jamais dérangée.
+- **Mise à jour :** ajouter `Assistant.gs` et `Assistant_UI.html`, remplacer `Code.gs`, `Auth.gs`, `Setup.gs`, `Service.gs`, `Client_Core_UI.html`, `Config_UI.html`, `I18n_UI.html` ; **nouveau déploiement** (le module s'ajoute tout seul, aucune migration).

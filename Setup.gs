@@ -110,6 +110,7 @@ const MODULES_ = [
   ['PERTES', 'Pertes et gaspillage', 'module', 'Qualité et suivi', 71, false],
   // 7. Administration
   ['CONFIG', 'Configuration', 'module', 'Administration', 80, true],
+  ['ASSISTANT', 'Assistant d\'installation', 'module', 'Administration', 81, true],
   ['AIDE', 'Aide et manuel', 'module', 'Aide', 95, false],
   ['VOIR_PRIX_ACHAT', 'Voir les prix d\'achat fournisseurs', 'droit', 'Droits spécifiques', 90, false],
   ['VOIR_FINANCES', 'Voir règlements et dettes', 'droit', 'Droits spécifiques', 91, false],
