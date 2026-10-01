@@ -47,6 +47,7 @@ async function main() {
   for (const k of caps) {
     if (only && k.fichier !== only) continue;
     const page = await browser.newPage({ viewport: k.viewport ? { width: k.viewport[0], height: k.viewport[1] } : { width: 1360, height: k.plein ? 1500 : 840 } });
+    if (!k.invitation) await page.addInitScript(() => { try { localStorage.setItem('pwa_invite_ferme', String(Date.now())); } catch (e) {} }); // la bande « Installer » n'apparaît que sur sa propre capture
     await page.route('**/*', r => { const u = r.request().url(); return u.startsWith('file:') || u.startsWith('data:') ? r.continue() : r.abort(); });
     await page.exposeFunction('__gas', async (fn, args) => { const r = app.call(fn, ...args); return JSON.parse(JSON.stringify(r === undefined ? null : r)); });
     page.on('pageerror', e => console.log('  ! erreur page', k.fichier, e.message));

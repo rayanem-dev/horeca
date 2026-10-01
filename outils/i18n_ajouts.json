@@ -1318,5 +1318,89 @@
  "Logo illisible : ajoutez un logo PNG, JPEG ou WEBP.": [
   "Logo unreadable: add a PNG, JPEG or WEBP logo.",
   "الشعار غير مقروء: أضف شعاراً بصيغة PNG أو JPEG أو WEBP."
+ ],
+ "Sur iPhone et iPad, seul": [
+  "On iPhone and iPad, only",
+  "على iPhone وiPad، فقط"
+ ],
+ "permet l'ajout. Ouvrez cette application dans Safari, puis suivez ces étapes.": [
+  "allows adding it. Open this application in Safari, then follow these steps.",
+  "يسمح بالإضافة. افتح هذا التطبيق في Safari ثم اتبع هذه الخطوات."
+ ],
+ "Touchez le bouton": [
+  "Tap the",
+  "المس زر"
+ ],
+ "(carré avec une flèche vers le haut).": [
+  "button (square with an arrow pointing up).",
+  "(مربع بسهم إلى الأعلى)."
+ ],
+ "Faites défiler et touchez": [
+  "Scroll down and tap",
+  "مرّر للأسفل ثم المس"
+ ],
+ "« Sur l'écran d'accueil »": [
+  "« Add to Home Screen »",
+  "« إضافة إلى الشاشة الرئيسية »"
+ ],
+ "Ouvrez le": [
+  "Open the",
+  "افتح"
+ ],
+ "« Ajouter à l'écran d'accueil »": [
+  "« Add to Home screen »",
+  "« إضافة إلى الشاشة الرئيسية »"
+ ],
+ "(ou « Installer l'application »).": [
+  "(or « Install app »).",
+  "(أو « تثبيت التطبيق »)."
+ ],
+ "Confirmez avec": [
+  "Confirm with",
+  "أكّد بالضغط على"
+ ],
+ "Ouvrez le menu": [
+  "Open the menu",
+  "افتح قائمة"
+ ],
+ "« Installer ce site en tant qu'application »": [
+  "« Install this site as an app »",
+  "« تثبيت هذا الموقع كتطبيق »"
+ ],
+ "de Chrome.": [
+  "of Chrome.",
+  "في Chrome."
+ ],
+ "« Diffuser, enregistrer et partager » → « Créer un raccourci… »": [
+  "« Cast, save and share » → « Create shortcut… »",
+  "« بث وحفظ ومشاركة » ← « إنشاء اختصار… »"
+ ],
+ "Le raccourci ouvre directement l'application, avec le logo de votre entreprise comme icône quand le navigateur le permet.": [
+  "The shortcut opens the application directly, with your company logo as the icon when the browser allows it.",
+  "يفتح الاختصار التطبيق مباشرة، بشعار شركتك كأيقونة عندما يسمح المتصفح بذلك."
+ ],
+ "Copier l'adresse de l'application": [
+  "Copy the application address",
+  "نسخ عنوان التطبيق"
+ ],
+ "Accès direct depuis l'écran d'accueil.": [
+  "Direct access from the home screen.",
+  "وصول مباشر من الشاشة الرئيسية."
+ ],
+ "Installer l'application": [
+  "Install the application",
+  "تثبيت التطبيق"
+ ],
+ "Installer": [
+  "Install",
+  "تثبيت"
+ ],
+ "Compris": [
+  "Got it",
+  "فهمت"
+ ],
+ "Adresse copiée.": [
+  "Address copied.",
+  "تم نسخ العنوان."
  ]
 }

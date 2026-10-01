@@ -368,3 +368,8 @@ plutôt qu'au coût moyen actuel.
 - **Logo → icônes** : Configuration → Entreprise → « Application installable » (aperçu + téléchargement des icônes 192 / 512 carrées avec marge de sécurité, et du manifest à votre nom) ; en ligne de commande `node outils/pwa_icones.cjs logo.png`.
 - `.claspignore` ajouté : `clasp push` n'envoie plus que `appsscript.json`, `*.gs` et `*_UI.html` (le dossier `docs/`, `manuel/`, `outils/` restent hors d'Apps Script).
 - **Mise à jour :** `Config_UI.html`, `Export_UI.html`, `I18n_UI.html` (+ nouveau déploiement) ; publier `docs/` séparément.
+
+## v20b — Bouton « Installer l'application » dans l'application
+- Bande d'invitation en haut de l'écran (dégradé aux couleurs du thème, icône = logo de l'entreprise, bouton blanc « Installer », croix masquant 7 jours) : `Index_UI.html`, `Client_Core_UI.html`. Le bouton guide selon l'appareil (iPhone : Safari → Partager → Sur l'écran d'accueil ; Android : menu ⋮ → Ajouter à l'écran d'accueil ; Chrome / Edge ordinateur : créer un raccourci / installer en tant qu'application) et copie l'adresse de l'application (`BRAND.url`).
+- Limite de la plateforme : une application Apps Script s'affiche dans un cadre de la page Google, qui seule est lue par le navigateur pour le manifest : l'installation « native » en un clic n'est donc pas possible sans le dossier `docs/` (facultatif). Si l'application est ouverte depuis `docs/` (HTTPS), le même bouton lance l'installation native.
+- **Mise à jour :** `Service.gs`, `Index_UI.html`, `Client_Core_UI.html`, `I18n_UI.html` ; nouveau déploiement.

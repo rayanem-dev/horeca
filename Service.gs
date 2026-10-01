@@ -74,7 +74,8 @@ function branding_() {
   let ent = {}; try { ent = Db_.all('Entreprise')[0] || {}; } catch (e) {}
   let logo = ''; try { logo = Auth_.logo_(ent); } catch (e) {}
   let theme = THEME_DEFAUT_; try { theme = theme_(); } catch (e) {}
-  return { produit: PRODUIT_NOM_, copyright: copyright_(), nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme };
+  let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
+  return { produit: PRODUIT_NOM_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme };
 }
 function brandingJson_() {
   return JSON.stringify(branding_()).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
