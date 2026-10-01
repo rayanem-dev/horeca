@@ -351,3 +351,7 @@ plutôt qu'au coût moyen actuel.
 - Différence avec « Vider les données de test » : ce dernier ne touche que l'historique (commandes, stock, achats…) et garde sites, utilisateurs, catalogue et paramètres.
 - Le fichier du logo dans le Drive est mis à la corbeille. Pour restaurer, utiliser la sauvegarde `BACKUP-…-avant-reinitialisation`.
 - **Mise à jour :** `Bdd.gs`, `Setup.gs`, `Code.gs`, `Config_UI.html`, `I18n_UI.html` ; nouveau déploiement (aucune migration).
+
+## v18b — Installation vierge vraiment neutre
+- Logo par défaut neutre (`LogoDefaut.gs`) et nom du produit « Gestion de restauration multi-sites » (`PRODUIT_NOM_`, `Service.gs`) : après « Réinitialiser tout », plus aucune trace de Horeca. Le logo et le nom d'une entreprise se règlent dans Configuration → Entreprise.
+- Pour une installation à vos couleurs : remplacer `LOGO_DEFAUT_` et `PRODUIT_NOM_`, ou téléverser le logo dans l'application.

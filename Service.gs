@@ -55,7 +55,7 @@ function genPassword_() {
   return o;
 }
 // Nom du produit (affiché sous le nom de l'entreprise, dans l'onglet du navigateur et sur les PDF)
-const PRODUIT_NOM_ = 'Horeca Catering Multi-site';
+const PRODUIT_NOM_ = 'Gestion de restauration multi-sites';
 // Éditeur du logiciel (copyright affiché sur la connexion, le menu et les PDF) : à changer ici, une seule fois.
 const EDITEUR_ = { nom: 'JawlaDev', email: 'rayanem@gmail.com' };
 function copyright_() { return '© ' + new Date().getFullYear() + ' ' + EDITEUR_.nom + ' · ' + EDITEUR_.email; }
