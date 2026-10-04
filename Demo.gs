@@ -10,12 +10,36 @@
  */
 const DEMO_PW_ = 'Demo@2026';
 
+// Mini-catalogue neutre créé par demoData() quand le catalogue est vide (ex. après « Réinitialiser tout ») : code, désignation, famille, unité, prix de référence (DA). Tout porte le préfixe DEMO- : demoClear() l'efface.
+const DEMO_CATALOGUE_ = [
+  ['VP-001', 'Poulet entier', 'VP', 'KG', 650], ['VP-002', 'Bœuf haché', 'VP', 'KG', 1100], ['VP-003', 'Filet de poisson blanc', 'VP', 'KG', 1400], ['VP-004', 'Escalope de dinde', 'VP', 'KG', 950],
+  ['VP-005', 'Saucisse', 'VP', 'KG', 800], ['AG-001', 'Riz long', 'AG', 'KG', 160], ['AG-002', 'Pâtes', 'AG', 'KG', 140], ['AG-003', 'Farine', 'AG', 'KG', 90],
+  ['AG-004', 'Huile de tournesol', 'AG', 'L', 240], ['AG-005', 'Sucre', 'AG', 'KG', 110], ['AG-006', 'Sel fin', 'AG', 'KG', 50], ['AG-007', 'Lentilles', 'AG', 'KG', 220],
+  ['AG-008', 'Pois chiches', 'AG', 'KG', 250], ['AG-009', 'Concentré de tomate', 'AG', 'BTE', 180], ['AG-010', 'Semoule', 'AG', 'KG', 130], ['AG-011', 'Café', 'AG', 'KG', 1200],
+  ['AG-012', 'Thé', 'AG', 'BTE', 320], ['FL-001', 'Pommes de terre', 'FL', 'KG', 80], ['FL-002', 'Carottes', 'FL', 'KG', 90], ['FL-003', 'Oignons', 'FL', 'KG', 80],
+  ['FL-004', 'Tomates', 'FL', 'KG', 180], ['FL-005', 'Courgettes', 'FL', 'KG', 170], ['FL-006', 'Salade verte', 'FL', 'U', 90], ['FL-007', 'Pommes', 'FL', 'KG', 190],
+  ['FL-008', 'Bananes', 'FL', 'KG', 170], ['FL-009', 'Oranges', 'FL', 'KG', 160], ['FL-010', 'Poivrons', 'FL', 'KG', 260], ['FL-011', 'Ail', 'FL', 'KG', 600],
+  ['FL-012', 'Persil', 'FL', 'BOT', 70], ['BOF-001', 'Lait', 'BOF', 'L', 100], ['BOF-002', 'Œufs', 'BOF', 'U', 25], ['BOF-003', 'Beurre', 'BOF', 'KG', 850],
+  ['BOF-004', 'Yaourt nature', 'BOF', 'U', 35], ['BOF-005', 'Fromage râpé', 'BOF', 'KG', 900], ['BOF-006', 'Crème fraîche', 'BOF', 'L', 400], ['BOI-001', 'Eau minérale 1,5 L', 'BOI', 'BTL', 40],
+  ['BOI-002', 'Eau minérale 0,5 L', 'BOI', 'BTL', 25], ['BOI-003', 'Jus d\'orange', 'BOI', 'L', 190], ['BOI-004', 'Boisson gazeuse', 'BOI', 'BTL', 80], ['PDE-001', 'Liquide vaisselle', 'PDE', 'BID', 500],
+  ['PDE-002', 'Désinfectant sols', 'PDE', 'BID', 900], ['PDE-003', 'Sacs poubelle', 'PDE', 'ROU', 300], ['PDE-004', 'Gants jetables', 'PDE', 'BTE', 450], ['PDE-005', 'Papier essuie-tout', 'PDE', 'ROU', 220],
+  ['PDE-006', 'Éponges', 'PDE', 'PQT', 200]
+];
+function demoCatalogue_() {
+  const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = true; });
+  Db_.insertMany('Catalogue_Produits', DEMO_CATALOGUE_.filter(function (r) { return cats[r[2]]; }).map(function (r, i) {
+    return { produit_id: 'DEMO-P' + String(i + 1).padStart(3, '0'), code: 'DEMO-' + r[0], designation: r[1], designation_ar: '', categorie_id: r[2], sous_categorie: '', conservation: '', unite: r[3], conditionnement: '', grammage_ref_g: '',
+      prix_reference: r[4], seuil_alerte: (r[0] === 'VP-001' || r[0] === 'AG-001') ? 50 : '', qte_reappro: '', actif: true };
+  }));
+}
+
 function demoData() {
   ensureAttSheets_();
   ensureColumns_('Commandes', ['date_livraison']);
   if (Db_.find('Sites', function (x) { return x.site_id === 'DEMO-S1'; })) { Logger.log('Les données de démonstration existent déjà : lancez demoClear() pour les effacer.'); return; }
+  ensureCatalogue_();
+  if (Db_.all('Catalogue_Produits').filter(function (p) { return toBool_(p.actif); }).length < 6) demoCatalogue_(); // catalogue vide : mini-catalogue neutre de démonstration
   const prods = Db_.all('Catalogue_Produits').filter(function (p) { return toBool_(p.actif); });
-  if (prods.length < 6) throw new Error('Importez d\'abord le catalogue produits (Catalogue → Importer Excel) : la démonstration utilise vos produits.');
   const P = prods.slice(0, 12), pu = function (p) { return Number(p.prix_reference) > 0 ? Number(p.prix_reference) : 100; };
   const hier = addDaysStr_(today_(), -1), avant = addDaysStr_(today_(), -2), ins = function (n, o) { Db_.insert(n, o); }, D = 'DEMO-';
 

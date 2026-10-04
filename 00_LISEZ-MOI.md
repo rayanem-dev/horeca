@@ -378,3 +378,7 @@ plutôt qu'au coût moyen actuel.
 - Retrait du bloc « Application installable » de Configuration → Entreprise (le client n'a pas à le voir). Les icônes se fabriquent côté développeur : `node outils/pwa_icones.cjs logo.png`.
 - Pour l'installation native en un clic (ordinateur et téléphone), publier `docs/` en HTTPS et y renseigner l'adresse `/exec` dans `config.js`. Le site ouvre l'application avec `?pwa=1` : la bande interne « Installer » (qui ne fait qu'expliquer) se masque et celle du site prend le relais. Ouverte directement, l'application garde sa bande explicative.
 - **Mise à jour :** `Code.gs`, `Service.gs`, `Client_Core_UI.html`, `Config_UI.html` ; nouveau déploiement.
+
+## v20d — demoData sur une base vide
+- `demoData()` crée maintenant un mini-catalogue neutre de 45 produits (codes `DEMO-…`, prix en DA) quand le catalogue compte moins de 6 produits (cas d'une base vidée ou réinitialisée) ; `demoClear()` l'efface avec le reste. Avec un vrai catalogue, la démonstration utilise vos produits comme avant.
+- **Mise à jour :** `Demo.gs` ; nouveau déploiement.
