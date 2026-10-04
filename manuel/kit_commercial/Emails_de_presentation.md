@@ -84,3 +84,49 @@ Rayane Redha Madani — Rayane M.
 ## 4. Message court (WhatsApp / LinkedIn)
 
 Bonjour [Prénom], je propose une application de gestion pour la restauration multi-sites : commandes depuis le stock, menus, coûts, caisse, attachements signés et rapports, en français / anglais / arabe, installable sur téléphone. Je vous envoie une démo de 30 min quand vous voulez ? — Rayane M. · 0670779792
+
+---
+
+## 5. Madjid — suite à nos échanges (version prête à envoyer)
+
+**Objet :** Votre logiciel de gestion est prêt — présentation en visio
+
+Bonjour Madjid,
+
+Suite à nos échanges et à l'expression de vos besoins, j'ai le plaisir de vous informer qu'une version du logiciel que vous avez demandé est déjà prête pour l'exploitation.
+
+Elle regroupe, pour l'ensemble de vos sites, les modules suivants :
+
+- **Commandes** : commande du site en un clic depuis le stock, validation par la direction, expédition et réception contrôlée.
+- **Stock** : stock central, stock de chaque site et stock global réel, avec alertes de seuil et inventaires.
+- **Cuisine et menus** : recettes avec coût par personne, menus du jour, bons de sortie calculés automatiquement.
+- **Attachements et facturation** : constat journalier et mensuel signé avec le client, base de votre facturation.
+- **Caisse des sites** : achats locaux tracés de la demande de fonds à la clôture.
+- **Achats et finances** : bons de commande fournisseurs, paiements, dettes et engagements.
+- **Qualité** : incidents et réclamations avec actions correctives, pertes et gaspillage, rapport quotidien de chaque base.
+- **Rapports** : 20 états en PDF et Excel.
+
+Les fonctionnalités les plus intelligentes :
+
+- **Commande automatique** : l'application calcule ce qu'il faut commander selon les menus à venir, le stock et les livraisons en route.
+- **Coût maîtrisé** : prix de revient journalier comparé à votre objectif, par site, avec jauges vert / orange / rouge.
+- **Signature électronique nominative** : chacun signe avec son propre compte, avec un sceau vérifiable imprimé sur le PDF.
+- **Tableau de bord par profil** : la direction voit tous les sites, chaque responsable voit les siens, avec ce qu'il doit traiter.
+- **Gaspillage visible** : pertes et plats non servis chiffrés.
+
+Les atouts de ce logiciel :
+
+- Une seule saisie à la source : stock, coûts, facturation et rapports s'en déduisent.
+- Aucun serveur ni matériel à acheter : il s'utilise depuis le navigateur et s'installe sur le téléphone comme une application.
+- En français, anglais et arabe, à vos couleurs, votre logo et votre devise.
+- Droits réglables par utilisateur : chacun ne voit que ce qui le concerne.
+- Vos données restent chez vous, avec sauvegardes intégrées.
+- Mise en service rapide grâce à un assistant pas à pas et à l'import Excel de vos produits.
+
+Vous trouverez en pièce jointe la présentation du produit. Je vous propose un **rendez-vous en visio** pour vous le présenter en ligne et répondre à vos questions. Quels jours et horaires vous conviendraient cette semaine ?
+
+Cordialement,
+
+Rayane Redha Madani
+Rayane M.
+📞 0670779792 · ✉ rayanem@gmail.com
