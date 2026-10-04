@@ -63,7 +63,7 @@
   var frame = document.getElementById('app'), deferred = null, KEY = 'pwa_invite_ferme';
 
   // Adresse de l'application dans le cadre (ou message de configuration)
-  if (/^https:\/\/script\.google\.com\//.test(window.APP_URL || '')) frame.src = window.APP_URL;
+  if (/^https:\/\/script\.google\.com\//.test(window.APP_URL || '')) frame.src = window.APP_URL + (window.APP_URL.indexOf('?') < 0 ? '?' : '&') + 'pwa=1';
   else { frame.style.display = 'none'; document.getElementById('setup').style.display = 'block'; }
 
   function lire() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }

@@ -7,9 +7,9 @@
  * Aucune autre fonction publique ne renvoie de données métier.
  */
 
-function doGet() {
+function doGet(e) {
   const t = HtmlService.createTemplateFromFile('Index_UI');
-  t.brand = brandingJson_(); // nom, logo et couleurs pour la page de connexion
+  t.brand = brandingJson_({ pwa: !!(e && e.parameter && e.parameter.pwa) }); // pwa=1 : ouverte depuis le site installable (docs/), qui porte déjà son propre bouton « Installer » // nom, logo et couleurs pour la page de connexion
   return t.evaluate()
     .setTitle(PRODUIT_NOM_)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')

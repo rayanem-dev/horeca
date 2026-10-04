@@ -77,8 +77,8 @@ function branding_() {
   let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
   return { produit: PRODUIT_NOM_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme };
 }
-function brandingJson_() {
-  return JSON.stringify(branding_()).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+function brandingJson_(extra) {
+  return JSON.stringify(Object.assign(branding_(), extra || {})).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
 // Clients servis : un site en a au moins un (le premier est le « principal »). client_nom du site garde le nom du principal (compatibilité).
 const Clients_ = {

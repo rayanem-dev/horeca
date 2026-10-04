@@ -373,3 +373,8 @@ plutôt qu'au coût moyen actuel.
 - Bande d'invitation en haut de l'écran (dégradé aux couleurs du thème, icône = logo de l'entreprise, bouton blanc « Installer », croix masquant 7 jours) : `Index_UI.html`, `Client_Core_UI.html`. Le bouton guide selon l'appareil (iPhone : Safari → Partager → Sur l'écran d'accueil ; Android : menu ⋮ → Ajouter à l'écran d'accueil ; Chrome / Edge ordinateur : créer un raccourci / installer en tant qu'application) et copie l'adresse de l'application (`BRAND.url`).
 - Limite de la plateforme : une application Apps Script s'affiche dans un cadre de la page Google, qui seule est lue par le navigateur pour le manifest : l'installation « native » en un clic n'est donc pas possible sans le dossier `docs/` (facultatif). Si l'application est ouverte depuis `docs/` (HTTPS), le même bouton lance l'installation native.
 - **Mise à jour :** `Service.gs`, `Index_UI.html`, `Client_Core_UI.html`, `I18n_UI.html` ; nouveau déploiement.
+
+## v20c — Installation native : via le site `docs/`
+- Retrait du bloc « Application installable » de Configuration → Entreprise (le client n'a pas à le voir). Les icônes se fabriquent côté développeur : `node outils/pwa_icones.cjs logo.png`.
+- Pour l'installation native en un clic (ordinateur et téléphone), publier `docs/` en HTTPS et y renseigner l'adresse `/exec` dans `config.js`. Le site ouvre l'application avec `?pwa=1` : la bande interne « Installer » (qui ne fait qu'expliquer) se masque et celle du site prend le relais. Ouverte directement, l'application garde sa bande explicative.
+- **Mise à jour :** `Code.gs`, `Service.gs`, `Client_Core_UI.html`, `Config_UI.html` ; nouveau déploiement.

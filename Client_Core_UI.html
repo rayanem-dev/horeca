@@ -91,7 +91,7 @@ function installEnv_() {
   return { ios: ios, android: android, safari: safari, edge: edge };
 }
 function showInstallBar_() {
-  const bar = document.getElementById('install-bar'); if (!bar) return;
+  const bar = document.getElementById('install-bar'); if (!bar || (window.BRAND && window.BRAND.pwa)) return;
   let standalone = false; try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
   let t = 0; try { t = Number(localStorage.getItem('pwa_invite_ferme') || 0); } catch (e) {}
   if (standalone || (t && Date.now() - t < 7 * 24 * 3600 * 1000)) return;
