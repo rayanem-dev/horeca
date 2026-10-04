@@ -53,8 +53,8 @@ async function boot(opt) {
   let src = files.map(f => {
     let s = fs.readFileSync(path.join(ROOT, f), 'utf8');
     if (opt.universel) { // marque, logo et couleurs neutres (captures et présentations destinées à tous les clients)
-      if (f === 'Service.gs') s = s.replace("const PRODUIT_NOM_ = 'Horeca Catering Multi-site';", "const PRODUIT_NOM_ = 'Gestion de restauration multi-sites';").replace(/const THEME_DEFAUT_ = \{[^}]*\};/, "const THEME_DEFAUT_ = { couleur_menu: '#1d4e5f', couleur_principale: '#2a8f6f', couleur_accent: '#f0b429' };");
-      if (f === 'LogoDefaut.gs') s = 'const LOGO_DEFAUT_ = ' + JSON.stringify(LOGO_NEUTRE) + ';';
+      if (f === 'Service.gs') s = s.replace("const PRODUIT_NOM_ = 'Horeca Catering Multi-site';", "const PRODUIT_NOM_ = 'Gestion de restauration multi-sites';").replace(opt.client ? /$^/ : /const THEME_DEFAUT_ = \{[^}]*\};/, "const THEME_DEFAUT_ = { couleur_menu: '#1d4e5f', couleur_principale: '#2a8f6f', couleur_accent: '#f0b429' };");
+      if (f === 'LogoDefaut.gs') s = 'const LOGO_DEFAUT_ = ' + JSON.stringify(opt.client ? 'data:image/jpeg;base64,' + fs.readFileSync(path.join(__dirname, 'clients', opt.client, 'logo.jpg')).toString('base64') : LOGO_NEUTRE) + ';';
     }
     if (f === 'Service.gs') { // remplace la couche Google Sheets par une base en mémoire
       const a = s.indexOf('const Db_ = {'), b = s.indexOf('\n};', a) + 3;
@@ -86,7 +86,7 @@ async function boot(opt) {
   }
   if (opt.demo) {
     run('demoData()');
-    if (opt.universel) run(`Db_.update('Entreprise', 'ent_id', 'ENT', { raison_sociale: 'Société Démo Restauration', raison_sociale_ar: '', adresse: '12 rue des Cuisines, 00000 Ville', telephone: '+00 0 00 00 00 00', email: 'contact@exemple.com', rc: 'RC 000 000', identifiant_fiscal: 'NIF 000000', article_imposition: 'AI 0000', devise: 'DZD' })`);
+    if (opt.universel && !opt.client) run(`Db_.update('Entreprise', 'ent_id', 'ENT', { raison_sociale: 'Société Démo Restauration', raison_sociale_ar: '', adresse: '12 rue des Cuisines, 00000 Ville', telephone: '+00 0 00 00 00 00', email: 'contact@exemple.com', rc: 'RC 000 000', identifiant_fiscal: 'NIF 000000', article_imposition: 'AI 0000', devise: 'DZD' })`);
     else run(`Db_.update('Entreprise', 'ent_id', 'ENT', { raison_sociale: 'HORECA Algérie SARL', raison_sociale_ar: 'أوريكا الجزائر ش.ذ.م.م', adresse: 'Centre ville In Amenas, Local 01 — W. Illizi', telephone: '023 87 39 42', email: 'contact@horeca-dz.example', rc: '11/B/0602140 33/00', identifiant_fiscal: '001133060005530', article_imposition: '33060002470' })`);
   }
   // Maintenance de la base : pas de vrai classeur en local, on simule l'état affiché par l'onglet « Base de données »
