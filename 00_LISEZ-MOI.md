@@ -395,3 +395,9 @@ plutôt qu'au coût moyen actuel.
 - **E-mails** : `manuel/kit_commercial/Emails_de_presentation.md` (premier contact universel, gérant Horeca, relance, message court).
 - **Vidéo de visite guidée** (~1 min 30, sous-titrée) : `Video_Guide.webm` et `Video_Guide_Horeca.webm`, enregistrées avec le vrai code de l'application (`node outils/video_guide.cjs [horeca]`).
 - Nom affiché partout : « Rayane M. » ; contact commercial : Rayane Redha Madani, 0670779792, rayanem@gmail.com.
+
+## v22 — Version PHP / MySQL (essai) : `php_port/` et `dist/Gestion_Restauration_PHP_MySQL.zip`
+- **La version Google (Apps Script) est conservée telle quelle.** La version PHP/MySQL est **générée automatiquement** à partir des mêmes fichiers `.gs` : `node outils/php_transpile.cjs` (nécessite le paquet `acorn`) convertit le code métier en PHP (`php_port/generated/`) et copie les écrans (`php_port/views/`) ; `python3 outils/php_zip.py` fabrique le zip. Les deux versions restent donc identiques à chaque évolution.
+- Remplacements propres à PHP : couche de données MySQL (`php_port/runtime/store.php`, une table par ancien onglet, nombres et booléens retrouvés à la lecture comme dans Sheets), services Google réécrits (`builtins.php` : propriétés, cache de sessions, fichiers, formatage de dates, HMAC), sauvegardes en fichiers JSON compressés (`php_port/patches/Bdd.js`), tri identique à celui de V8 (TimSort) pour garder le même ordre qu'avec Google.
+- Installation : `php_port/LISEZ-MOI.md` (config.php, install.php, clé d'installation).
+- **Vérifications réalisées** (base MariaDB réelle) : démonstration complète de 97 étapes sans erreur ; 363 réponses de l'application (5 rôles, toutes les actions de lecture et tous les écrans) **identiques** à celles de la version Google ; 60 écrans ouverts dans un vrai navigateur sans erreur ; sauvegarde, restauration, vidage, optimisation, réinitialisation et logo vérifiés ; installation à blanc depuis le zip. Scripts : `php_port/tests/`.

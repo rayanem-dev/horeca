@@ -1,0 +1,14 @@
+<?php
+/**
+ * Configuration — copiez ce fichier en « config.php » puis renseignez la base de données MySQL / MariaDB.
+ */
+define('DB_HOST', 'localhost');
+define('DB_PORT', 3306);
+define('DB_NAME', 'nom_de_la_base');
+define('DB_USER', 'utilisateur_mysql');
+define('DB_PASS', 'mot_de_passe_mysql');
+define('DB_PREFIX', '');            // facultatif : préfixe des tables si la base est partagée avec un autre site (ex. « hm_ »)
+
+define('APP_TZ', 'Africa/Algiers'); // fuseau horaire de l'entreprise
+define('APP_URL', '');              // adresse publique de l'application (facultatif), ex. https://gestion.exemple.com/
+define('INSTALL_KEY', 'changez-cette-cle'); // clé demandée par install.php (à changer avant l'installation)
