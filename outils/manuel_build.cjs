@@ -1,7 +1,7 @@
 /**
  * manuel_build.cjs — fabrique le manuel illustré et la rubrique d'aide de l'application à partir de manuel_contenu.cjs.
  *   node outils/manuel_captures.cjs   (captures d'écran, à relancer quand un écran change)
- *   node outils/manuel_build.cjs      → manuel/Manuel_Utilisateur.htm, manuel/Manuel_Utilisateur.pdf, Aide_UI.html
+ *   node outils/manuel_build.cjs      → manuel/Manuel_Utilisateur_FR/AR (.htm + .pdf), Aide_UI.html
  */
 const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), C = require('./manuel_contenu.cjs');
@@ -33,18 +33,45 @@ table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #d
 @media print{.chap{break-inside:auto}h2{break-after:avoid}}`;
 
 const COPY = (function () { const m = /EDITEUR_ = \{ nom: '([^']+)', email: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'Service.gs'), 'utf8')); return '© ' + new Date().getFullYear() + ' ' + m[1] + ' · ' + m[2]; })();
-const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(C.titre)}</title><style>${css}</style></head><body><main>
-<div class="couv"><h1>${esc(C.titre)}</h1><p>${esc(C.version)} — édité le ${new Date().toLocaleDateString('fr-FR')}</p><p>Captures réalisées avec les données de démonstration de l'application.</p></div>
-${C.intro.map(p => '<p>' + esc(p) + '</p>').join('')}
-<h2>Les rôles</h2><table><tr><th>Rôle</th><th>Ce qu'il fait</th></tr>${C.roles.map(r => '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>').join('')}</table>
-<h2>Sommaire</h2><ol class="toc">${C.chapitres.map((c, i) => `<li><a href="#${c.id}">${esc(c.titre)}</a> <span style="color:#64717f">— ${esc(c.menu)}</span></li>`).join('')}</ol>
-${C.chapitres.map(chapitreHtml).join('\n')}
-<section class="chap"><h2>Questions fréquentes</h2><table>${C.faq.map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join('')}</table></section>
-<section class="chap"><h2>Glossaire</h2><table>${C.glossaire.map(g => '<tr><td><b>' + esc(g[0]) + '</b></td><td>' + esc(g[1]) + '</td></tr>').join('')}</table></section>
+const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' };
+const AR = require('./manuel_contenu_ar.cjs');
+const L10N = {
+  fr: { dir: 'ltr', img: 'img', titre: C.titre, version: C.version, intro: C.intro, roles: C.roles, faq: C.faq, glossaire: C.glossaire,
+    t: { qui: 'Qui', ou: 'Où', pas: 'Pas à pas', savoir: 'À savoir', roles: 'Les rôles', role: 'Rôle', fait: 'Ce qu\'il fait', somm: 'Sommaire', faqT: 'Questions fréquentes', glo: 'Glossaire', edite: 'édité le', capt: 'Captures réalisées avec les données de démonstration de l\'application.', contact: 'Une question, une démonstration, une mise en service ?', pied: 'Manuel utilisateur' },
+    chap: c => c, date: new Date().toLocaleDateString('fr-FR'), sortie: 'Manuel_Utilisateur_FR' },
+  ar: { dir: 'rtl', img: 'img_ar', titre: AR.titre, version: AR.version, intro: AR.intro, roles: AR.roles, faq: AR.faq, glossaire: AR.glossaire,
+    t: { qui: 'من', ou: 'أين', pas: 'خطوة بخطوة', savoir: 'للعلم', roles: 'الأدوار', role: 'الدور', fait: 'مهامه', somm: 'الفهرس', faqT: 'أسئلة شائعة', glo: 'مسرد المصطلحات', edite: 'تاريخ الإصدار', capt: 'اللقطات مأخوذة بالبيانات التجريبية للتطبيق.', contact: 'سؤال، عرض تجريبي، أو تشغيل؟', pied: 'دليل المستخدم' },
+    chap: c => { const a = AR.chapitres[c.id]; if (!a) throw new Error('chapitre arabe manquant: ' + c.id);
+      return Object.assign({}, c, { titre: a.titre, qui: a.qui, menu: a.menu, but: a.but, etapes: a.etapes, astuces: a.astuces, captures: (c.captures || []).map((k, i) => Object.assign({}, k, { legende: a.captures[i] || k.legende })) }); },
+    date: new Date().toLocaleDateString('ar-DZ-u-nu-latn'), sortie: 'Manuel_Utilisateur_AR' }
+};
+function chapHtml(L, c0, i) {
+  const c = L.chap(c0), has2 = f => fs.existsSync(path.join(ROOT, 'manuel', L.img, f + '.png'));
+  return `<section class="chap" id="${c.id}"><h2><span class="num">${i + 1}</span> ${esc(c.titre)}</h2>
+  <p class="meta"><b>${L.t.qui} :</b> ${c.qui.map(esc).join(' · ')} &nbsp;|&nbsp; <b>${L.t.ou} :</b> ${esc(c.menu)}</p>
+  <p class="but">${esc(c.but)}</p>
+  <h3>${L.t.pas}</h3><ol>${c.etapes.map(e => '<li>' + esc(e) + '</li>').join('')}</ol>
+  ${(c.captures || []).filter(k => has2(k.fichier)).map(k => `<figure><img src="${L.img}/${k.fichier}.png" alt="${esc(k.legende)}"><figcaption>${esc(k.legende)}</figcaption></figure>`).join('')}
+  ${c.astuces && c.astuces.length ? '<div class="astuce"><b>' + L.t.savoir + '</b><ul>' + c.astuces.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul></div>' : ''}</section>`;
+}
+function manuelHtml(lang) {
+  const L = L10N[lang], T = L.t, rtl = L.dir === 'rtl';
+  const extra = rtl ? 'body{font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Arial,sans-serif}td,th{text-align:right}.astuce{border-left:0;border-right:4px solid #0a68a8;border-radius:6px 0 0 6px}.num{margin-right:0;margin-left:6px}ol,ul{padding-right:22px;padding-left:0}.astuce ul{margin:4px 18px 0 0}' : '';
+  return `<!doctype html><html lang="${lang}" dir="${L.dir}"><head><meta charset="utf-8"><title>${esc(L.titre)}</title><style>${css}${extra}</style></head><body><main>
+<div class="couv"><h1>${esc(L.titre)}</h1><p>${esc(L.version)} — ${T.edite} ${L.date}</p><p>${T.capt}</p></div>
+${L.intro.map(p => '<p>' + esc(p) + '</p>').join('')}
+<h2>${T.roles}</h2><table><tr><th>${T.role}</th><th>${T.fait}</th></tr>${L.roles.map(r => '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>').join('')}</table>
+<h2>${T.somm}</h2><ol class="toc">${C.chapitres.map((c0, i) => { const c = L.chap(c0); return `<li><a href="#${c.id}">${esc(c.titre)}</a> <span style="color:#64717f">— ${esc(c.menu)}</span></li>`; }).join('')}</ol>
+${C.chapitres.map((c, i) => chapHtml(L, c, i)).join('\n')}
+<section class="chap"><h2>${T.faqT}</h2><table>${L.faq.map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join('')}</table></section>
+<section class="chap"><h2>${T.glo}</h2><table>${L.glossaire.map(g => '<tr><td><b>' + esc(g[0]) + '</b></td><td>' + esc(g[1]) + '</td></tr>').join('')}</table></section>
+<section class="chap"><h2>${T.contact}</h2><p><b>${CONTACT.nom}</b> — Rayane M.<br>${'📞'} <span dir="ltr">${CONTACT.tel}</span> · <span dir="ltr">${CONTACT.email}</span></p></section>
 </main></body></html>`;
-
+}
+const html = manuelHtml('fr');
 fs.mkdirSync(path.join(ROOT, 'manuel'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'manuel', 'Manuel_Utilisateur.htm'), html);
+fs.writeFileSync(path.join(ROOT, 'manuel', 'Manuel_Utilisateur_FR.htm'), manuelHtml('fr'));
+fs.writeFileSync(path.join(ROOT, 'manuel', 'Manuel_Utilisateur_AR.htm'), manuelHtml('ar'));
 
 // ── Rubrique « Aide et manuel » de l'application : texte seul (les captures restent dans le manuel), recherche et filtre par rôle
 const data = { intro: C.intro, roles: C.roles, chapitres: C.chapitres.map(c => ({ id: c.id, titre: c.titre, qui: c.qui, menu: c.menu, but: c.but, etapes: c.etapes, astuces: c.astuces || [] })), faq: C.faq, glossaire: C.glossaire };
@@ -89,15 +116,19 @@ const aide = `<div id="ai-root" data-notranslate>
 fs.writeFileSync(path.join(ROOT, 'Aide_UI.html'), aide);
 console.log('Manuel HTML et Aide_UI.html écrits (' + compte + ' captures prévues).');
 
-// ── PDF du manuel (Chromium via Playwright)
+// ── PDF du manuel (Chromium via Playwright), un par langue
 try {
   let pw; try { pw = require('playwright'); } catch (e) { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
   (async () => {
-    const b = await pw.chromium.launch(), p = await b.newPage();
-    await p.goto('file://' + path.join(ROOT, 'manuel', 'Manuel_Utilisateur.htm'));
-    await p.waitForTimeout(500);
-    await p.pdf({ path: path.join(ROOT, 'manuel', 'Manuel_Utilisateur.pdf'), format: 'A4', printBackground: true, margin: { top: '14mm', bottom: '14mm', left: '12mm', right: '12mm' }, displayHeaderFooter: true,
-      headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">Gestion de restauration multi-sites — Manuel utilisateur — ' + COPY + ' — page <span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
-    await b.close(); console.log('PDF écrit.');
+    const b = await pw.chromium.launch();
+    for (const lang of ['fr', 'ar']) {
+      const L = L10N[lang], p = await b.newPage();
+      await p.goto('file://' + path.join(ROOT, 'manuel', L.sortie + '.htm'));
+      await p.waitForTimeout(600);
+      await p.pdf({ path: path.join(ROOT, 'manuel', L.sortie + '.pdf'), format: 'A4', printBackground: true, margin: { top: '14mm', bottom: '14mm', left: '12mm', right: '12mm' }, displayHeaderFooter: true,
+        headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#777">' + esc(L.titre) + ' — ' + COPY + ' — <span class="pageNumber"></span>/<span class="totalPages"></span></div>' });
+      console.log('PDF écrit', L.sortie);
+    }
+    await b.close();
   })();
 } catch (e) { console.log('PDF non généré :', e.message); }

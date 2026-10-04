@@ -1,7 +1,10 @@
 const pptxgen = require('pptxgenjs'), fs = require('fs'), path = require('path');
 const React = require('react'), RDS = require('react-dom/server'), sharp = require('sharp');
 const fa = require('react-icons/fa');
-const IMG = '/home/user/horeca/manuel/img/';
+const VAR = process.argv[2] === 'horeca' ? 'horeca' : 'universel', HOR = VAR === 'horeca';
+const IMG = '/home/user/horeca/manuel/' + (HOR ? 'img_horeca' : 'img') + '/';
+const OUT = '/home/user/horeca/manuel/Presentation_' + (HOR ? 'Horeca' : 'Universelle') + '.pptx';
+const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' };
 const C = { dark: '1D4E5F', dark2: '163B48', green: '2A8F6F', amber: 'F0B429', ink: '16202B', mute: '5B6B78', light: 'F3F6F8', white: 'FFFFFF', line: 'D9E0E7' };
 const H = 'Cambria', B = 'Calibri';
 async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMarkup(React.createElement(fa[name], { color: '#' + color, size })); const buf = await sharp(Buffer.from(svg)).png().toBuffer(); return 'image/png;base64,' + buf.toString('base64'); }
@@ -12,33 +15,33 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
   pres.addSlide = function () { const s = _add(); const ops = []; REC.push({ ops, bg: null }); const cur = REC[REC.length - 1];
     return new Proxy(s, { get(t, k) { if (k === 'background') return t.background; if (['addText', 'addShape', 'addImage'].includes(k)) return function () { const a = [...arguments]; ops.push([k, JSON.parse(JSON.stringify(a.map(x => (x && x.data ? Object.assign({}, x, { data: 'x' }) : x))))]); return t[k].apply(t, a); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; },
       set(t, k, v) { if (k === 'background') cur.bg = v; t[k] = v; return true; } }); };
-  pres.title = 'Gestion de restauration multi-sites'; pres.author = 'Présentation produit';
+  pres.title = 'Gestion de restauration multi-sites'; pres.author = 'Rayane M.';
   const W = 13.33, Hh = 7.5, M = 0.6;
   const shadow = () => ({ type: 'outer', color: '000000', blur: 8, offset: 2, angle: 90, opacity: 0.14 });
   const title = (s, t, o = {}) => s.addText(t, { x: M, y: 0.45, w: W - 2 * M, h: 0.9, fontFace: H, fontSize: 34, bold: true, color: o.color || C.dark, margin: 0, isTextBox: true });
   const CROP = { 'caisse-detail': [232, 48, 896, 438], 'commande-depuis-stock': [232, 48, 896, 587], 'incident-fiche': [232, 48, 896, 340] };
-  fs.mkdirSync('/tmp/deck/img', { recursive: true });
+  fs.mkdirSync('/tmp/deck/img_' + VAR, { recursive: true });
   const shot = async (s, f, x, y, w, h, o = {}) => {
-    let src = sharp(IMG + f + '.png'), out = '/tmp/deck/img/' + f + '_' + w + 'x' + h + '.png', mode = 'cover';
+    let src = sharp(IMG + f + '.png'), out = '/tmp/deck/img_' + VAR + '/' + f + '_' + w + 'x' + h + '.png', mode = 'cover';
     if (CROP[f]) { const [l, t, cw, ch] = CROP[f]; src = src.extract({ left: l, top: t, width: cw, height: ch }); const r = cw / ch; if (w / h > r) { const nw = h * r; x += (w - nw) / 2; w = nw; } else { const nh = w / r; y += (h - nh) / 2; h = nh; } mode = 'fit'; }
     if (mode === 'fit') await src.resize(Math.round(w * 200), Math.round(h * 200)).png().toFile(out);
     else await src.resize(Math.round(w * 200), Math.round(h * 200), { fit: 'cover', position: 'top' }).png().toFile(out);
     s.addImage({ path: out, x, y, w, h, shadow: shadow(), ...o }); };
-  const foot = (s, n, dark) => s.addText('Gestion de restauration multi-sites  ·  © ' + new Date().getFullYear() + ' JawlaDev  ·  ' + n, { x: M, y: Hh - 0.45, w: W - 2 * M, h: 0.3, fontFace: B, fontSize: 10, color: dark ? 'A9C3CC' : C.mute, margin: 0, isTextBox: true });
-  const iconRow = async (s, items, x, y, w, rowH, ic = C.green) => {
+  const foot = (s, n, dark) => s.addText('Gestion de restauration multi-sites  ·  © ' + new Date().getFullYear() + ' Rayane M.  ·  ' + n, { x: M, y: Hh - 0.45, w: W - 2 * M, h: 0.3, fontFace: B, fontSize: 10, color: dark ? 'A9C3CC' : C.mute, margin: 0, isTextBox: true });
+  const iconRow = async (s, items, x, y, w, rowH, ic = C.green, dark = false) => {
     for (let i = 0; i < items.length; i++) {
       const [name, head, txt] = items[i], yy = y + i * rowH;
       s.addShape(pres.shapes.OVAL, { x, y: yy, w: 0.62, h: 0.62, fill: { color: ic } });
       s.addImage({ data: await icon(name, 'FFFFFF'), x: x + 0.15, y: yy + 0.15, w: 0.32, h: 0.32 });
-      s.addText([{ text: head, options: { bold: true, fontSize: 17, color: C.ink, breakLine: true } }, { text: txt, options: { fontSize: 13.5, color: C.mute } }], { x: x + 0.85, y: yy - 0.06, w: w - 0.85, h: rowH - 0.05, fontFace: B, margin: 0, valign: 'top', isTextBox: true });
+      s.addText([{ text: head, options: { bold: true, fontSize: 17, color: dark ? C.white : C.ink, breakLine: true } }, { text: txt, options: { fontSize: 13.5, color: dark ? 'CFE3E9' : C.mute } }], { x: x + 0.85, y: yy - 0.06, w: w - 0.85, h: rowH - 0.05, fontFace: B, margin: 0, valign: 'top', isTextBox: true });
     }
   };
   let n = 0;
 
   // 1 — Titre
   { const s = pres.addSlide(); s.background = { color: C.dark };
-    s.addText('GESTION DE RESTAURATION', { x: M, y: 1.5, w: 6.4, h: 0.4, fontFace: B, fontSize: 14, bold: true, color: C.amber, charSpacing: 3, margin: 0, isTextBox: true });
-    s.addText('Tous vos sites, un seul outil', { x: M, y: 2.0, w: 6.4, h: 1.9, fontFace: H, fontSize: 44, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
+    s.addText(HOR ? 'HORECA · HÔTELLERIE · RESTAURATION · TRAITEUR' : 'GESTION DE RESTAURATION', { x: M, y: 1.5, w: 6.4, h: 0.4, fontFace: B, fontSize: 14, bold: true, color: C.amber, charSpacing: 3, margin: 0, isTextBox: true });
+    s.addText((HOR ? 'Votre Horeca, tous sites, un seul outil' : 'Tous vos sites, un seul outil'), { x: M, y: 2.0, w: 6.4, h: 1.9, fontFace: H, fontSize: 44, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
     s.addText('Du besoin au repas facturé : approvisionnement, stocks, menus, coûts, caisse, qualité et rapports, pour chaque site et pour la direction.', { x: M, y: 4.1, w: 6.2, h: 1.3, fontFace: B, fontSize: 18, color: 'CFE3E9', margin: 0, valign: 'top', isTextBox: true });
     await shot(s, 'dashboard', 7.4, 0.9, 5.3, 5.7, { rounding: false }); }
 
@@ -136,6 +139,26 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
       { text: 'Sur téléphone', options: { bold: true, fontSize: 18, color: C.ink, breakLine: true } }, { text: 'Interface adaptée aux petits écrans.', options: { fontSize: 13.5, color: C.mute } }], { x: 10.35, y: 1.6, w: 2.4, h: 4.6, fontFace: B, margin: 0, valign: 'top', isTextBox: true });
     foot(s, ++n + 1); }
 
+  // 12b — Signature électronique
+  { const s = pres.addSlide(); s.background = { color: C.white }; title(s, 'Signature électronique nominative');
+    await shot(s, 'pdf-bon-sortie', 7.0, 1.4, 5.7, 5.1);
+    await iconRow(s, [['FaSignature', 'Chacun signe avec son compte', 'Seule la personne choisie peut signer en son nom : mot de passe personnel.'], ['FaCertificate', 'Sceau infalsifiable', 'Nom, poste, date et code de sceau imprimés sur chaque PDF.'], ['FaSearch', 'Vérifiable à tout moment', 'Un code saisi dans « Vérifier une signature » confirme le document.']], M, 1.7, 6.1, 1.5);
+    foot(s, ++n + 1); }
+
+  // 12c — Démarrage guidé et tableau de bord par profil
+  { const s = pres.addSlide(); s.background = { color: C.light }; title(s, 'Mise en service guidée, accueil par profil');
+    await shot(s, 'assistant-entreprise', M, 1.55, 5.9, 4.6);
+    await shot(s, 'accueil-direction', 6.8, 1.55, 5.9, 4.6);
+    s.addText('Assistant d\'installation : entreprise, logo, couleurs, premier site', { x: M, y: 6.25, w: 5.9, h: 0.4, fontFace: B, fontSize: 13, color: C.mute, margin: 0, isTextBox: true });
+    s.addText('Chaque profil arrive sur ses propres chiffres et ses points à traiter', { x: 6.8, y: 6.25, w: 5.9, h: 0.4, fontFace: B, fontSize: 13, color: C.mute, margin: 0, isTextBox: true });
+    foot(s, ++n + 1); }
+
+  // 12d — Application sur l'écran d'accueil
+  { const s = pres.addSlide(); s.background = { color: C.dark }; title(s, 'Installable sur téléphone et ordinateur', { color: C.white });
+    await shot(s, 'installer', M, 1.55, 7.2, 4.6);
+    await iconRow(s, [['FaMobileAlt', 'Comme une application', 'Une icône sur l\'écran d\'accueil, plein écran, sans magasin d\'applications.'], ['FaSync', 'Toujours à jour', 'Une mise à jour pour tous les sites en même temps.'], ['FaGlobe', 'Partout', 'iPhone, Android, Windows, Mac : le même outil.']], 8.1, 1.7, 4.7, 1.5, C.green, true);
+    foot(s, ++n + 1, true); }
+
   // 13 — Technologie
   { const s = pres.addSlide(); s.background = { color: C.light }; title(s, 'Simple à déployer, sûre par conception');
     await iconRow(s, [['FaCloud', 'Sans serveur à gérer', 'Fonctionne sur Google Workspace : aucun matériel, aucune installation.'], ['FaDatabase', 'Vos données restent chez vous', 'Une feuille de calcul que vous possédez, sauvegardée et restaurable.']], M, 1.8, 5.9, 1.55, C.green);
@@ -159,13 +182,14 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
 
   // 15 — Conclusion
   { const s = pres.addSlide(); s.background = { color: C.dark };
-    s.addText('Prêt à voir vos sites\nau même endroit ?', { x: M, y: 2.0, w: 8, h: 2.2, fontFace: H, fontSize: 46, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
+    s.addText(HOR ? 'Prêt à voir vos cuisines,\nrestaurants et hôtels\nau même endroit ?' : 'Prêt à voir vos sites\nau même endroit ?', { x: M, y: 2.0, w: 8, h: 2.2, fontFace: H, fontSize: 46, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
     s.addText('Démonstration en ligne, avec vos produits, vos sites et vos rôles.', { x: M, y: 4.4, w: 7.4, h: 0.9, fontFace: B, fontSize: 20, color: 'CFE3E9', margin: 0, valign: 'top', isTextBox: true });
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.5, w: 4.6, h: 0.75, fill: { color: C.amber }, rectRadius: 0.12 });
-    s.addText('rayanem@gmail.com', { x: M, y: 5.5, w: 4.6, h: 0.75, fontFace: B, fontSize: 20, bold: true, color: C.ink, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.5, w: 6.4, h: 0.75, fill: { color: C.amber }, rectRadius: 0.12 });
+    s.addText(CONTACT.tel + '  ·  ' + CONTACT.email, { x: M, y: 5.5, w: 6.4, h: 0.75, fontFace: B, fontSize: 20, bold: true, color: C.ink, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
+    s.addText(CONTACT.nom + ' — Rayane M.', { x: M, y: 6.4, w: 6.4, h: 0.4, fontFace: B, fontSize: 15, color: 'CFE3E9', margin: 0, isTextBox: true });
     await shot(s, 'connexion', 8.5, 1.6, 4.2, 4.4); }
 
-  await pres.writeFile({ fileName: '/tmp/deck/deck.pptx' });
-  fs.writeFileSync('/tmp/deck/rec.json', JSON.stringify(REC));
+  await pres.writeFile({ fileName: OUT });
+  fs.writeFileSync('/tmp/deck/rec_' + VAR + '.json', JSON.stringify(REC));
   console.log('ok');
 })().catch(e => { console.error(e); process.exit(1); });

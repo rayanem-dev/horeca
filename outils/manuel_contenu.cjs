@@ -9,7 +9,7 @@ const DEMO = 'Demo@2026';
 
 module.exports = {
   titre: 'Gestion de restauration multi-sites — Manuel utilisateur',
-  version: 'Version 15',
+  version: 'Version 21',
   intro: [
     'Ce manuel explique, pas à pas, comment utiliser l\'application au quotidien. Chaque chapitre indique qui utilise la fonction, où la trouver dans le menu, les étapes et les points d\'attention.',
     'Le menu de gauche est rangé par thème : Pilotage · Cuisine et menus · Commandes et livraisons · Achats et stock · Clients et finance · Qualité et suivi · Administration · Aide. Chacun ne voit que les modules auxquels il a droit.',
@@ -210,7 +210,7 @@ module.exports = {
     ['Je ne peux plus modifier un document.', 'Il est signé, validé ou clos. Demandez sa réouverture à la Direction des opérations (attachement jour : service habilité ; mois validé : Gérant).'],
     ['Le stock du site est insuffisant pour une sortie.', 'Réceptionnez d\'abord la livraison, ou corrigez le stock par un inventaire validé.'],
     ['Une erreur de saisie dans une perte ou un achat.', 'Achat : annulation par le Gérant. Perte : inventaire de correction. Dépense de caisse : annulation par Opération, DAF ou Gérant.'],
-    ['Mot de passe oublié.', 'Le Gérant le réinitialise (Configuration → Utilisateurs). Pour le compte admin : exécuter « resetAdminPassword » dans l\'éditeur.']
+    ['Mot de passe oublié.', 'Le Gérant le réinitialise (Configuration → Utilisateurs). Pour le compte du Gérant, contactez votre prestataire (Rayane M.).']
   ],
   glossaire: [
     ['PRJ', 'Prix de revient journalier : consommation valorisée ÷ homme/jour, comparé à l\'objectif du site.'],
