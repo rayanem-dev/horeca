@@ -32,7 +32,7 @@ function candidat(s) {
 const trouves = {};
 const add = (s, f) => { const c = candidat(s); if (c && !IGNORER.test(c) && !traduit(c) && !trouves[c]) trouves[c] = f; };
 // Exclus : aide (française par nature), données de démo, messages de l'éditeur Apps Script (migrations), logo
-const EXCL = new Set(['Aide_UI.html', 'I18n_UI.html', 'Demo.gs', 'LogoDefaut.gs', 'Setup.gs']);
+const EXCL = new Set(['Aide_UI.html', 'I18n_UI.html', 'Demo.gs', 'DemoParcours.gs', 'LogoDefaut.gs', 'Setup.gs']);
 const IGNORER = /^(Horeca Catering Multi-site|INVENTAIRE \/ COMMANDE.*|unite de gestion|grammage de reference.*|prix de reference|qte de reappro|quantite de reapprovisionnement)$|^'? ?\+ |\+ esc\(|\[data-|Segoe UI/;
 for (const f of fs.readdirSync(ROOT).filter(x => /\.(html|gs)$/.test(x) && !EXCL.has(x))) {
   const src = fs.readFileSync(path.join(ROOT, f), 'utf8');

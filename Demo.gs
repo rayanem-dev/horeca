@@ -29,7 +29,7 @@ function demoCatalogue_() {
   const cats = {}; Db_.all('Categories').forEach(function (c) { cats[c.categorie_id] = true; });
   Db_.insertMany('Catalogue_Produits', DEMO_CATALOGUE_.filter(function (r) { return cats[r[2]]; }).map(function (r, i) {
     return { produit_id: 'DEMO-P' + String(i + 1).padStart(3, '0'), code: 'DEMO-' + r[0], designation: r[1], designation_ar: '', categorie_id: r[2], sous_categorie: '', conservation: '', unite: r[3], conditionnement: '', grammage_ref_g: '',
-      prix_reference: r[4], seuil_alerte: (r[0] === 'VP-001' || r[0] === 'AG-001') ? 50 : '', qte_reappro: '', actif: true };
+      prix_reference: r[4], seuil_alerte: (r[0] === 'VP-001' || r[0] === 'AG-001') ? 250 : '', qte_reappro: '', actif: true };
   }));
 }
 
@@ -64,16 +64,16 @@ function demoData() {
 
   // Fournisseurs, achat au Magasin Central, expédition vers les deux bases (stock de départ)
   ins('Fournisseurs', { fournisseur_id: D + 'F1', nom: 'Fournisseur démo', contact: '', telephone: '', adresse: '', delai_paiement_j: 30, actif: true });
-  ins('Achats', { achat_id: D + 'ACH1', date: avant, fournisseur_id: D + 'F1', num_document: 'DEMO-FA-001', type_achat: 'CENTRAL', site_id: '', total: round2_(P.reduce(function (t, p) { return t + pu(p) * 100; }, 0)), statut_reglement: 'A_TERME', created_by: D + 'U0' });
+  ins('Achats', { achat_id: D + 'ACH1', date: avant, fournisseur_id: D + 'F1', num_document: 'DEMO-FA-001', type_achat: 'CENTRAL', site_id: '', total: round2_(P.reduce(function (t, p) { return t + pu(p) * 400; }, 0)), statut_reglement: 'A_TERME', created_by: D + 'U0' });
   P.forEach(function (p, i) {
-    ins('Achats_Lignes', { ligne_id: D + 'AL' + i, achat_id: D + 'ACH1', produit_id: p.produit_id, quantite: 100, prix_achat_reel: pu(p), montant: pu(p) * 100 });
-    ins('Mouvements_Stock', { mvt_id: D + 'M-A' + i, date: avant, lieu_type: 'CENTRAL', site_id: '', produit_id: p.produit_id, type_mvt: 'ACHAT', quantite: 100, prix_unitaire: pu(p), montant: pu(p) * 100, repas_type: '', doc_type: 'ACHAT', doc_id: D + 'ACH1' });
+    ins('Achats_Lignes', { ligne_id: D + 'AL' + i, achat_id: D + 'ACH1', produit_id: p.produit_id, quantite: 400, prix_achat_reel: pu(p), montant: pu(p) * 400 });
+    ins('Mouvements_Stock', { mvt_id: D + 'M-A' + i, date: avant, lieu_type: 'CENTRAL', site_id: '', produit_id: p.produit_id, type_mvt: 'ACHAT', quantite: 400, prix_unitaire: pu(p), montant: pu(p) * 400, repas_type: '', doc_type: 'ACHAT', doc_id: D + 'ACH1' });
     ['S1', 'S2'].forEach(function (sid) {
-      ins('Mouvements_Stock', { mvt_id: D + 'M-D' + sid + i, date: avant, lieu_type: 'CENTRAL', site_id: D + sid, produit_id: p.produit_id, type_mvt: 'SORTIE_DISPATCH', quantite: -30, prix_unitaire: pu(p), montant: -30 * pu(p), repas_type: '', doc_type: 'DEMO', doc_id: D + 'BL-' + sid });
-      ins('Mouvements_Stock', { mvt_id: D + 'M-R' + sid + i, date: avant, lieu_type: 'SITE', site_id: D + sid, produit_id: p.produit_id, type_mvt: 'RECEPTION', quantite: 30, prix_unitaire: pu(p), montant: 30 * pu(p), repas_type: '', doc_type: 'DEMO', doc_id: D + 'BL-' + sid });
+      ins('Mouvements_Stock', { mvt_id: D + 'M-D' + sid + i, date: avant, lieu_type: 'CENTRAL', site_id: D + sid, produit_id: p.produit_id, type_mvt: 'SORTIE_DISPATCH', quantite: -100, prix_unitaire: pu(p), montant: -100 * pu(p), repas_type: '', doc_type: 'DEMO', doc_id: D + 'BL-' + sid });
+      ins('Mouvements_Stock', { mvt_id: D + 'M-R' + sid + i, date: avant, lieu_type: 'SITE', site_id: D + sid, produit_id: p.produit_id, type_mvt: 'RECEPTION', quantite: 100, prix_unitaire: pu(p), montant: 100 * pu(p), repas_type: '', doc_type: 'DEMO', doc_id: D + 'BL-' + sid });
     });
   });
-  ins('Reglements', { reglement_id: D + 'REG1', achat_id: D + 'ACH1', date: avant, montant: round2_(P.reduce(function (t, p) { return t + pu(p) * 100; }, 0)), echeance: addDaysStr_(avant, 30), statut: 'PREVU' });
+  ins('Reglements', { reglement_id: D + 'REG1', achat_id: D + 'ACH1', date: avant, montant: round2_(P.reduce(function (t, p) { return t + pu(p) * 400; }, 0)), echeance: addDaysStr_(avant, 30), statut: 'PREVU' });
 
   // Effectifs des 2 derniers jours (prévus / préparés / servis / facturés)
   [[hier, 200, 195], [avant, 200, 198]].forEach(function (j, i) {
@@ -123,18 +123,38 @@ function demoData() {
   ins('Pertes', { perte_id: D + 'PT2', date: hier, site_id: D + 'S1', produit_id: '', recette_id: D + 'R1', quantite: 12, motif: 'NON_SERVI', commentaire: 'Effectif du jour inférieur au prévu', pu: pcost, montant: round2_(12 * pcost), saisi_par: D + 'U6', created_at: now_() });
   ins('Rapports_Jour', { rj_id: D + 'RJ1', site_id: D + 'S1', date: hier, statut: 'TRANSMIS', personnel_absent: 2, absents_detail: '2 agents de service', commentaire: 'Journée normale', actions: 'Seuil de stock à réviser', redige_nom: 'Claire Martin', redige_poste: 'Responsable de base', transmis_par: D + 'U4', date_transmission: now_(),
     snapshot_json: JSON.stringify(RapportJour_.auto_(D + 'S1', hier)), created_at: now_(), updated_at: now_() });
-  Logger.log('Démonstration créée : 2 sites (Site démo Nord, Site démo Sud), 8 comptes demo.* (mot de passe ' + DEMO_PW_ + '). Effacez avec demoClear().');
+  try { demoParcours_(); } catch (e) { Logger.log('Parcours de démonstration interrompu : ' + e.message); }
+  demoEtapes();
+  Logger.log('Démonstration créée : 2 sites (Site démo Nord, Site démo Sud), 8 comptes demo.* (mot de passe ' + DEMO_PW_ + '), puis un parcours complet exécuté avec les vrais services (commande, livraison, réception, bons de commande, paiements, inventaire, cession, menus, caisse, incidents, pertes, attachements, signatures électroniques). Effacez avec demoClear().');
 }
 
-// Efface toute ligne qui porte un identifiant « DEMO-… » dans n'importe quel champ (données créées par demoData() et saisies ensuite sur les bases de démonstration)
+// Colonnes qui rattachent une ligne à son parent : une ligne dont le parent a été effacé part avec lui (les lignes créées par le parcours de démonstration
+// portent des identifiants générés, sans « DEMO- », mais dépendent d'une commande, d'un achat, d'un bon… qui, eux, sont rattachés à un site ou un compte DEMO-)
+const DEMO_LIENS_ = { Achats_Lignes: ['achat_id'], Reglements: ['achat_id'], Commandes_Lignes: ['commande_id'], Demandes_Achat: ['commande_id'], Demandes_Achat_Lignes: ['demande_id'], Livraisons: ['commande_id'],
+  Livraisons_Lignes: ['bl_id'], Receptions: ['bl_id'], Receptions_Lignes: ['reception_id'], Bons_Anomalies: ['reception_id'], Bons_Anomalies_Lignes: ['bon_id'], Inventaires_Lignes: ['inventaire_id'],
+  Cessions_Lignes: ['cession_id'], Menus_Lignes: ['menu_id'], Menus_Plats: ['menu_id'], Att_Client_Lignes: ['attc_id'], Recettes_Lignes: ['recette_id'], Incidents_Actions: ['inc_id'],
+  Caisse_Depenses: ['caisse_id'], Bons_Commande_Lignes: ['bc_id'], Bons_Commande_Sources: ['bc_id', 'demande_id'], Bons_Commande_Receptions: ['bc_id', 'achat_id'], Signatures: ['doc_id'], Mouvements_Stock: ['doc_id'], Audit_Log: ['entite_id'] };
+
+// Efface toute ligne qui porte un identifiant « DEMO-… » dans n'importe quel champ, puis les lignes qui en dépendent (données créées par demoData() et saisies ensuite sur les bases de démonstration)
 function demoClear() {
-  let total = 0;
-  Object.keys(SCHEMA_).forEach(function (name) {
-    let n = 0;
+  let total = 0; const gone = {}, noms = Object.keys(SCHEMA_);
+  const premier = function (name) { return SCHEMA_[name].split(',')[0]; };
+  noms.forEach(function (name) {
+    const idc = premier(name); let n = 0;
     try {
-      Db_.replace(name, function (o) { const hit = Object.keys(o).some(function (k) { return typeof o[k] === 'string' && o[k].indexOf('DEMO-') === 0; }); if (hit) n++; return hit; }, []);
+      Db_.replace(name, function (o) { const hit = Object.keys(o).some(function (k) { return typeof o[k] === 'string' && o[k].indexOf('DEMO-') === 0; }); if (hit) { n++; if (o[idc]) gone[o[idc]] = true; } return hit; }, []);
     } catch (e) { return; }
     total += n;
   });
+  for (let passe = 0; passe < 5; passe++) { // dépendances en cascade (bon → lignes → mouvements…)
+    let nouveau = 0;
+    Object.keys(DEMO_LIENS_).forEach(function (name) {
+      const idc = premier(name), cols = DEMO_LIENS_[name];
+      try {
+        Db_.replace(name, function (o) { const hit = cols.some(function (c) { return o[c] && gone[o[c]]; }); if (hit) { nouveau++; if (o[idc]) gone[o[idc]] = true; } return hit; }, []);
+      } catch (e) { /* onglet absent */ }
+    });
+    total += nouveau; if (!nouveau) break;
+  }
   Logger.log('Démonstration effacée : ' + total + ' ligne(s). Vos sites, comptes, catalogue et paramètres réels n\'ont pas été touchés.');
 }

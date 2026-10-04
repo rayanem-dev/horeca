@@ -78,7 +78,7 @@ async function boot(opt) {
   run('setup()');
   if (opt.universel) {
     T.Catalogue_Produits = CATALOGUE_UNIVERSEL.map((r, i) => ({ produit_id: 'PRD-' + String(i + 1).padStart(4, '0'), code: r[0], designation: r[1], designation_ar: '', categorie_id: r[2], sous_categorie: '', conservation: '', unite: r[3], conditionnement: '', grammage_ref_g: '', prix_reference: Math.round(r[4] * 100), actif: true, seuil_alerte: '', qte_reappro: '' }));
-    ['VP-001', 'AG-001'].forEach(c => { const p = T.Catalogue_Produits.find(x => x.code === c); if (p) p.seuil_alerte = 50; });
+    ['VP-001', 'AG-001'].forEach(c => { const p = T.Catalogue_Produits.find(x => x.code === c); if (p) p.seuil_alerte = 250; });
   } else if (opt.catalogue !== false) { // catalogue réel du dépôt
     const rows = parseCsv(fs.readFileSync(path.join(ROOT, 'Catalogue_Produits.csv'), 'utf8')), h = rows[0];
     T.Catalogue_Produits = rows.slice(1).filter(r => r.length > 3).map(r => { const o = {}; h.forEach((k, i) => { o[k] = r[i]; }); o.actif = o.actif === 'TRUE'; o.prix_reference = o.prix_reference === '' ? '' : Number(o.prix_reference);
