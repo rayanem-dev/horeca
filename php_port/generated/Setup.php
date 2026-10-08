@@ -48,6 +48,7 @@ js_call($GLOBALS['Db_'], 'insert', 'Users', js_obj(['user_id' => js_cf('newId_',
 return $pw;
 });
 $GLOBALS['resetAdminPassword'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 $u = js_call($GLOBALS['Db_'], 'find', 'Users', new JsFn(function($__this, $x = null) {
 return js_seq(js_get($x, 'login'), 'admin');
 }));
@@ -66,6 +67,7 @@ js_call($GLOBALS['Db_'], 'insertMany', $name, $rows);
 }
 });
 $GLOBALS['migrateV2'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('addColumnsIfMissing_', 'Entreprise', js_arr(['fax', 'mobile', 'rc', 'article_imposition']));
 js_cf('createSheetIfMissing_', 'Demandes_Achat', js_get($GLOBALS['SCHEMA_'], 'Demandes_Achat'));
 js_cf('createSheetIfMissing_', 'Demandes_Achat_Lignes', js_get($GLOBALS['SCHEMA_'], 'Demandes_Achat_Lignes'));
@@ -86,6 +88,7 @@ js_call($GLOBALS['Db_'], 'insert', 'Permissions', js_obj(['perm_id' => js_cf('ne
 js_call($GLOBALS['Logger'], 'log', 'Migration v2 terminée : mentions légales, module Demandes d\'achat, et droits de visibilité accordés aux comptes Opérations/Achat existants.');
 });
 $GLOBALS['migrateV4'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_call(js_arr(['Regles_Fournisseur', 'Bons_Commande', 'Bons_Commande_Lignes', 'Bons_Commande_Sources', 'Bons_Commande_Receptions']), 'forEach', new JsFn(function($__this, $n = null) {
 js_cf('createSheetIfMissing_', $n, js_get($GLOBALS['SCHEMA_'], $n));
 }));
@@ -111,6 +114,7 @@ js_call($GLOBALS['Db_'], 'insert', 'Permissions', js_obj(['perm_id' => js_cf('ne
 js_call($GLOBALS['Logger'], 'log', 'Migration v4 terminée : bons de commande (5 onglets, module, droits des comptes Achat).');
 });
 $GLOBALS['migrateV5'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('addColumnsIfMissing_', 'Catalogue_Produits', js_arr(['seuil_alerte', 'qte_reappro']));
 js_cf('addColumnsIfMissing_', 'Reglements', js_arr(['saisi_par']));
 js_cf('addColumnsIfMissing_', 'Bons_Commande', js_arr(['soumis_par', 'date_soumission', 'valide_ops_par', 'date_valide_ops', 'montant_valide', 'gerant_requis', 'approuve_gerant_par', 'date_approbation_gerant', 'motif_rejet', 'rejete_par']));
@@ -152,6 +156,7 @@ js_cf('ensurePerm_', js_get($u, 'user_id'), $c, false);
 js_call($GLOBALS['Logger'], 'log', js_add(js_add('Migration v5 terminée : circuit de validation, rôle DAF, seuil de ', js_cf('param_', 'seuil_approbation_gerant', 1000000)), ' DA, droits mis à jour.'));
 });
 $GLOBALS['migrateV6'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_call(js_arr(['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois']), 'forEach', new JsFn(function($__this, $n = null) {
 js_cf('createSheetIfMissing_', $n, js_get($GLOBALS['SCHEMA_'], $n));
 }));
@@ -178,6 +183,7 @@ js_cf('ensurePerm_', js_get($u, 'user_id'), 'ATTACHEMENTS', true);
 js_call($GLOBALS['Logger'], 'log', 'Migration v6 terminée : attachements client, tarifs de vente, droits Opération, DAF et Intendant sur les attachements.');
 });
 $GLOBALS['migrateV7'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 js_call($GLOBALS['Clients_'], 'sync_');
 $sans = js_call(js_call($GLOBALS['Db_'], 'all', 'Sites'), 'filter', new JsFn(function($__this, $x = null) {
@@ -188,6 +194,7 @@ return js_get($x, 'nom');
 })), 'join', ', ')) : 'Tous les sites actifs ont un client.')));
 });
 $GLOBALS['migrateV8'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 $roles = js_arr(['OPERATIONS', 'ACHAT', 'INTENDANT', 'CHEF']);
 $rd = js_arr([]);
@@ -231,10 +238,12 @@ js_cf('ensurePerm_', js_get($u, 'user_id'), $c, false);
 js_call($GLOBALS['Logger'], 'log', 'Migration v8 terminée : recettes, menus, bons de sortie, effectifs par client, rôle Chef cuisinier.');
 });
 $GLOBALS['migrateV9'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureCatalogue_');
 js_call($GLOBALS['Logger'], 'log', js_add(js_add('Migration v9 terminée : ', js_len(js_call($GLOBALS['Db_'], 'all', 'Unites'))), ' unités, colonne designation_ar ajoutée au catalogue.'));
 });
 $GLOBALS['migrateV10'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 $m = js_call($GLOBALS['MODULES_'], 'find', new JsFn(function($__this, $x = null) {
 return js_seq(js_get($x, 0), 'PREVISIONS');
@@ -266,6 +275,7 @@ js_cf('ensurePerm_', js_get($u, 'user_id'), 'PREVISIONS', false);
 js_call($GLOBALS['Logger'], 'log', 'Migration v10 terminée : module Prévisions et écarts, droits de lecture pour Opération, Acheteur, DAF, Intendant et Chef cuisinier.');
 });
 $GLOBALS['migrateV11'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 js_call($GLOBALS['MODULES_'], 'forEach', new JsFn(function($__this, $m = null) {
 if (!js_truthy(js_call($GLOBALS['Db_'], 'find', 'Modules', new JsFn(function($__this, $x = null) use ($m) {
@@ -280,6 +290,7 @@ js_call($GLOBALS['Db_'], 'update', 'Parametres', 'cle', 'previsionnel_a_commande
 js_call($GLOBALS['Logger'], 'log', js_add(js_add('Migration v11 terminée : ', js_len($GLOBALS['MODULES_'])), ' modules regroupés par thème ; « À commander » alimenté par les menus.'));
 });
 $GLOBALS['migrateV12'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 js_call($GLOBALS['MODULES_'], 'forEach', new JsFn(function($__this, $m = null) {
 if (!js_truthy(js_call($GLOBALS['Db_'], 'find', 'Modules', new JsFn(function($__this, $x = null) use ($m) {
@@ -322,6 +333,7 @@ js_cf('ensurePerm_', js_get($u, 'user_id'), $c, false);
 js_call($GLOBALS['Logger'], 'log', js_add(js_add('Migration v12 terminée : caisse du site, rapports, signataires nominatifs, rôles Superviseur et Magasinier (', js_len($roles)), ' rôles).'));
 });
 $GLOBALS['migrateV14'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 js_call($GLOBALS['MODULES_'], 'forEach', new JsFn(function($__this, $m = null) {
 if (!js_truthy(js_call($GLOBALS['Db_'], 'find', 'Modules', new JsFn(function($__this, $x = null) use ($m) {
@@ -335,6 +347,7 @@ js_call($GLOBALS['Db_'], 'update', 'Modules', 'code', js_get($m, 0), js_obj(['li
 js_call($GLOBALS['Logger'], 'log', 'Migration v14 terminée : tableau de bord d\'accueil pour chaque profil, menu replié par thème.');
 });
 $GLOBALS['migrateV13'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 js_call($GLOBALS['MODULES_'], 'forEach', new JsFn(function($__this, $m = null) {
 if (!js_truthy(js_call($GLOBALS['Db_'], 'find', 'Modules', new JsFn(function($__this, $x = null) use ($m) {

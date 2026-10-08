@@ -143,6 +143,7 @@ const ROLE_DEFAULTS_ = {
 };
 
 function setup() {
+  ownerOnly_();
   const ss = Db_.ss_();
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('PEPPER')) props.setProperty('PEPPER', Utilities.getUuid() + Utilities.getUuid());
@@ -217,6 +218,7 @@ function createAdmin_() {
 }
 
 function resetAdminPassword() {
+  ownerOnly_();
   const u = Db_.find('Users', function (x) { return x.login === 'admin'; });
   if (!u) throw new Error('Compte admin introuvable : exécutez setup().');
   const pw = genPassword_(), salt = Utilities.getUuid();
@@ -233,6 +235,7 @@ function seedIfEmpty_(name, rows) { if (!Db_.all(name).length) Db_.insertMany(na
  * l'entreprise). N'efface et ne déplace aucune donnée existante ; sans effet si déjà exécutée.
  */
 function migrateV2() {
+  ownerOnly_();
   addColumnsIfMissing_('Entreprise', ['fax', 'mobile', 'rc', 'article_imposition']);
   createSheetIfMissing_('Demandes_Achat', SCHEMA_['Demandes_Achat']);
   createSheetIfMissing_('Demandes_Achat_Lignes', SCHEMA_['Demandes_Achat_Lignes']);
@@ -253,6 +256,7 @@ function migrateV2() {
  * « Bons de commande » et son droit d'édition pour les comptes Achat existants. N'efface rien ; sans effet si déjà exécutée.
  */
 function migrateV4() {
+  ownerOnly_();
   ['Regles_Fournisseur', 'Bons_Commande', 'Bons_Commande_Lignes', 'Bons_Commande_Sources', 'Bons_Commande_Receptions'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
   if (!Db_.find('Modules', function (m) { return m.code === 'BONS_COMMANDE'; })) {
     Db_.insert('Modules', { code: 'BONS_COMMANDE', libelle: 'Bons de commande', type: 'module', groupe: 'Magasin central', ordre: 33, admin_only: false, actif: true });
@@ -276,6 +280,7 @@ function migrateV4() {
  *  - modèles de droits Opération / Acheteur / DAF mis à jour, et droits des comptes existants relevés (jamais retirés)
  */
 function migrateV5() {
+  ownerOnly_();
   addColumnsIfMissing_('Catalogue_Produits', ['seuil_alerte', 'qte_reappro']);
   addColumnsIfMissing_('Reglements', ['saisi_par']);
   addColumnsIfMissing_('Bons_Commande', ['soumis_par', 'date_soumission', 'valide_ops_par', 'date_valide_ops', 'montant_valide', 'gerant_requis',
@@ -306,6 +311,7 @@ function migrateV5() {
 // À exécuter une seule fois ; sans effet si relancée. Le DAF reçoit les mêmes droits que la Cellule Opération sur les attachements
 // (le Gérant peut les retirer ou les redonner compte par compte dans Configuration → Utilisateurs et droits).
 function migrateV6() {
+  ownerOnly_();
   ['Tarifs_Repas', 'Att_Client_Jours', 'Att_Client_Lignes', 'Att_Client_Mois'].forEach(function (n) { createSheetIfMissing_(n, SCHEMA_[n]); });
   addColumnsIfMissing_('Entreprise', ['raison_sociale_ar']);
   const roles = ['OPERATIONS', 'DAF', 'INTENDANT'], rd = [];
@@ -322,6 +328,7 @@ function migrateV6() {
 // Migration v7 : clients rattachés aux sites (au moins un par site), attachements et tarifs par client.
 // Reprend le champ « Client » de chaque site en fiche client. À exécuter une fois ; sans effet si relancée.
 function migrateV7() {
+  ownerOnly_();
   ensureAttSheets_();
   Clients_.sync_();
   const sans = Db_.all('Sites').filter(function (x) { return toBool_(x.actif) && !Clients_.forSite_(x.site_id).length; });
@@ -331,6 +338,7 @@ function migrateV7() {
 // Migration v8 : recettes, menus et bons de sortie, effectifs par client, rôle Chef cuisinier.
 // À exécuter une seule fois ; sans effet si relancée. Ne retire aucun droit.
 function migrateV8() {
+  ownerOnly_();
   ensureAttSheets_();
   const roles = ['OPERATIONS', 'ACHAT', 'INTENDANT', 'CHEF'], rd = [];
   ['RECETTES', 'MENUS'].forEach(function (code) {
@@ -354,6 +362,7 @@ function migrateV8() {
 // Migration v9 : catalogue avec nom en arabe, unités des fiches d'inventaire, import et export Excel réservés à la Cellule Opération, au DAF et au Gérant.
 // À exécuter une fois ; sans effet si relancée. Pour fusionner votre liste : Catalogue → Importer Excel avec Catalogue_Mise_a_jour.xlsx.
 function migrateV9() {
+  ownerOnly_();
   ensureCatalogue_();
   Logger.log('Migration v9 terminée : ' + Db_.all('Unites').length + ' unités, colonne designation_ar ajoutée au catalogue.');
 }
@@ -361,6 +370,7 @@ function migrateV9() {
 // Migration v10 : menus de la semaine, besoins prévisionnels, écarts théorique / réel (module « Prévisions et écarts »).
 // À exécuter une seule fois ; sans effet si relancée. Ne retire aucun droit.
 function migrateV10() {
+  ownerOnly_();
   ensureAttSheets_();
   const m = MODULES_.find(function (x) { return x[0] === 'PREVISIONS'; });
   if (!Db_.find('Modules', function (x) { return x.code === 'PREVISIONS'; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
@@ -379,6 +389,7 @@ function migrateV10() {
 // stock global réel (Magasin Central + sites) et proposition des besoins des menus dans « À commander » activée par défaut.
 // À exécuter une seule fois ; sans effet sur les droits ni sur les données.
 function migrateV11() {
+  ownerOnly_();
   ensureAttSheets_();
   MODULES_.forEach(function (m) {
     if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
@@ -391,6 +402,7 @@ function migrateV11() {
 // Migration v12 : signataires nominatifs, caisse du site, onglet Rapports, rôles du manuel de procédures (Superviseur, Magasinier).
 // À exécuter une seule fois ; sans effet sur les données. Ne retire aucun droit existant : les droits manquants sont ajoutés.
 function migrateV12() {
+  ownerOnly_();
   ensureAttSheets_();
   MODULES_.forEach(function (m) {
     if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
@@ -415,6 +427,7 @@ function migrateV12() {
 // À exécuter une seule fois ; sans effet sur les données. Ne retire aucun droit existant.
 // v14 : tableau de bord d'accueil propre à chaque profil, menu replié par thème
 function migrateV14() {
+  ownerOnly_();
   ensureAttSheets_();
   MODULES_.forEach(function (m) {
     if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });
@@ -424,6 +437,7 @@ function migrateV14() {
 }
 
 function migrateV13() {
+  ownerOnly_();
   ensureAttSheets_();
   MODULES_.forEach(function (m) {
     if (!Db_.find('Modules', function (x) { return x.code === m[0]; })) Db_.insert('Modules', { code: m[0], libelle: m[1], type: m[2], groupe: m[3], ordre: m[4], admin_only: m[5], actif: true });

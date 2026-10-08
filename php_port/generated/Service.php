@@ -18,6 +18,20 @@ $d = js_new('Date', [js_add($iso, 'T12:00:00')]);
 js_call($d, 'setDate', js_add(js_call($d, 'getDate'), js_cf('Number', (js_truthy($__t0 = $n) ? $__t0 : 0))));
 return js_call($GLOBALS['Utilities'], 'formatDate', $d, js_call($GLOBALS['Session'], 'getScriptTimeZone'), 'yyyy-MM-dd');
 });
+$GLOBALS['ownerOnly_'] = new JsFn(function($__this) {
+$a = '';
+$e = '';
+try {
+($a = js_call(js_call($GLOBALS['Session'], 'getActiveUser'), 'getEmail'));
+($e = js_call(js_call($GLOBALS['Session'], 'getEffectiveUser'), 'getEmail'));
+} catch (\Throwable $__ex) {
+$x = js_err($__ex);
+
+}
+if ((!js_truthy($a) || !js_seq($a, $e))) {
+throw new JsThrow(js_new('Error', ['Fonction réservée au propriétaire du script.']));
+}
+});
 $GLOBALS['fail_'] = new JsFn(function($__this, $msg = null) {
 throw new JsThrow(js_new('UserError_', [$msg]));
 });

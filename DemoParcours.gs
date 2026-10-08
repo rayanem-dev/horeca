@@ -8,6 +8,7 @@
 const DEMO_ETAPES_ = [];
 
 function demoEtapes() {
+  ownerOnly_();
   const ko = DEMO_ETAPES_.filter(function (e) { return !e.ok; });
   Logger.log('Parcours de démonstration : ' + (DEMO_ETAPES_.length - ko.length) + ' étape(s) réussie(s), ' + ko.length + ' échec(s).');
   ko.forEach(function (e) { Logger.log('  ✗ ' + e.libelle + ' → ' + e.erreur); });

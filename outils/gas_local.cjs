@@ -41,7 +41,7 @@ async function boot(opt) {
     console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, isNaN, parseInt, parseFloat, Map, Set, encodeURIComponent, decodeURIComponent, Logger: { log: m => { if (opt.verbose) console.log('[log]', m); } },
     Utilities: { getUuid: () => crypto.randomUUID(), sleep() {}, formatDate: fmt, base64Encode: b => Buffer.from(b).toString('base64'),
       computeHmacSha256Signature: (v, k) => Array.from(crypto.createHmac('sha256', String(k)).update(String(v)).digest()).map(b => b > 127 ? b - 256 : b) },
-    Session: { getScriptTimeZone: () => 'Africa/Algiers' },
+    Session: { getScriptTimeZone: () => 'Africa/Algiers', getActiveUser: () => ({ getEmail: () => 'proprietaire@test' }), getEffectiveUser: () => ({ getEmail: () => 'proprietaire@test' }) },
     CacheService: { getScriptCache: () => ({ get: k => cache.has(k) ? cache.get(k) : null, put: (k, v) => { cache.set(k, v); }, remove: k => { cache.delete(k); } }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     HtmlService: { createHtmlOutputFromFile: f => ({ getContent: () => fs.readFileSync(path.join(ROOT, f + '.html'), 'utf8') }) },

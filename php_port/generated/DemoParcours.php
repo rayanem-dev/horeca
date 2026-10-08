@@ -2,6 +2,7 @@
 // Fichier généré à partir de DemoParcours.gs par outils/php_transpile.cjs — ne pas modifier à la main.
 return ['decl' => function () {
 $GLOBALS['demoEtapes'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 $ko = js_call($GLOBALS['DEMO_ETAPES_'], 'filter', new JsFn(function($__this, $e = null) {
 return !js_truthy(js_get($e, 'ok'));
 }));

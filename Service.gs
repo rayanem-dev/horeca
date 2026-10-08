@@ -33,6 +33,13 @@ function addDaysIso_(iso, n) {
 }
 
 class UserError_ extends Error {}
+// Les fonctions publiques (sans « _ » final) sont appelables par n'importe quel visiteur depuis la page web (google.script.run) :
+// setup, démonstration et migrations sont donc réservées au propriétaire du script, qui les lance depuis l'éditeur Apps Script.
+function ownerOnly_() {
+  let a = '', e = '';
+  try { a = Session.getActiveUser().getEmail(); e = Session.getEffectiveUser().getEmail(); } catch (x) { /* visiteur anonyme */ }
+  if (!a || a !== e) throw new Error('Fonction réservée au propriétaire du script.');
+}
 function fail_(msg) { throw new UserError_(msg); }
 function now_() { return new Date().toISOString(); }
 function today_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }

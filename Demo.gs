@@ -34,6 +34,7 @@ function demoCatalogue_() {
 }
 
 function demoData() {
+  ownerOnly_();
   ensureAttSheets_();
   ensureColumns_('Commandes', ['date_livraison']);
   if (Db_.find('Sites', function (x) { return x.site_id === 'DEMO-S1'; })) { Logger.log('Les données de démonstration existent déjà : lancez demoClear() pour les effacer.'); return; }
@@ -137,6 +138,7 @@ const DEMO_LIENS_ = { Achats_Lignes: ['achat_id'], Reglements: ['achat_id'], Com
 
 // Efface toute ligne qui porte un identifiant « DEMO-… » dans n'importe quel champ, puis les lignes qui en dépendent (données créées par demoData() et saisies ensuite sur les bases de démonstration)
 function demoClear() {
+  ownerOnly_();
   let total = 0; const gone = {}, noms = Object.keys(SCHEMA_);
   const premier = function (name) { return SCHEMA_[name].split(',')[0]; };
   noms.forEach(function (name) {

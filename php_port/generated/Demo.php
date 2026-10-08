@@ -13,6 +13,7 @@ return js_obj(['produit_id' => js_add('DEMO-P', js_call(js_cf('String', js_add($
 })));
 });
 $GLOBALS['demoData'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 js_cf('ensureAttSheets_');
 js_cf('ensureColumns_', 'Commandes', js_arr(['date_livraison']));
 if (js_truthy(js_call($GLOBALS['Db_'], 'find', 'Sites', new JsFn(function($__this, $x = null) {
@@ -155,6 +156,7 @@ js_cf('demoEtapes');
 js_call($GLOBALS['Logger'], 'log', js_add(js_add('Démonstration créée : 2 sites (Site démo Nord, Site démo Sud), 8 comptes demo.* (mot de passe ', $GLOBALS['DEMO_PW_']), '), puis un parcours complet exécuté avec les vrais services (commande, livraison, réception, bons de commande, paiements, inventaire, cession, menus, caisse, incidents, pertes, attachements, signatures électroniques). Effacez avec demoClear().'));
 });
 $GLOBALS['demoClear'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
 $total = 0;
 $gone = js_obj([]);
 $noms = js_call($GLOBALS['Object'], 'keys', $GLOBALS['SCHEMA_']);

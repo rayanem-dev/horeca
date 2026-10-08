@@ -93,7 +93,8 @@ function js_install_builtins() {
     $GLOBALS['__LOG'] = [];
 
     // ── Apps Script : services réécrits ──
-    $GLOBALS['Session'] = nobj(['getScriptTimeZone' => function () { return defined('APP_TZ') ? APP_TZ : 'Africa/Algiers'; }]);
+    $GLOBALS['Session'] = nobj(['getScriptTimeZone' => function () { return defined('APP_TZ') ? APP_TZ : 'Africa/Algiers'; },
+        'getActiveUser' => function () { return nobj(['getEmail' => function () { return 'proprietaire'; }]); }, 'getEffectiveUser' => function () { return nobj(['getEmail' => function () { return 'proprietaire'; }]); }]);
     $GLOBALS['ScriptApp'] = nobj(['getService' => function () { return nobj(['getUrl' => function () { return defined('APP_URL') ? APP_URL : ''; }]); }]);
     $GLOBALS['LockService'] = nobj(['getScriptLock' => function () { return nobj(['waitLock' => function () {}, 'releaseLock' => function () {}]); }]);
     $GLOBALS['HtmlService'] = nobj(['createHtmlOutputFromFile' => function ($f = null) {
