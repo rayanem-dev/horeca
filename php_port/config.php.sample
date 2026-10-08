@@ -11,4 +11,5 @@ define('DB_PREFIX', '');            // facultatif : préfixe des tables si la ba
 
 define('APP_TZ', 'Africa/Algiers'); // fuseau horaire de l'entreprise
 define('APP_URL', '');              // adresse publique de l'application (facultatif), ex. https://gestion.exemple.com/
-define('INSTALL_KEY', 'changez-cette-cle'); // clé demandée par install.php (à changer avant l'installation)
+define('INSTALL_KEY', ''); // OBLIGATOIRE : une clé longue et secrète (12 caractères minimum), propre à ce site
+// define('APP_STORAGE', '/chemin/hors/du/site/storage'); // conseillé : dossier des sauvegardes placé en dehors du dossier public

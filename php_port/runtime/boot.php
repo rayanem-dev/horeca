@@ -1,5 +1,6 @@
 <?php
 /** boot.php — charge la configuration, le noyau JavaScript→PHP, la couche MySQL puis le code métier généré. */
+@ini_set('display_errors', '0'); @ini_set('log_errors', '1');
 if (!defined('APP_ROOT')) define('APP_ROOT', dirname(__DIR__));
 if (!defined('DB_HOST')) {
     $cfg = APP_ROOT . '/config.php';

@@ -24,7 +24,12 @@ echo '</ul></div>';
 if (!$ok) { echo '<p class="ko">Corrigez les points en rouge, puis rechargez cette page.</p></body></html>'; exit; }
 
 require $cfg;
-$keyOk = defined('INSTALL_KEY') && isset($_POST['key']) && hash_equals((string)INSTALL_KEY, (string)$_POST['key']);
+$strong = defined('INSTALL_KEY') && strlen((string)INSTALL_KEY) >= 12 && !in_array((string)INSTALL_KEY, ['changez-cette-cle', 'changez-cette-cle-secrete'], true);
+$lock = (defined('APP_STORAGE') ? APP_STORAGE : __DIR__ . '/storage') . '/installed.lock';
+if (!$strong) { echo '<p class="ko">✘ Choisissez une INSTALL_KEY de 12 caractères minimum dans config.php (la valeur d\'exemple est refusée).</p></body></html>'; exit; }
+if (is_file($lock)) { echo '<p class="ok">✔ Installation terminée. Par sécurité cette page est verrouillée : supprimez le fichier storage/installed.lock pour la réactiver, ou supprimez install.php.</p></body></html>'; exit; }
+$keyOk = isset($_POST['key']) && hash_equals((string)INSTALL_KEY, (string)$_POST['key']);
+if (isset($_POST['key']) && !$keyOk) sleep(2);
 $act = $_POST['act'] ?? '';
 if ($act !== '' && !$keyOk) { echo '<p class="ko">Clé d\'installation incorrecte (INSTALL_KEY dans config.php).</p>'; $act = ''; }
 
@@ -45,6 +50,7 @@ if ($act !== '') {
         elseif ($act === 'demo_clear') { app_call('demoClear', []); }
         elseif ($act === 'admin_pw') { app_call('resetAdminPassword', []); }
         $log = $GLOBALS['__LOG'];
+        if ($act === 'install' || $act === 'demo') @file_put_contents($lock, date('c'));
         echo '<div class="sec"><b class="ok">✔ Opération terminée.</b>';
         if ($log) echo '<pre>' . $h(implode("\n", $log)) . '</pre><p><b>Notez ce mot de passe maintenant :</b> il n\'est affiché qu\'une fois.</p>';
         echo '<p><a href="index.php">Ouvrir l\'application →</a></p></div>';

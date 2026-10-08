@@ -12,12 +12,12 @@ mais hébergée sur **un hébergement web classique (PHP + MySQL)** : aucun comp
 
 ## Installation en 5 minutes
 1. Envoyez le contenu de ce dossier sur l'hébergement (FTP ou gestionnaire de fichiers), par exemple dans `public_html/gestion/`.
-2. Copiez `config.php.sample` en **`config.php`** et renseignez : serveur MySQL, nom de la base, utilisateur, mot de passe, et une **clé d'installation** de votre choix (`INSTALL_KEY`).
+2. Copiez `config.php.sample` en **`config.php`** et renseignez : serveur MySQL, nom de la base, utilisateur, mot de passe, et une **clé d'installation** longue et secrète de votre choix (`INSTALL_KEY`, 12 caractères minimum : une valeur trop courte est refusée).
 3. Ouvrez `https://votre-domaine/gestion/install.php`. Les vérifications doivent toutes être au vert.
 4. Saisissez la clé, puis **« 1. Installer »** : les tables sont créées et le compte **admin** est généré. **Notez son mot de passe temporaire** (affiché une seule fois ; à changer à la première connexion).
 5. (Facultatif) **« 2. Charger la démonstration »** pour essayer l'application avec des données fictives ; **« Effacer la démonstration »** les retire.
 6. Ouvrez `https://votre-domaine/gestion/` et connectez-vous. L'assistant d'installation guide la saisie de l'entreprise, du logo, des couleurs et du premier site.
-7. Une fois terminé, **supprimez `install.php`** (ou gardez `INSTALL_KEY` secrète).
+7. Une fois l'installation faite, `install.php` se **verrouille tout seul** (fichier `storage/installed.lock`). Supprimez-le quand même du serveur.
 
 ## Au quotidien
 - **Sauvegardes** : Configuration → Base de données → « Sauvegarder maintenant ». Les sauvegardes sont des fichiers compressés dans `storage/backups/` (pensez à les copier régulièrement hors du serveur). « Restaurer » les remet en place.
@@ -26,7 +26,9 @@ mais hébergée sur **un hébergement web classique (PHP + MySQL)** : aucun comp
 - **Installer sur téléphone / ordinateur** : depuis le navigateur (menu → « Ajouter à l'écran d'accueil » ou « Installer l'application »).
 
 ## Sécurité
-- Les dossiers `runtime/`, `generated/`, `views/` et `storage/` sont fermés au public par des fichiers `.htaccess` (Apache). Sur nginx, interdisez l'accès direct à ces dossiers et à `config.php`.
+- **Rien du code métier n'est envoyé au navigateur** : la logique (calculs, droits, accès aux données) reste en PHP sur le serveur ; le navigateur ne reçoit que les écrans et les résultats autorisés pour son rôle.
+- **Placez le dossier des sauvegardes hors du site** si possible : dans `config.php`, `define('APP_STORAGE', '/chemin/hors/public_html/storage');`.
+- Les dossiers `runtime/`, `generated/`, `views/` et `storage/` sont fermés au public par des fichiers `.htaccess` (Apache). Sur **nginx**, ajoutez à la configuration : `location ~ ^/(runtime|generated|views|storage|patches|tests)/ { deny all; }` et `location = /config.php { deny all; }`.
 - Mots de passe stockés sous forme chiffrée (HMAC-SHA256 itéré, sel individuel) ; sessions limitées à 6 heures ; blocage 15 minutes après 5 échecs ; droits appliqués côté serveur à chaque appel.
 - Utilisez **https** et un mot de passe MySQL fort.
 

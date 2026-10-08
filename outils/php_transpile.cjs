@@ -277,7 +277,9 @@ function main() {
   fs.writeFileSync(path.join(OUT, '_order.php'), '<?php\nreturn ' + JSON.stringify(order) + ';\n');
   // vues HTML (identiques à celles de la version Google)
   const VIEWS = path.join(ROOT, 'php_port', 'views'); fs.mkdirSync(VIEWS, { recursive: true });
-  fs.readdirSync(ROOT).filter(f => /_UI\.html$/.test(f)).forEach(f => fs.copyFileSync(path.join(ROOT, f), path.join(VIEWS, f)));
+  fs.readdirSync(VIEWS).forEach(f => fs.rmSync(path.join(VIEWS, f), { recursive: true, force: true }));
+  fs.mkdirSync(VIEWS, { recursive: true });
+  fs.readdirSync(ROOT).filter(f => /_UI\.html$/.test(f)).forEach(f => fs.writeFileSync(path.join(VIEWS, f + '.php'), '<?php http_response_code(404); exit; ?>\n' + fs.readFileSync(path.join(ROOT, f), 'utf8')));
   console.log('PHP généré : ' + order.length + ' fichiers dans php_port/generated');
 }
 function analyzeProgram(ast, progScope) {

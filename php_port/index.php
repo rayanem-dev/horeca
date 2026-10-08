@@ -6,8 +6,8 @@ header('X-Content-Type-Options: nosniff');
 try {
     require __DIR__ . '/runtime/boot.php';
     $brandJson = js_cf('brandingJson_', js_obj(['pwa' => isset($_GET['pwa']) && $_GET['pwa'] !== '']));
-    $page = file_get_contents(__DIR__ . '/views/Index_UI.html');
-    $inc = function ($m) { $f = __DIR__ . '/views/' . basename($m[1]) . '.html'; return is_file($f) ? file_get_contents($f) : ''; };
+    $page = js_read_view(__DIR__ . '/views/Index_UI.html.php');
+    $inc = function ($m) { return js_read_view(__DIR__ . '/views/' . basename($m[1]) . '.html.php'); };
     $page = preg_replace_callback('/<\?!= include_\(\'([A-Za-z_]+)\'\) \?>/', $inc, $page);
     $page = str_replace('<?!= brand ?>', is_string($brandJson) ? $brandJson : 'null', $page);
     $nom = htmlspecialchars(js_str($GLOBALS['PRODUIT_NOM_'] ?? 'Gestion'), ENT_QUOTES, 'UTF-8');
@@ -24,5 +24,5 @@ try {
 } catch (Throwable $e) {
     error_log('[horeca] ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
     http_response_code(500);
-    echo '<!doctype html><meta charset="utf-8"><p style="font:16px sans-serif;padding:2rem">Application indisponible. Vérifiez config.php et lancez install.php. (' . htmlspecialchars($e->getMessage()) . ')</p>';
+    echo '<!doctype html><meta charset="utf-8"><p style="font:16px sans-serif;padding:2rem">Application indisponible. Vérifiez config.php et lancez install.php.</p>';
 }

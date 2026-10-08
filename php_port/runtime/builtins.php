@@ -89,7 +89,7 @@ function js_install_builtins() {
     $GLOBALS['encodeURIComponent'] = nfn(function ($s = null) { return rawurlencode(js_str($s)); });
     $GLOBALS['decodeURIComponent'] = nfn(function ($s = null) { return rawurldecode(js_str($s)); });
     $GLOBALS['console'] = nobj(['error' => function (...$a) { error_log(implode(' ', array_map('js_str', $a))); }, 'log' => function (...$a) {}]);
-    $GLOBALS['Logger'] = nobj(['log' => function ($m = null) { $line = js_str($m); $GLOBALS['__LOG'][] = $line; @file_put_contents(APP_STORAGE . '/app.log', date('c') . ' ' . $line . "\n", FILE_APPEND); }]);
+    $GLOBALS['Logger'] = nobj(['log' => function ($m = null) { $line = js_str($m); $GLOBALS['__LOG'][] = $line; /* jamais écrit sur disque : il peut contenir un mot de passe temporaire */ }]);
     $GLOBALS['__LOG'] = [];
 
     // ── Apps Script : services réécrits ──
@@ -97,8 +97,8 @@ function js_install_builtins() {
     $GLOBALS['ScriptApp'] = nobj(['getService' => function () { return nobj(['getUrl' => function () { return defined('APP_URL') ? APP_URL : ''; }]); }]);
     $GLOBALS['LockService'] = nobj(['getScriptLock' => function () { return nobj(['waitLock' => function () {}, 'releaseLock' => function () {}]); }]);
     $GLOBALS['HtmlService'] = nobj(['createHtmlOutputFromFile' => function ($f = null) {
-        $p = APP_ROOT . '/views/' . basename(js_str($f)) . '.html';
-        return nobj(['getContent' => function () use ($p) { return is_file($p) ? file_get_contents($p) : ''; }]);
+        $p = APP_ROOT . '/views/' . basename(js_str($f)) . '.html.php';
+        return nobj(['getContent' => function () use ($p) { return js_read_view($p); }]);
     }]);
     $GLOBALS['PropertiesService'] = nobj(['getScriptProperties' => function () {
         return nobj(['getProperty' => function ($k = null) { return Store::propGet(js_str($k)); }, 'setProperty' => function ($k = null, $v = null) { Store::propSet(js_str($k), js_str($v)); }]);
@@ -166,3 +166,6 @@ function js_format_date($d, $tz, $fmt) {
     }
     return $out;
 }
+
+/** Les écrans sont stockés en .html.php précédés d'une ligne qui interrompt l'exécution : une lecture directe par URL ne renvoie rien. */
+function js_read_view($p) { if (!is_file($p)) return ''; $c = file_get_contents($p); return preg_replace('/^<\?php[^\n]*\?>\n/', '', $c, 1); }
