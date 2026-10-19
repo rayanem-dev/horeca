@@ -83,7 +83,7 @@
       wire(null);
     } else {
       body.innerHTML = '<h2 class="display text-lg mb-1">C\'est prêt</h2><p class="mb-3">L\'installation de base est faite. Vous pouvez à tout moment compléter ou modifier ces informations dans <b>Configuration</b>, ou relancer cet assistant depuis Administration.</p>' +
-        '<ul class="mb-3" style="list-style:disc;padding-left:1.2rem"><li>Pour tester avec des données d\'exemple : exécutez <code>demoData</code> dans Apps Script (effaçable avec <code>demoClear</code>).</li><li>Le manuel illustré et l\'aide sont dans « Aide et manuel ».</li></ul>' +
+        '<ul class="mb-3" style="list-style:disc;padding-left:1.2rem"><li>Pour tester avec des données d\'exemple : ouvrez la page install.php de votre serveur (la démonstration se charge et s\'efface depuis cette page).</li><li>Le manuel illustré et l\'aide sont dans « Aide et manuel ».</li></ul>' +
         '<div class="flex justify-between"><button class="btn" id="as-prev">Précédent</button><button class="btn btn-primary" id="as-end">Terminer et ouvrir le tableau de bord</button></div>';
       $s('as-prev').onclick = function () { n--; draw(); };
       $s('as-end').onclick = function (ev) { uiGuard(ev.target, async function () { await api('assistant.terminer'); APP.ctx.assistant = false; openModule('ACCUEIL'); }); };

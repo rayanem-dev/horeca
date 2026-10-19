@@ -161,7 +161,7 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
 
   // 13 — Technologie
   { const s = pres.addSlide(); s.background = { color: C.light }; title(s, 'Simple à déployer, sûre par conception');
-    await iconRow(s, [['FaCloud', 'Sans serveur à gérer', 'Fonctionne sur Google Workspace : aucun matériel, aucune installation.'], ['FaDatabase', 'Vos données restent chez vous', 'Une feuille de calcul que vous possédez, sauvegardée et restaurable.']], M, 1.8, 5.9, 1.55, C.green);
+    await iconRow(s, [['FaCloud', 'Sans serveur à gérer', 'Fonctionne dans le navigateur : aucun matériel à acheter, aucune installation.'], ['FaDatabase', 'Vos données restent chez vous', 'Une base de données qui vous appartient, sauvegardée et restaurable.']], M, 1.8, 5.9, 1.55, C.green);
     await iconRow(s, [['FaLock', 'Droits appliqués côté serveur', 'Mots de passe protégés, sessions limitées, un site ne voit jamais les autres.'], ['FaHistory', 'Traçabilité', 'Chaque action importante est enregistrée : qui, quand, quoi.']], 6.9, 1.8, 5.9, 1.55, C.dark);
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.1, w: W - 2 * M, h: 1.35, fill: { color: C.white }, rectRadius: 0.12, shadow: shadow() });
     s.addText('Aide intégrée et manuel illustré : chaque écran est expliqué pas à pas, par rôle, avec recherche.', { x: M + 0.35, y: 5.25, w: W - 2 * M - 0.7, h: 1.05, fontFace: B, fontSize: 18, color: C.dark, bold: true, valign: 'middle', margin: 0, isTextBox: true });

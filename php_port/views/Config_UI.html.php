@@ -474,7 +474,7 @@
   function santeHtml(x) {
     const ok = x.etat === 'BON', top = x.sheets.slice(0, 6);
     return '<div class="panel p-6 mb-4"><h2 class="display text-lg mb-1">Santé et optimisation de la base</h2>' +
-      '<p class="hint mb-3">Google Sheets accepte 10 millions de cellules par classeur et ralentit quand les onglets grossissent. L\'application ne lit chaque onglet qu\'une seule fois par requête ; l\'optimisation retire ce qui alourdit inutilement le classeur, sans toucher à vos données métier.</p>' +
+      '<p class="hint mb-3">Cette base MySQL supporte de très gros volumes. L\'application ne lit chaque table qu\'une seule fois par requête ; l\'optimisation purge le journal d\'audit ancien et défragmente les tables, sans toucher à vos données métier.</p>' +
       '<div class="flex flex-wrap items-center gap-3 mb-3"><span class="badge" style="' + (ok ? '' : 'background:#f6e7c8;color:#7a5410') + '">' + (ok ? 'Base en bonne santé' : 'À optimiser') + '</span>' +
       '<span>' + nbf(x.cellules) + ' cellules utilisées sur ' + nbf(x.limite) + ' (<b>' + x.pourcent.toLocaleString('fr-FR') + ' %</b>)</span><span class="hint">Journal d\'audit : ' + nbf(x.audit_lignes) + ' ligne(s)</span></div>' +
       '<div class="overflow-x-auto mb-4"><table class="tbl"><thead><tr><th>Onglet le plus volumineux</th><th class="text-right">Lignes</th><th class="text-right">Cellules</th><th class="text-right">Lignes / colonnes vides en excès</th></tr></thead><tbody>' +
@@ -490,7 +490,7 @@
       santeHtml(sante) +
       '<div class="panel p-6 mb-4">' +
         '<h2 class="display text-lg mb-1">Sauvegardes</h2>' +
-        '<p class="hint mb-4">Une sauvegarde duplique l\'intégralité du classeur dans le Drive du compte qui a déployé l\'application — la façon la plus fiable de tout récupérer en cas de problème.</p>' +
+        '<p class="hint mb-4">Une sauvegarde enregistre l\'intégralité de la base dans un fichier compressé du dossier storage/backups du serveur — la façon la plus fiable de tout récupérer en cas de problème.</p>' +
         '<button class="btn btn-primary" id="b-new">Créer une sauvegarde maintenant</button>' +
         '<div class="overflow-x-auto mt-4"><table class="tbl"><thead><tr><th>Nom</th><th>Date</th><th></th><th></th></tr></thead><tbody id="b-list"></tbody></table></div>' +
       '</div>' +
@@ -530,7 +530,7 @@
 
   function confirmReset() {
     const p = openModal({ title: 'Réinitialiser tout', wide: true,
-      body: '<div class="py-2" style="border:1px solid var(--danger);border-radius:.5rem;padding:.8rem 1rem;margin-bottom:1rem;background:color-mix(in srgb, var(--danger) 8%, transparent)"><b style="color:var(--danger)">Attention : action irréversible.</b><br>Tout sera effacé, y compris tous les utilisateurs, vos sites, votre catalogue, le nom et le logo de l\'entreprise. Vous serez déconnecté et il ne restera que le compte admin, avec un nouveau mot de passe temporaire. Une sauvegarde complète est créée avant (dans le Drive du compte qui a déployé l\'application), mais la restaurer ensuite est un travail manuel.</div>' +
+      body: '<div class="py-2" style="border:1px solid var(--danger);border-radius:.5rem;padding:.8rem 1rem;margin-bottom:1rem;background:color-mix(in srgb, var(--danger) 8%, transparent)"><b style="color:var(--danger)">Attention : action irréversible.</b><br>Tout sera effacé, y compris tous les utilisateurs, vos sites, votre catalogue, le nom et le logo de l\'entreprise. Vous serez déconnecté et il ne restera que le compte admin, avec un nouveau mot de passe temporaire. Une sauvegarde complète est créée avant (dans le dossier storage/backups du serveur), mais la restaurer ensuite est un travail manuel.</div>' +
         '<p class="mb-2">1. Votre mot de passe actuel :</p><input class="input mb-3" type="password" id="rst-pw" autocomplete="current-password">' +
         '<p class="mb-2">2. Tapez <b>REINITIALISER TOUT</b> pour confirmer :</p><input class="input" id="rst-confirm" autocomplete="off">',
       footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-danger" id="rst-go">Réinitialiser définitivement</button>' });

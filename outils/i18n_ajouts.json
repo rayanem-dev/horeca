@@ -1402,5 +1402,25 @@
  "Adresse copiée.": [
   "Address copied.",
   "تم نسخ العنوان."
+ ],
+ "Fonction réservée au propriétaire du script.": [
+  "Function reserved for the script owner.",
+  "هذه الوظيفة مخصصة لمالك السكربت."
+ ],
+ "Cette base MySQL supporte de très gros volumes. L'application ne lit chaque table qu'une seule fois par requête ; l'optimisation purge le journal d'audit ancien et défragmente les tables, sans toucher à vos données métier.": [
+  "This MySQL database handles very large volumes. The application reads each table only once per request; optimisation purges the old audit log and defragments the tables, without touching your business data.",
+  "قاعدة MySQL هذه تتحمل أحجامًا كبيرة جدًا. يقرأ التطبيق كل جدول مرة واحدة فقط لكل طلب؛ ويقوم التحسين بتنظيف سجل التدقيق القديم وإعادة تنظيم الجداول دون المساس ببياناتكم المهنية."
+ ],
+ "Une sauvegarde enregistre l'intégralité de la base dans un fichier compressé du dossier storage/backups du serveur — la façon la plus fiable de tout récupérer en cas de problème.": [
+  "A backup saves the entire database into a compressed file in the server's storage/backups folder — the most reliable way to recover everything in case of a problem.",
+  "تحفظ النسخة الاحتياطية قاعدة البيانات كاملة في ملف مضغوط داخل مجلد storage/backups على الخادم — وهي أضمن طريقة لاسترجاع كل شيء عند حدوث مشكل."
+ ],
+ "Tout sera effacé, y compris tous les utilisateurs, vos sites, votre catalogue, le nom et le logo de l'entreprise. Vous serez déconnecté et il ne restera que le compte admin, avec un nouveau mot de passe temporaire. Une sauvegarde complète est créée avant (dans le dossier storage/backups du serveur), mais la restaurer ensuite est un travail manuel.": [
+  "Everything will be erased, including all users, your sites, your catalogue, the company name and logo. You will be logged out and only the admin account will remain, with a new temporary password. A full backup is created first (in the server's storage/backups folder), but restoring it afterwards is a manual job.",
+  "سيتم مسح كل شيء، بما في ذلك جميع المستخدمين ومواقعكم والكتالوج واسم المؤسسة وشعارها. سيتم تسجيل خروجكم ولن يبقى سوى حساب المدير بكلمة سر مؤقتة جديدة. تُنشأ نسخة احتياطية كاملة قبل ذلك (في مجلد storage/backups على الخادم)، لكن استرجاعها بعد ذلك عمل يدوي."
+ ],
+ "Pour tester avec des données d'exemple : ouvrez la page install.php de votre serveur (la démonstration se charge et s'efface depuis cette page).": [
+  "To try with sample data: open the install.php page of your server (the demonstration is loaded and erased from that page).",
+  "للتجربة ببيانات نموذجية: افتحوا صفحة install.php على الخادم (تُحمَّل البيانات التجريبية وتُمسح من تلك الصفحة)."
  ]
 }

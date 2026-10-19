@@ -259,6 +259,18 @@ function makeGen(allFnNames) {
   };
 }
 
+// Textes propres à l'hébergement : la version PHP parle de MySQL et du dossier de sauvegardes, pas de Google Sheets / Drive.
+const VIEW_TEXT = {
+  'Config_UI.html': [
+    ["Google Sheets accepte 10 millions de cellules par classeur et ralentit quand les onglets grossissent. L\\'application ne lit chaque onglet qu\\'une seule fois par requête ; l\\'optimisation retire ce qui alourdit inutilement le classeur, sans toucher à vos données métier.", "Cette base MySQL supporte de très gros volumes. L\\'application ne lit chaque table qu\\'une seule fois par requête ; l\\'optimisation purge le journal d\\'audit ancien et défragmente les tables, sans toucher à vos données métier."],
+    ["Une sauvegarde duplique l\\'intégralité du classeur dans le Drive du compte qui a déployé l\\'application — la façon la plus fiable de tout récupérer en cas de problème.", "Une sauvegarde enregistre l\\'intégralité de la base dans un fichier compressé du dossier storage/backups du serveur — la façon la plus fiable de tout récupérer en cas de problème."],
+    ["(dans le Drive du compte qui a déployé l\\'application)", "(dans le dossier storage/backups du serveur)"]
+  ],
+  'Assistant_UI.html': [
+    ["Pour tester avec des données d\\'exemple : exécutez <code>demoData</code> dans Apps Script (effaçable avec <code>demoClear</code>).", "Pour tester avec des données d\\'exemple : ouvrez la page install.php de votre serveur (la démonstration se charge et s\\'efface depuis cette page)."]
+  ]
+};
+function viewText(f, src) { (VIEW_TEXT[f] || []).forEach(([a, b]) => { if (src.indexOf(a) < 0) throw new Error('texte de vue introuvable : ' + f + ' : ' + a.slice(0, 40)); src = src.split(a).join(b); }); return src; }
 // ───────── Programme principal ─────────
 function main() {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
@@ -279,7 +291,7 @@ function main() {
   const VIEWS = path.join(ROOT, 'php_port', 'views'); fs.mkdirSync(VIEWS, { recursive: true });
   fs.readdirSync(VIEWS).forEach(f => fs.rmSync(path.join(VIEWS, f), { recursive: true, force: true }));
   fs.mkdirSync(VIEWS, { recursive: true });
-  fs.readdirSync(ROOT).filter(f => /_UI\.html$/.test(f)).forEach(f => fs.writeFileSync(path.join(VIEWS, f + '.php'), '<?php http_response_code(404); exit; ?>\n' + fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  fs.readdirSync(ROOT).filter(f => /_UI\.html$/.test(f)).forEach(f => fs.writeFileSync(path.join(VIEWS, f + '.php'), '<?php http_response_code(404); exit; ?>\n' + viewText(f, fs.readFileSync(path.join(ROOT, f), 'utf8'))));
   console.log('PHP généré : ' + order.length + ' fichiers dans php_port/generated');
 }
 function analyzeProgram(ast, progScope) {
