@@ -33,6 +33,8 @@
       </div>
       <p id="lg-error" class="text-sm min-h-[1.5rem] mb-2" style="color:var(--danger)" role="alert"></p>
       <button id="lg-submit" class="btn btn-primary w-full" type="submit">Se connecter</button>
+      <button id="lg-demo" class="btn w-full mt-3 hidden" type="button">Démonstration en un clic</button>
+      <p id="lg-demo-note" class="text-xs mt-2 hidden" style="color:var(--muted)">Données fictives, remises à zéro chaque nuit. Identifiant : demo · mot de passe : demo</p>
     </form>
 
     <!-- Étape 2 : changement obligatoire du mot de passe temporaire -->
@@ -63,6 +65,9 @@
     ['lg-logo', 'lg-logo-m'].forEach(function (id) { const im = $l(id); if (B.logo) { im.src = B.logo; im.alt = 'Logo ' + nom; } else im.parentNode.classList.add('hidden'); });
     $l('lg-copy').textContent = B.copyright || ''; $l('lg-product').textContent = B.produit || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
   })();
+
+  if ((window.BRAND || {}).demo) { $l('lg-demo').classList.remove('hidden'); $l('lg-demo-note').classList.remove('hidden'); }
+  $l('lg-demo').addEventListener('click', function () { $l('lg-login').value = 'demo'; $l('lg-pw').value = 'demo'; $l('login-form').requestSubmit ? $l('login-form').requestSubmit() : $l('lg-submit').click(); });
 
   $l('login-form').addEventListener('submit', async function (ev) {
     ev.preventDefault();

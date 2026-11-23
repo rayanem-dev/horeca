@@ -122,6 +122,11 @@ function demoData() {
   ins('Mouvements_Stock', { mvt_id: D + 'M-P1', date: hier, lieu_type: 'SITE', site_id: D + 'S1', produit_id: pp.produit_id, type_mvt: 'SORTIE_CONSO', quantite: -pq, prix_unitaire: pu(pp), montant: -round2_(pq * pu(pp)), repas_type: '', doc_type: 'PERTE', doc_id: D + 'PT1' });
   const pcost = Pertes_.coutPortion_(D + 'R1', Stock_.positions(), (function () { const m = {}; prods.forEach(function (x) { m[x.produit_id] = x; }); return m; })()) || 0;
   ins('Pertes', { perte_id: D + 'PT2', date: hier, site_id: D + 'S1', produit_id: '', recette_id: D + 'R1', quantite: 12, motif: 'NON_SERVI', commentaire: 'Effectif du jour inférieur au prévu', pu: pcost, montant: round2_(12 * pcost), saisi_par: D + 'U6', created_at: now_() });
+  // Compte de démonstration en un clic : identifiant « demo », mot de passe « demo », droits complets (Gérant). À n'utiliser que sur une instance de démonstration.
+  const sd = Utilities.getUuid();
+  ins('Users', { user_id: D + 'UADM', login: 'demo', nom: 'Démo', prenom: 'Gérant', email: '', role: 'ADMIN', password_hash: Auth_.hash_('demo', sd), salt: sd, actif: true, must_change_pw: false, last_login: '', created_at: now_(), created_by: 'demo' });
+  if (!Db_.update('Parametres', 'cle', 'DEMO_ONECLICK', { valeur: '1' })) Db_.insert('Parametres', { cle: 'DEMO_ONECLICK', valeur: '1', type: 'text', groupe: 'Démonstration', libelle: 'Bouton « Démonstration en un clic » sur la page de connexion (1 = oui)' });
+  try { if (!Db_.all('Entreprise')[0]) Db_.insert('Entreprise', { raison_sociale: 'Société Démo' }); } catch (e) { /* onglet absent */ }
   ins('Rapports_Jour', { rj_id: D + 'RJ1', site_id: D + 'S1', date: hier, statut: 'TRANSMIS', personnel_absent: 2, absents_detail: '2 agents de service', commentaire: 'Journée normale', actions: 'Seuil de stock à réviser', redige_nom: 'Claire Martin', redige_poste: 'Responsable de base', transmis_par: D + 'U4', date_transmission: now_(),
     snapshot_json: JSON.stringify(RapportJour_.auto_(D + 'S1', hier)), created_at: now_(), updated_at: now_() });
   try { demoParcours_(); } catch (e) { Logger.log('Parcours de démonstration interrompu : ' + e.message); }
@@ -158,5 +163,24 @@ function demoClear() {
     });
     total += nouveau; if (!nouveau) break;
   }
+  try { Db_.replace('Parametres', function (o) { return o.cle === 'DEMO_ONECLICK'; }, []); } catch (e) { /* absent */ }
   Logger.log('Démonstration effacée : ' + total + ' ligne(s). Vos sites, comptes, catalogue et paramètres réels n\'ont pas été touchés.');
+}
+
+// ─────────────── Démonstration en un clic : remise à zéro chaque nuit ───────────────
+// Fonction de déclencheur (nom terminé par « _ » : non appelable par un visiteur). Efface puis recrée la démonstration, dates relatives à aujourd'hui.
+// Ne fait rien si le repère DEMO_ONECLICK est absent : jamais sur une installation réelle.
+let DEMO_AUTO_ = false;
+function demoNuit_() {
+  if (!Db_.find('Parametres', function (x) { return x.cle === 'DEMO_ONECLICK' && String(x.valeur) === '1'; })) return;
+  DEMO_AUTO_ = true;
+  try { demoClear(); demoData(); } finally { DEMO_AUTO_ = false; }
+}
+// À lancer UNE fois par le propriétaire, sur l'instance de démonstration : crée la démonstration et programme la remise à zéro de 3 h – 4 h.
+function installerDemoUnClic() {
+  ownerOnly_();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'demoNuit_') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('demoNuit_').timeBased().everyDays(1).atHour(3).create();
+  demoData();
+  Logger.log('Démonstration en un clic prête : identifiant demo / mot de passe demo. Remise à zéro chaque nuit vers 3 h.');
 }

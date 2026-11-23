@@ -36,6 +36,7 @@ class UserError_ extends Error {}
 // Les fonctions publiques (sans « _ » final) sont appelables par n'importe quel visiteur depuis la page web (google.script.run) :
 // setup, démonstration et migrations sont donc réservées au propriétaire du script, qui les lance depuis l'éditeur Apps Script.
 function ownerOnly_() {
+  if (typeof DEMO_AUTO_ !== 'undefined' && DEMO_AUTO_) return; // remise à zéro nocturne de la démonstration (déclencheur du propriétaire)
   let a = '', e = '';
   try { a = Session.getActiveUser().getEmail(); e = Session.getEffectiveUser().getEmail(); } catch (x) { /* visiteur anonyme */ }
   if (!a || a !== e) throw new Error('Fonction réservée au propriétaire du script.');
@@ -82,8 +83,10 @@ function branding_() {
   let logo = ''; try { logo = Auth_.logo_(ent); } catch (e) {}
   let theme = THEME_DEFAUT_; try { theme = theme_(); } catch (e) {}
   let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
-  return { produit: PRODUIT_NOM_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme };
+  return { produit: PRODUIT_NOM_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme, demo: demoOn_() };
 }
+// Bouton « Démonstration en un clic » : seulement sur l'instance où le propriétaire a lancé installerDemoUnClic()
+function demoOn_() { try { return String(param_('DEMO_ONECLICK', '')) === '1'; } catch (e) { return false; } }
 function brandingJson_(extra) {
   return JSON.stringify(Object.assign(branding_(), extra || {})).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }

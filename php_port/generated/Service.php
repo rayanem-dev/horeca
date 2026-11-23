@@ -19,6 +19,9 @@ js_call($d, 'setDate', js_add(js_call($d, 'getDate'), js_cf('Number', (js_truthy
 return js_call($GLOBALS['Utilities'], 'formatDate', $d, js_call($GLOBALS['Session'], 'getScriptTimeZone'), 'yyyy-MM-dd');
 });
 $GLOBALS['ownerOnly_'] = new JsFn(function($__this) {
+if ((!js_seq(js_typeof_g('DEMO_AUTO_'), 'undefined') && js_truthy($GLOBALS['DEMO_AUTO_']))) {
+return null;
+}
 $a = '';
 $e = '';
 try {
@@ -120,7 +123,15 @@ try {
 $e = js_err($__ex);
 
 }
-return js_obj(['produit' => $GLOBALS['PRODUIT_NOM_'], 'copyright' => js_cf('copyright_'), 'url' => $url, 'nom' => (js_truthy($__t1 = js_get($ent, 'raison_sociale')) ? $__t1 : ''), 'logo' => (js_truthy($__t2 = $logo) ? $__t2 : $GLOBALS['LOGO_DEFAUT_']), 'theme' => $theme]);
+return js_obj(['produit' => $GLOBALS['PRODUIT_NOM_'], 'copyright' => js_cf('copyright_'), 'url' => $url, 'nom' => (js_truthy($__t1 = js_get($ent, 'raison_sociale')) ? $__t1 : ''), 'logo' => (js_truthy($__t2 = $logo) ? $__t2 : $GLOBALS['LOGO_DEFAUT_']), 'theme' => $theme, 'demo' => js_cf('demoOn_')]);
+});
+$GLOBALS['demoOn_'] = new JsFn(function($__this) {
+try {
+return js_seq(js_cf('String', js_cf('param_', 'DEMO_ONECLICK', '')), '1');
+} catch (\Throwable $__ex) {
+$e = js_err($__ex);
+return false;
+}
 });
 $GLOBALS['brandingJson_'] = new JsFn(function($__this, $extra = null) {
 return js_call(js_call(js_call(js_call($GLOBALS['JSON'], 'stringify', js_call($GLOBALS['Object'], 'assign', js_cf('branding_'), (js_truthy($__t0 = $extra) ? $__t0 : js_obj([])))), 'replace', js_regex('<', 'g'), '\\u003c'), 'replace', js_regex('\\u2028', 'g'), '\\u2028'), 'replace', js_regex('\\u2029', 'g'), '\\u2029');

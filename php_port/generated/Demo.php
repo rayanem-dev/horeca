@@ -145,6 +145,19 @@ js_set($m, js_get($x, 'produit_id'), $x);
 return $m;
 })))) ? $__t0 : 0);
 js_callf($ins, 'Pertes', js_obj(['perte_id' => js_add($D, 'PT2'), 'date' => $hier, 'site_id' => js_add($D, 'S1'), 'produit_id' => '', 'recette_id' => js_add($D, 'R1'), 'quantite' => 12, 'motif' => 'NON_SERVI', 'commentaire' => 'Effectif du jour inférieur au prévu', 'pu' => $pcost, 'montant' => js_cf('round2_', js_mul(12, $pcost)), 'saisi_par' => js_add($D, 'U6'), 'created_at' => js_cf('now_')]));
+$sd = js_call($GLOBALS['Utilities'], 'getUuid');
+js_callf($ins, 'Users', js_obj(['user_id' => js_add($D, 'UADM'), 'login' => 'demo', 'nom' => 'Démo', 'prenom' => 'Gérant', 'email' => '', 'role' => 'ADMIN', 'password_hash' => js_call($GLOBALS['Auth_'], 'hash_', 'demo', $sd), 'salt' => $sd, 'actif' => true, 'must_change_pw' => false, 'last_login' => '', 'created_at' => js_cf('now_'), 'created_by' => 'demo']));
+if (!js_truthy(js_call($GLOBALS['Db_'], 'update', 'Parametres', 'cle', 'DEMO_ONECLICK', js_obj(['valeur' => '1'])))) {
+js_call($GLOBALS['Db_'], 'insert', 'Parametres', js_obj(['cle' => 'DEMO_ONECLICK', 'valeur' => '1', 'type' => 'text', 'groupe' => 'Démonstration', 'libelle' => 'Bouton « Démonstration en un clic » sur la page de connexion (1 = oui)']));
+}
+try {
+if (!js_truthy(js_get(js_call($GLOBALS['Db_'], 'all', 'Entreprise'), 0))) {
+js_call($GLOBALS['Db_'], 'insert', 'Entreprise', js_obj(['raison_sociale' => 'Société Démo']));
+}
+} catch (\Throwable $__ex) {
+$e = js_err($__ex);
+
+}
 js_callf($ins, 'Rapports_Jour', js_obj(['rj_id' => js_add($D, 'RJ1'), 'site_id' => js_add($D, 'S1'), 'date' => $hier, 'statut' => 'TRANSMIS', 'personnel_absent' => 2, 'absents_detail' => '2 agents de service', 'commentaire' => 'Journée normale', 'actions' => 'Seuil de stock à réviser', 'redige_nom' => 'Claire Martin', 'redige_poste' => 'Responsable de base', 'transmis_par' => js_add($D, 'U4'), 'date_transmission' => js_cf('now_'), 'snapshot_json' => js_call($GLOBALS['JSON'], 'stringify', js_call($GLOBALS['RapportJour_'], 'auto_', js_add($D, 'S1'), $hier)), 'created_at' => js_cf('now_'), 'updated_at' => js_cf('now_')]));
 try {
 js_cf('demoParcours_');
@@ -213,10 +226,44 @@ if (!js_truthy($nouveau)) {
 break;
 }
 }
+try {
+js_call($GLOBALS['Db_'], 'replace', 'Parametres', new JsFn(function($__this, $o = null) {
+return js_seq(js_get($o, 'cle'), 'DEMO_ONECLICK');
+}), js_arr([]));
+} catch (\Throwable $__ex) {
+$e = js_err($__ex);
+
+}
 js_call($GLOBALS['Logger'], 'log', js_add(js_add('Démonstration effacée : ', $total), ' ligne(s). Vos sites, comptes, catalogue et paramètres réels n\'ont pas été touchés.'));
+});
+$GLOBALS['demoNuit_'] = new JsFn(function($__this) {
+if (!js_truthy(js_call($GLOBALS['Db_'], 'find', 'Parametres', new JsFn(function($__this, $x = null) {
+return (js_truthy($__t0 = js_seq(js_get($x, 'cle'), 'DEMO_ONECLICK')) ? js_seq(js_cf('String', js_get($x, 'valeur')), '1') : $__t0);
+})))) {
+return null;
+}
+($GLOBALS['DEMO_AUTO_'] = true);
+try {
+js_cf('demoClear');
+js_cf('demoData');
+} finally {
+($GLOBALS['DEMO_AUTO_'] = false);
+}
+});
+$GLOBALS['installerDemoUnClic'] = new JsFn(function($__this) {
+js_cf('ownerOnly_');
+js_call(js_call($GLOBALS['ScriptApp'], 'getProjectTriggers'), 'forEach', new JsFn(function($__this, $t = null) {
+if (js_seq(js_call($t, 'getHandlerFunction'), 'demoNuit_')) {
+js_call($GLOBALS['ScriptApp'], 'deleteTrigger', $t);
+}
+}));
+js_call(js_call(js_call(js_call(js_call($GLOBALS['ScriptApp'], 'newTrigger', 'demoNuit_'), 'timeBased'), 'everyDays', 1), 'atHour', 3), 'create');
+js_cf('demoData');
+js_call($GLOBALS['Logger'], 'log', 'Démonstration en un clic prête : identifiant demo / mot de passe demo. Remise à zéro chaque nuit vers 3 h.');
 });
 }, 'run' => function () {
 $GLOBALS['DEMO_PW_'] = 'Demo@2026';
 $GLOBALS['DEMO_CATALOGUE_'] = js_arr([js_arr(['VP-001', 'Poulet entier', 'VP', 'KG', 650]), js_arr(['VP-002', 'Bœuf haché', 'VP', 'KG', 1100]), js_arr(['VP-003', 'Filet de poisson blanc', 'VP', 'KG', 1400]), js_arr(['VP-004', 'Escalope de dinde', 'VP', 'KG', 950]), js_arr(['VP-005', 'Saucisse', 'VP', 'KG', 800]), js_arr(['AG-001', 'Riz long', 'AG', 'KG', 160]), js_arr(['AG-002', 'Pâtes', 'AG', 'KG', 140]), js_arr(['AG-003', 'Farine', 'AG', 'KG', 90]), js_arr(['AG-004', 'Huile de tournesol', 'AG', 'L', 240]), js_arr(['AG-005', 'Sucre', 'AG', 'KG', 110]), js_arr(['AG-006', 'Sel fin', 'AG', 'KG', 50]), js_arr(['AG-007', 'Lentilles', 'AG', 'KG', 220]), js_arr(['AG-008', 'Pois chiches', 'AG', 'KG', 250]), js_arr(['AG-009', 'Concentré de tomate', 'AG', 'BTE', 180]), js_arr(['AG-010', 'Semoule', 'AG', 'KG', 130]), js_arr(['AG-011', 'Café', 'AG', 'KG', 1200]), js_arr(['AG-012', 'Thé', 'AG', 'BTE', 320]), js_arr(['FL-001', 'Pommes de terre', 'FL', 'KG', 80]), js_arr(['FL-002', 'Carottes', 'FL', 'KG', 90]), js_arr(['FL-003', 'Oignons', 'FL', 'KG', 80]), js_arr(['FL-004', 'Tomates', 'FL', 'KG', 180]), js_arr(['FL-005', 'Courgettes', 'FL', 'KG', 170]), js_arr(['FL-006', 'Salade verte', 'FL', 'U', 90]), js_arr(['FL-007', 'Pommes', 'FL', 'KG', 190]), js_arr(['FL-008', 'Bananes', 'FL', 'KG', 170]), js_arr(['FL-009', 'Oranges', 'FL', 'KG', 160]), js_arr(['FL-010', 'Poivrons', 'FL', 'KG', 260]), js_arr(['FL-011', 'Ail', 'FL', 'KG', 600]), js_arr(['FL-012', 'Persil', 'FL', 'BOT', 70]), js_arr(['BOF-001', 'Lait', 'BOF', 'L', 100]), js_arr(['BOF-002', 'Œufs', 'BOF', 'U', 25]), js_arr(['BOF-003', 'Beurre', 'BOF', 'KG', 850]), js_arr(['BOF-004', 'Yaourt nature', 'BOF', 'U', 35]), js_arr(['BOF-005', 'Fromage râpé', 'BOF', 'KG', 900]), js_arr(['BOF-006', 'Crème fraîche', 'BOF', 'L', 400]), js_arr(['BOI-001', 'Eau minérale 1,5 L', 'BOI', 'BTL', 40]), js_arr(['BOI-002', 'Eau minérale 0,5 L', 'BOI', 'BTL', 25]), js_arr(['BOI-003', 'Jus d\'orange', 'BOI', 'L', 190]), js_arr(['BOI-004', 'Boisson gazeuse', 'BOI', 'BTL', 80]), js_arr(['PDE-001', 'Liquide vaisselle', 'PDE', 'BID', 500]), js_arr(['PDE-002', 'Désinfectant sols', 'PDE', 'BID', 900]), js_arr(['PDE-003', 'Sacs poubelle', 'PDE', 'ROU', 300]), js_arr(['PDE-004', 'Gants jetables', 'PDE', 'BTE', 450]), js_arr(['PDE-005', 'Papier essuie-tout', 'PDE', 'ROU', 220]), js_arr(['PDE-006', 'Éponges', 'PDE', 'PQT', 200])]);
 $GLOBALS['DEMO_LIENS_'] = js_obj(['Achats_Lignes' => js_arr(['achat_id']), 'Reglements' => js_arr(['achat_id']), 'Commandes_Lignes' => js_arr(['commande_id']), 'Demandes_Achat' => js_arr(['commande_id']), 'Demandes_Achat_Lignes' => js_arr(['demande_id']), 'Livraisons' => js_arr(['commande_id']), 'Livraisons_Lignes' => js_arr(['bl_id']), 'Receptions' => js_arr(['bl_id']), 'Receptions_Lignes' => js_arr(['reception_id']), 'Bons_Anomalies' => js_arr(['reception_id']), 'Bons_Anomalies_Lignes' => js_arr(['bon_id']), 'Inventaires_Lignes' => js_arr(['inventaire_id']), 'Cessions_Lignes' => js_arr(['cession_id']), 'Menus_Lignes' => js_arr(['menu_id']), 'Menus_Plats' => js_arr(['menu_id']), 'Att_Client_Lignes' => js_arr(['attc_id']), 'Recettes_Lignes' => js_arr(['recette_id']), 'Incidents_Actions' => js_arr(['inc_id']), 'Caisse_Depenses' => js_arr(['caisse_id']), 'Bons_Commande_Lignes' => js_arr(['bc_id']), 'Bons_Commande_Sources' => js_arr(['bc_id', 'demande_id']), 'Bons_Commande_Receptions' => js_arr(['bc_id', 'achat_id']), 'Signatures' => js_arr(['doc_id']), 'Mouvements_Stock' => js_arr(['doc_id']), 'Audit_Log' => js_arr(['entite_id'])]);
+$GLOBALS['DEMO_AUTO_'] = false;
 }];

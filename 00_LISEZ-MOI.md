@@ -401,3 +401,9 @@ plutôt qu'au coût moyen actuel.
 - Remplacements propres à PHP : couche de données MySQL (`php_port/runtime/store.php`, une table par ancien onglet, nombres et booléens retrouvés à la lecture comme dans Sheets), services Google réécrits (`builtins.php` : propriétés, cache de sessions, fichiers, formatage de dates, HMAC), sauvegardes en fichiers JSON compressés (`php_port/patches/Bdd.js`), tri identique à celui de V8 (TimSort) pour garder le même ordre qu'avec Google.
 - Installation : `php_port/LISEZ-MOI.md` (config.php, install.php, clé d'installation).
 - **Vérifications réalisées** (base MariaDB réelle) : démonstration complète de 97 étapes sans erreur ; 363 réponses de l'application (5 rôles, toutes les actions de lecture et tous les écrans) **identiques** à celles de la version Google ; 60 écrans ouverts dans un vrai navigateur sans erreur ; sauvegarde, restauration, vidage, optimisation, réinitialisation et logo vérifiés ; installation à blanc depuis le zip. Scripts : `php_port/tests/`.
+
+## v23 — Démonstration en un clic
+- Instance de démonstration (Apps Script) : lancer **une fois** `installerDemoUnClic()` dans l'éditeur. Cela charge les données fictives, crée le compte `demo` / `demo` (droits Gérant), affiche le bouton « Démonstration en un clic » sur la page de connexion et programme la remise à zéro chaque nuit vers 3 h (`demoNuit_`).
+- Sans ce lancement, rien ne change : pas de compte `demo`, pas de bouton. `demoClear()` retire aussi le compte et le bouton.
+- Version PHP / MySQL : tâche cron `demo_reset.php` (voir `php_port/LISEZ-MOI.md`).
+- À ne pas faire sur l'installation d'un vrai client (le compte `demo` / `demo` est public par nature).

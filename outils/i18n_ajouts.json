@@ -1422,5 +1422,13 @@
  "Pour tester avec des données d'exemple : ouvrez la page install.php de votre serveur (la démonstration se charge et s'efface depuis cette page).": [
   "To try with sample data: open the install.php page of your server (the demonstration is loaded and erased from that page).",
   "للتجربة ببيانات نموذجية: افتحوا صفحة install.php على الخادم (تُحمَّل البيانات التجريبية وتُمسح من تلك الصفحة)."
+ ],
+ "Démonstration en un clic": [
+  "One-click demo",
+  "تجربة بنقرة واحدة"
+ ],
+ "Données fictives, remises à zéro chaque nuit. Identifiant : demo · mot de passe : demo": [
+  "Fictional data, reset every night. Login: demo · password: demo",
+  "بيانات وهمية تُعاد تهيئتها كل ليلة. المعرّف: demo · كلمة المرور: demo"
  ]
 }

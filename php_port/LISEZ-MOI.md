@@ -42,3 +42,7 @@ mais hébergée sur **un hébergement web classique (PHP + MySQL)** : aucun comp
 | `storage/` | sauvegardes et journal (non public) |
 
 Support : Rayane Redha Madani — Rayane M. — 0670779792 — rayanem@gmail.com
+
+## Démonstration en un clic (instance de démonstration uniquement)
+Chargez la démonstration depuis `install.php`, puis planifiez chaque nuit : `0 3 * * * php /chemin/vers/gestion/demo_reset.php`.
+La page de connexion affiche alors le bouton « Démonstration en un clic » (identifiant `demo`, mot de passe `demo`, droits Gérant, données fictives). Ne jamais le faire sur une installation réelle.
