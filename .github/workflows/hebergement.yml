@@ -29,6 +29,12 @@ jobs:
           [ -n "$DB_NAME" ] || { echo "::error::Secrets DB_* absents"; exit 1; }
           [ "${#INSTALL_KEY}" -ge 12 ] || { echo "::error::INSTALL_KEY : 12 caractères minimum"; exit 1; }
       - uses: actions/checkout@v4
+      - name: Normaliser le dossier de destination (barre finale obligatoire)
+        env:
+          FTP_DIR: ${{ vars.FTP_DIR }}
+        run: |
+          d="${FTP_DIR%/}/"
+          echo "SERVER_DIR=$d" >> "$GITHUB_ENV"
       - name: Préparer le site
         env:
           DB_HOST: ${{ secrets.DB_HOST }}
@@ -59,7 +65,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./_site/
-          server-dir: ${{ vars.FTP_DIR }}
+          server-dir: ${{ env.SERVER_DIR }}
           exclude: |
             **/storage/backups/**
             **/storage/installed.lock
