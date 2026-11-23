@@ -1,0 +1,79 @@
+name: Publier sur horeca.jawladev.com (FTPS)
+# Publie la version PHP / MySQL à chaque push sur main.
+# Réglages GitHub → Settings → Secrets and variables → Actions :
+#   Secrets   : FTP_USERNAME, FTP_PASSWORD, DB_HOST, DB_NAME, DB_USER, DB_PASS, INSTALL_KEY (12 caractères minimum)
+#   Variables : FTP_DIR (OBLIGATOIRE, ex. « horeca.jawladev.com/ » : jamais de valeur par défaut), DEMO_INSTANCE (1 = instance de démonstration)
+on:
+  push:
+    branches: [main]
+    paths: ['php_port/**', '.github/workflows/hebergement.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ftp-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier les réglages
+        env:
+          FTP_DIR: ${{ vars.FTP_DIR }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+        run: |
+          [ -n "$FTP_DIR" ] || { echo "::error::Variable FTP_DIR vide : indiquer le dossier du sous-domaine"; exit 1; }
+          [ -n "$FTP_USERNAME" ] || { echo "::error::Secret FTP_USERNAME absent"; exit 1; }
+          [ -n "$DB_NAME" ] || { echo "::error::Secrets DB_* absents"; exit 1; }
+          [ "${#INSTALL_KEY}" -ge 12 ] || { echo "::error::INSTALL_KEY : 12 caractères minimum"; exit 1; }
+      - uses: actions/checkout@v4
+      - name: Préparer le site
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+          DEMO_INSTANCE: ${{ vars.DEMO_INSTANCE }}
+        run: |
+          mkdir _site
+          cp -r php_port/. _site/
+          rm -rf _site/tests _site/patches _site/LISEZ-MOI.md _site/config.php.sample _site/storage/*.log
+          find _site -name .gitkeep -delete
+          php -r '
+            $q = fn($v) => var_export((string)getenv($v), true);
+            $c = "<?php\ndefine(\"DB_HOST\", ".$q("DB_HOST").");\ndefine(\"DB_PORT\", 3306);\ndefine(\"DB_NAME\", ".$q("DB_NAME").");\ndefine(\"DB_USER\", ".$q("DB_USER").");\ndefine(\"DB_PASS\", ".$q("DB_PASS").");\ndefine(\"DB_PREFIX\", \"\");\ndefine(\"APP_TZ\", \"Africa/Algiers\");\ndefine(\"APP_URL\", \"https://horeca.jawladev.com/\");\ndefine(\"INSTALL_KEY\", ".$q("INSTALL_KEY").");\n";
+            if (getenv("DEMO_INSTANCE") === "1") $c .= "define(\"DEMO_INSTANCE\", true);\n";
+            file_put_contents("_site/config.php", $c);'
+          php -l _site/config.php
+          if [ "$DEMO_INSTANCE" != "1" ]; then rm -f _site/demo_reset.php; fi
+          VERSION=$(php -r 'echo json_decode(file_get_contents("_site/version.json"))->version;')
+          echo "Version publiée : $VERSION"
+      - name: Envoyer sur l'hébergement
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ftps2.fi.cloudlogin.co
+          protocol: ftps
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./_site/
+          server-dir: ${{ vars.FTP_DIR }}
+          exclude: |
+            **/storage/backups/**
+            **/storage/installed.lock
+            **/storage/app.log
+      - name: Installer / remettre la démonstration à zéro (instance de démo)
+        if: ${{ vars.DEMO_INSTANCE == '1' }}
+        env:
+          INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+        run: |
+          sleep 5
+          curl -sS --fail --max-time 900 --data-urlencode "key=$INSTALL_KEY" https://horeca.jawladev.com/demo_reset.php
+      - name: Vérifier la publication
+        run: |
+          sleep 3
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://horeca.jawladev.com/); echo "Accueil : $code"
+          curl -sS https://horeca.jawladev.com/version.json; echo
+          [ "$code" = "200" ]

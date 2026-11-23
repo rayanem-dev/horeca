@@ -18,7 +18,7 @@ try {
         . '.then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})})'
         . '.then(function(x){if(x.j&&x.j.__error){ko&&ko({message:x.j.__error})}else{ok&&ok(x.j)}})'
         . '.catch(function(e){ko&&ko({message:"Erreur réseau"})})}}})})()}};</script>';
-    $page = preg_replace('/<head>/', '<head>' . $shim, $page, 1);
+    $page = preg_replace('/<head>/', '<head><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">' . $shim, $page, 1);
     if (function_exists('ob_gzhandler')) ob_start('ob_gzhandler');
     echo $page;
 } catch (Throwable $e) {

@@ -23,3 +23,10 @@ Répondre et écrire les commits en français.
 - Supprimer toute copie de données réelles (clients, sites, prix) ; la démo utilise une société fictive (« Société Démo ») avec identifiant `demo` / `demo`, remise à zéro nocturne.
 - Kit commercial existant (`manuel/kit_commercial/`, présentations, vidéo) : à refaire avec l'adresse `https://horeca.jawladev.com/` et à compléter (FR / AR / EN). Supprimer `Emails_de_presentation.md` des textes contenant un nom de client réel.
 - Parcours de test complet de tous les rôles (gérant, DOP, coordinateur, acheteur, DAF, responsable de base, chef de cuisine, magasinier), puis annoncer « prête pour la vitrine ».
+
+## Règles permanentes (décidées par le propriétaire, novembre 2026)
+- **Tout automatique, sans demander** : exécuter les étapes (corrections, tests, commits, push direct sur `main`, workflows) sans poser de questions de confirmation ; ne s'arrêter que pour ce qui exige une action du propriétaire (secrets GitHub, DNS, hébergeur), et le dire clairement et en peu de mots.
+- **Dorénavant, seule la version PHP / MySQL est développée** (pour toutes les applications, sauf Dashboard-Infra-v2 qui reste tel quel). Les fichiers `.gs` restent la source : la version PHP est générée par `NODE_PATH=/tmp/tp/node_modules node outils/php_transpile.cjs` (installer `acorn` dans `/tmp/tp` si absent). Ne plus ajouter d'étapes de déploiement Apps Script.
+- **Publication** : `.github/workflows/hebergement.yml` publie `php_port/` par FTPS sur `https://horeca.jawladev.com/` à chaque push sur `main`. Secrets : `FTP_USERNAME`, `FTP_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `INSTALL_KEY` (≥ 12 caractères). Variables : `FTP_DIR` (obligatoire, sans valeur par défaut), `DEMO_INSTANCE=1`.
+- **Démonstration** : `demo` / `demo` ; `php_port/demo_reset.php` installe puis remet à zéro les données fictives ; appelé après chaque publication et chaque nuit par `.github/workflows/demo-nuit.yml`.
+- **Version** : `php_port/version.json` (même numéro que `00_LISEZ-MOI.md`) ; le mettre à jour à chaque livraison.

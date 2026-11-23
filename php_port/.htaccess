@@ -13,3 +13,24 @@ DirectoryIndex index.php
     Deny from all
   </IfModule>
 </FilesMatch>
+# Fichiers lus par la vitrine https://jawladev.com et par le navigateur (installation de l'application)
+<FilesMatch "^(version|manifest)\.json$">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Allow from all
+  </IfModule>
+</FilesMatch>
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.php|version\.json|manifest\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "^(version\.json|icon-512\.png)$">
+    Header set Access-Control-Allow-Origin "https://jawladev.com"
+  </FilesMatch>
+</IfModule>
+# HTTPS obligatoire
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

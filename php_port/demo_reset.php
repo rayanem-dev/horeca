@@ -1,11 +1,25 @@
 <?php
-// Remise à zéro de la démonstration en un clic (identifiant demo / mot de passe demo).
-// À planifier chaque nuit en ligne de commande, par exemple :  0 3 * * * php /chemin/vers/gestion/demo_reset.php
-// Ne fait rien si l'installation n'a pas été chargée en mode démonstration (repère DEMO_ONECLICK absent).
-if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+// Démonstration en un clic (identifiant demo / mot de passe demo) : (ré)installe puis remet à zéro les données fictives.
+// Uniquement sur l'instance de démonstration (config.php : define('DEMO_INSTANCE', true)).
+// Appel : en ligne de commande (cron), ou en POST avec le champ key = INSTALL_KEY (workflow GitHub Actions « demo-nuit »).
 define('APP_ROOT', __DIR__);
+header('X-Robots-Tag: noindex'); header('Content-Type: text/plain; charset=utf-8');
+if (!is_file(APP_ROOT . '/config.php')) { http_response_code(404); exit; }
 require APP_ROOT . '/config.php';
+$cli = PHP_SAPI === 'cli';
+if (!$cli) {
+    $k = $_POST['key'] ?? '';
+    if (!defined('INSTALL_KEY') || strlen((string)INSTALL_KEY) < 12 || !is_string($k) || !hash_equals((string)INSTALL_KEY, $k)) { sleep(2); http_response_code(404); exit; }
+}
+if (!defined('DEMO_INSTANCE') || !DEMO_INSTANCE) { http_response_code(403); echo "Instance non démo\n"; exit; }
+set_time_limit(900);
 require APP_ROOT . '/runtime/boot.php';
-set_time_limit(600);
-app_call('demoNuit_', []);
-echo date('c'), " démonstration remise à zéro\n";
+$GLOBALS['DEMO_AUTO_'] = true;
+try {
+    app_call('setup', []);
+    app_call('demoClear', []);
+    app_call('demoData', []);
+    $dir = defined('APP_STORAGE') ? APP_STORAGE : APP_ROOT . '/storage';
+    @file_put_contents($dir . '/installed.lock', date('c')); // verrouille install.php
+    echo date('c'), " démonstration remise à zéro\n";
+} catch (Throwable $e) { http_response_code(500); echo "Erreur\n"; error_log('demo_reset: ' . $e->getMessage()); }
