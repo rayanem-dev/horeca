@@ -2,7 +2,7 @@ name: Publier sur horeca.jawladev.com (FTPS)
 # Publie la version PHP / MySQL à chaque push sur main.
 # Réglages GitHub → Settings → Secrets and variables → Actions :
 #   Secrets   : FTP_USERNAME, FTP_PASSWORD, DB_HOST, DB_NAME, DB_USER, DB_PASS, INSTALL_KEY (12 caractères minimum)
-#   Variables : FTP_DIR (OBLIGATOIRE, ex. « horeca.jawladev.com/ » : jamais de valeur par défaut), DEMO_INSTANCE (1 = instance de démonstration)
+#   Variables : FTP_HOST (facultatif, défaut ftps2.fi.cloudlogin.co), FTP_DIR (OBLIGATOIRE, ex. « horeca.jawladev.com/ » : jamais de valeur par défaut), DEMO_INSTANCE (1 = instance de démonstration)
 on:
   push:
     branches: [main]
@@ -54,7 +54,7 @@ jobs:
       - name: Envoyer sur l'hébergement
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ftps2.fi.cloudlogin.co
+          server: ${{ vars.FTP_HOST || 'ftps2.fi.cloudlogin.co' }}
           protocol: ftps
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
