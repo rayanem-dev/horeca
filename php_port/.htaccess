@@ -1,11 +1,14 @@
 Options -Indexes
 DirectoryIndex index.php
 <IfModule mod_headers.c>
+  # Sécurité (norme JawlaDev, novembre 2026)
+  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Referrer-Policy "same-origin"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 </IfModule>
-<FilesMatch "(^config\.php$|\.(sample|log|bak|old|orig|save|sql|gz|json|md)$|~$)">
+<FilesMatch "(^\.|^config\.php$|\.(sample|log|bak|old|orig|save|sql|gz|json|md|yml|yaml|sh|lock|env|map)$|~$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>
