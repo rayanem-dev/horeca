@@ -424,3 +424,8 @@ plutôt qu'au coût moyen actuel.
 - Manuels PDF FR / AR et présentations (universelle, Horeca) : page contact avec l'adresse, le QR code et l'accès démo `demo` / `demo`, copyright JawlaDev.
 - `manuel/kit_commercial/` : e-mails HTML prêts à envoyer (`Emails_FR/EN/AR.html` : premier contact, direction, relance, message court WhatsApp / SMS), flyer A5 recto-verso et dépliant A4 à deux plis (`*_FR/EN/AR.pdf`), QR code (`qr_horeca.png` / `.svg`). Aucun nom de client réel.
 - Régénération : `NODE_PATH=$(npm root -g) node outils/kit_supports.cjs`, `node outils/manuel_build.cjs`, `node outils/presentation_build.cjs [horeca]` (dépendances dans `/tmp/deck`).
+
+## v23.3 — Correctif : traduction (anglais / arabe) en ligne
+- Version PHP : le script de traduction n'était pas chargé (la page cherchait `include_('I18n_UI')` avec un motif qui refusait les chiffres du nom). Le menu des langues, l'anglais et l'arabe (droite à gauche) fonctionnent de nouveau.
+- Le test `csp_check.cjs` vérifie maintenant la langue appliquée (attribut `lang`, sens d'écriture, texte du menu).
+- Vidéos de démonstration FR / EN / AR enregistrées sur l'application en ligne (`manuel/Video_Guide_Horeca_*.webm`, script `outils/video_en_ligne.cjs`).

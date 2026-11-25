@@ -7,7 +7,7 @@ try {
     require __DIR__ . '/runtime/boot.php';
     $page = js_read_view(__DIR__ . '/views/Index_UI.html.php');
     $inc = function ($m) { return js_read_view(__DIR__ . '/views/' . basename($m[1]) . '.html.php'); };
-    $page = preg_replace_callback('/<\?!= include_\(\'([A-Za-z_]+)\'\) \?>/', $inc, $page);
+    $page = preg_replace_callback('/<\?!= include_\(\'([A-Za-z0-9_]+)\'\) \?>/', $inc, $page);
     if (isset($_GET['pwa']) && $_GET['pwa'] !== '') $page = str_replace('src="brand.php"', 'src="brand.php?pwa=1"', $page);
     $nom = htmlspecialchars(js_str($GLOBALS['PRODUIT_NOM_'] ?? 'Gestion'), ENT_QUOTES, 'UTF-8');
     $v = '23';

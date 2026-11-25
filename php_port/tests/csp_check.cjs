@@ -34,6 +34,7 @@ const URL_ = process.argv[2] || 'http://127.0.0.1:8099/';
       if (len < 20 || h1 === '' || err) { vides++; console.log('  écran KO :', m, '(h1=' + JSON.stringify(h1) + ')'); }
     }
     ok = ok && vides === 0;
+    if (process.env.LANGUE) { const st = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('#menu').innerText.slice(0, 40)]); console.log('langue appliquée :', JSON.stringify(st)); const exp = { ar: 'rtl', en: 'ltr' }[process.env.LANGUE]; if (st[0] !== process.env.LANGUE || st[1] !== exp || (process.env.LANGUE === 'ar' && !/[\u0600-\u06FF]/.test(st[2])) || (process.env.LANGUE === 'en' && /Tableau de bord/.test(st[2]))) { console.log('  langue KO'); ok = false; } }
   }
   console.log('origines externes demandées :', ext.length ? ext.join(' | ') : 'aucune');
   console.log('erreurs :', errs.length); errs.slice(0, 12).forEach(e => console.log('  ' + e));

@@ -11,4 +11,4 @@
   <div id="mg-panel"></div>
 </div>
 
-<script src="assets/js/Magasin_UI.1.js?v=23.2"></script>
+<script src="assets/js/Magasin_UI.1.js?v=23.3"></script>
