@@ -8,6 +8,6 @@
       });
       // Le même pied de page se déplace entre l'écran de connexion et le menu latéral
       window.piedDePage_ = function (connecte) {
-        var f = document.querySelector('.bdp-foot'), c = document.getElementById(connecte ? 'side-copy' : 'lg-copy'); if (f && c && f.parentNode !== c) c.appendChild(f);
+        var f = document.querySelector('.bdp-foot'), c = document.getElementById(connecte ? 'page-foot' : 'lg-copy'); if (f && c && f.parentNode !== c) c.appendChild(f);
       };
     })();

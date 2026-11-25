@@ -439,3 +439,6 @@ plutôt qu'au coût moyen actuel.
 
 ## v23.6 — Menu : repli complet
 - Un thème du menu peut être replié même si un de ses écrans porte une pastille « à traiter » : le total des pastilles reste affiché sur l'en-tête du thème.
+
+## v23.7 — Pied de page sous le contenu
+- La ligne « version · © JawlaDev · Actualiser » n'est plus au bas du menu latéral mais en pied de page de l'application, sous le contenu de chaque écran (sur l'écran de connexion elle reste en bas à gauche).

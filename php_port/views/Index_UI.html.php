@@ -5,7 +5,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=23.6">
+  <link rel="stylesheet" href="assets/fonts.css?v=23.7">
   <style>
     :root { --ink:#16202b; --bark:#08466f; --bark-2:#1d5d87; --sage:#0a68a8; --sage-d:#08558a; --accent:#6cc1f0; --saffron:#d9911a; --ok:#3d7a4a; --paper:#f2f5f8; --line:#d9e0e7; --muted:#64717f; --danger:#b4432f; }
     /* --bark = menu, --sage = boutons, --accent = repères actifs : ces 3 couleurs se règlent dans Configuration → Apparence.
@@ -62,8 +62,13 @@
     .badge-off { background:#f0e3df; color:#8a3a2a; }
     .brand-plate { background:#fff; border-radius:.75rem; padding:.6rem .8rem; display:inline-flex; box-shadow:0 6px 24px rgba(0,0,0,.18); }
     /* Langues : sélecteur (icône globe) et arabe en écriture de droite à gauche */
-    #lg-copy .bdp-foot, #side-copy .bdp-foot { text-align:inherit; padding:0; font-size:inherit; color:inherit; }
-    #lg-copy .bdp-foot a, #side-copy .bdp-foot a { color:inherit; }
+    #lg-copy .bdp-foot { text-align:inherit; padding:0; font-size:inherit; color:inherit; }
+    #lg-copy .bdp-foot a { color:inherit; }
+    /* pied de page de l'application : une ligne discrète sous le contenu */
+    #page-foot .bdp-foot { text-align:center; padding:.9rem 0 0; font-size:.78rem; color:var(--muted); border-top:1px solid var(--line); }
+    #page-foot .bdp-foot br { display:none; }
+    #page-foot .bdp-foot .bdp-etat::after { content:' · '; white-space:pre; }
+    #page-foot .bdp-foot a { color:inherit; }
     .lang-btn { display:inline-flex; align-items:center; gap:.3rem; padding:.3rem .5rem; border-radius:.45rem; border:1px solid currentColor; opacity:.85; cursor:pointer; font-size:.78rem; font-weight:600; line-height:1; }
     .lang-btn:hover { opacity:1; background:rgba(127,127,127,.15); }
     html[dir="rtl"] body, html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .display { font-family:'Noto Sans Arabic','Figtree',system-ui,sans-serif; letter-spacing:0; }
@@ -76,8 +81,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=23.6"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=23.6">
+  <script src="assets/js/Index_UI.1.js?v=23.7"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=23.7">
 </head>
 <body>
 
@@ -102,17 +107,17 @@
         </div>
         <div id="user-role" class="text-xs mb-2" style="color:#b9cfe0"></div>
         <button id="btn-logout" class="nav-item">Se déconnecter</button>
-        <div id="side-copy" class="text-xs mt-2 px-3" style="color:#b9cfe0"></div>
       </div>
     </aside>
-    <div class="flex-1 min-w-0 h-full overflow-y-auto">
+    <div class="flex-1 min-w-0 h-full overflow-y-auto flex flex-col">
       <header class="lg:hidden sticky top-0 z-10 flex items-center gap-3 px-4 py-3 text-white" style="background:var(--bark)">
         <button id="btn-burger" class="btn btn-sm" aria-label="Ouvrir le menu">Menu</button>
         <span id="mobile-title" class="display truncate flex-1"></span>
         <button type="button" class="lang-btn shrink-0" title="Langue" aria-label="Langue" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg><span class="lang-code">FR</span></button>
       </header>
       <div id="install-bar" hidden role="region" aria-label="Installer l'application"><img id="install-ico" alt="" width="40" height="40"><div class="install-text"><b>Installer l'application</b><span class="install-sub">Accès direct depuis l'écran d'accueil.</span></div><button type="button" id="install-btn">Installer</button><button type="button" id="install-x" aria-label="Fermer">×</button></div>
-      <main id="content" class="p-4 md:p-8 max-w-6xl mx-auto"></main>
+      <main id="content" class="p-4 md:p-8 max-w-6xl mx-auto w-full flex-1"></main>
+      <footer id="page-foot" class="px-4 pb-4 pt-2 max-w-6xl mx-auto w-full"></footer>
     </div>
   </div>
 
@@ -122,11 +127,11 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=23.6"></script>
+  <script src="assets/js/Index_UI.2.js?v=23.7"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
   <?!= include_('BasDePage_UI') ?>
-  <script src="assets/js/Index_UI.3.js?v=23.6"></script>
+  <script src="assets/js/Index_UI.3.js?v=23.7"></script>
 </body>
 </html>

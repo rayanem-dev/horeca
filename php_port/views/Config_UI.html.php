@@ -8,4 +8,4 @@
   <div id="cfg-panel"></div>
 </div>
 
-<script src="assets/js/Config_UI.1.js?v=23.6"></script>
+<script src="assets/js/Config_UI.1.js?v=23.7"></script>

@@ -67,7 +67,7 @@ const PRODUIT_NOM_ = 'Gestion de restauration multi-sites';
 // Éditeur du logiciel (copyright affiché sur la connexion, le menu et les PDF) : à changer ici, une seule fois.
 const EDITEUR_ = { nom: 'Rayane M.', email: 'rayanem@gmail.com' };
 function copyright_() { return '© 2026 JawlaDev — Tous droits réservés'; }
-const APP_VERSION_ = '23.6'; // version courante : php_port/version.json est généré à partir de cette ligne (outils/php_transpile.cjs)
+const APP_VERSION_ = '23.7'; // version courante : php_port/version.json est généré à partir de cette ligne (outils/php_transpile.cjs)
 // Thème par défaut (à adapter pour chaque client : voir PRODUIT_NOM_, LogoDefaut.gs et ce thème). Le Gérant les change dans Configuration → Apparence.
 const THEME_DEFAUT_ = { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' };
 function theme_() {
