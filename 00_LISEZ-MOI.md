@@ -436,3 +436,6 @@ plutôt qu'au coût moyen actuel.
 ## v23.5 — Menu plus lisible
 - Un pictogramme (traits fins) devant chaque écran et chaque thème du menu latéral ; titres de thèmes plus contrastés ; éléments arrondis.
 - Les thèmes sont dépliés à la première connexion (le choix de chacun est ensuite mémorisé).
+
+## v23.6 — Menu : repli complet
+- Un thème du menu peut être replié même si un de ses écrans porte une pastille « à traiter » : le total des pastilles reste affiché sur l'en-tête du thème.

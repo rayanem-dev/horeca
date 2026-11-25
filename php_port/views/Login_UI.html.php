@@ -56,4 +56,4 @@
   </section>
 </div>
 
-<script src="assets/js/Login_UI.1.js?v=23.5"></script>
+<script src="assets/js/Login_UI.1.js?v=23.6"></script>
