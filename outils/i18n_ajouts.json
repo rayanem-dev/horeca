@@ -1430,5 +1430,9 @@
  "Données fictives, remises à zéro chaque nuit. Identifiant : demo · mot de passe : demo": [
   "Fictional data, reset every night. Login: demo · password: demo",
   "بيانات وهمية تُعاد تهيئتها كل ليلة. المعرّف: demo · كلمة المرور: demo"
+ ],
+ "Chargement de l'écran impossible. Réessayez.": [
+  "Unable to load the screen. Please try again.",
+  "تعذّر تحميل الشاشة. أعد المحاولة."
  ]
 }

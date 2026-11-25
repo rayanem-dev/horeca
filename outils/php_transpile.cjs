@@ -291,7 +291,29 @@ function main() {
   const VIEWS = path.join(ROOT, 'php_port', 'views'); fs.mkdirSync(VIEWS, { recursive: true });
   fs.readdirSync(VIEWS).forEach(f => fs.rmSync(path.join(VIEWS, f), { recursive: true, force: true }));
   fs.mkdirSync(VIEWS, { recursive: true });
-  fs.readdirSync(ROOT).filter(f => /_UI\.html$/.test(f)).forEach(f => fs.writeFileSync(path.join(VIEWS, f + '.php'), '<?php http_response_code(404); exit; ?>\n' + viewText(f, fs.readFileSync(path.join(ROOT, f), 'utf8'))));
+  // CSP de jawladev.com (script-src 'self') : aucun script écrit dans la page. Chaque <script> sans src est extrait dans assets/js/<vue>.<n>.js et référencé par <script src>, au même endroit (même ordre d'exécution).
+  // L'identité (window.BRAND) est dynamique : elle vient de brand.php. Tailwind (CDN) et Google Fonts sont remplacés par assets/tailwind.css et assets/fonts.css (outils/php_assets.sh).
+  const JS = path.join(ROOT, 'php_port', 'assets', 'js'); fs.mkdirSync(JS, { recursive: true }); fs.readdirSync(JS).forEach(f => fs.rmSync(path.join(JS, f), { force: true }));
+  let ver = '0'; try { ver = JSON.parse(fs.readFileSync(path.join(ROOT, 'php_port', 'version.json'), 'utf8')).version; } catch (e) {}
+  const extract = (f, html) => {
+    let n = 0;
+    return html.replace(/<script>([\s\S]*?)<\/script>/g, (m, body) => {
+      body = body.replace('window.BRAND = <?!= brand ?>;', '').trim(); if (!body) return '';
+      if (/<\?!=|<\?=/.test(body)) throw new Error('script inline avec balise serveur : ' + f);
+      const name = f.replace(/\.html$/, '') + '.' + (++n) + '.js'; fs.writeFileSync(path.join(JS, name), body + '\n');
+      return '<script src="assets/js/' + name + '?v=' + ver + '"></script>';
+    });
+  };
+  const csp = (f, html) => {
+    html = extract(f, html);
+    if (f === 'Index_UI.html') {
+      html = html.replace(/\s*<link rel="preconnect"[^>]*>/g, '').replace(/\s*<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '').replace(/\s*<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>/, '\n  <link rel="stylesheet" href="assets/fonts.css?v=' + ver + '">');
+      html = html.replace('<script src="assets/js/Index_UI.1.js', '<script src="brand.php' + '"></script>\n  <script src="assets/js/Index_UI.1.js');
+      html = html.replace('</head>', '  <link rel="stylesheet" href="assets/tailwind.css?v=' + ver + '">\n</head>');
+    }
+    return html;
+  };
+  fs.readdirSync(ROOT).filter(f => /_UI\.html$/.test(f)).forEach(f => fs.writeFileSync(path.join(VIEWS, f + '.php'), '<?php http_response_code(404); exit; ?>\n' + csp(f, viewText(f, fs.readFileSync(path.join(ROOT, f), 'utf8')))));
   console.log('PHP généré : ' + order.length + ' fichiers dans php_port/generated');
 }
 function analyzeProgram(ast, progScope) {

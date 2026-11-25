@@ -407,3 +407,10 @@ plutôt qu'au coût moyen actuel.
 - Sans ce lancement, rien ne change : pas de compte `demo`, pas de bouton. `demoClear()` retire aussi le compte et le bouton.
 - Version PHP / MySQL : tâche cron `demo_reset.php` (voir `php_port/LISEZ-MOI.md`).
 - À ne pas faire sur l'installation d'un vrai client (le compte `demo` / `demo` est public par nature).
+
+## v23.1 — Compatible avec la politique de sécurité (CSP) de jawladev.com
+- Version PHP : plus aucun script écrit dans la page. Chaque script est un fichier `php_port/assets/js/*.js`, l'identité de l'entreprise vient de `brand.php`, le pont vers l'API de `assets/shim.js`. Les écrans chargés à la demande attendent leurs scripts avant de s'afficher.
+- Tailwind (CDN) et Google Fonts remplacés par `assets/tailwind.css` et des polices hébergées avec le site : plus aucune origine externe.
+- L'icône de la bannière « Installer l'application » n'utilise plus d'adresse `blob:`.
+- Régénération : `bash outils/php_assets.sh` (CSS, polices) puis `node outils/php_transpile.cjs` (scripts, vues).
+- Test : `node php_port/tests/csp_check.cjs` (Chromium avec la CSP du serveur : connexion démo, tous les écrans, FR / AR / EN, mobile, 8 profils).

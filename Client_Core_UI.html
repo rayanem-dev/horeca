@@ -96,7 +96,7 @@ function showInstallBar_() {
   let t = 0; try { t = Number(localStorage.getItem('pwa_invite_ferme') || 0); } catch (e) {}
   if (standalone || (t && Date.now() - t < 7 * 24 * 3600 * 1000)) return;
   const ico = document.getElementById('install-ico'), src = APP.ctx.logo || (window.BRAND && window.BRAND.logo) || '';
-  if (src && typeof pwaIcone_ === 'function') pwaIcone_(src, 80).then(function (b) { ico.src = URL.createObjectURL(b); }).catch(function () { ico.hidden = true; }); else ico.hidden = true;
+  if (src && typeof pwaIcone_ === 'function') pwaIcone_(src, 80).then(function (b) { var fr = new FileReader(); fr.onload = function () { ico.src = fr.result; }; fr.readAsDataURL(b); }).catch(function () { ico.hidden = true; }); else ico.hidden = true;
   bar.hidden = false;
   document.getElementById('install-x').onclick = function () { try { localStorage.setItem('pwa_invite_ferme', String(Date.now())); } catch (e) {} bar.hidden = true; };
   document.getElementById('install-btn').onclick = function () {
@@ -201,9 +201,15 @@ async function openModule(code) {
     APP.current = code;
     window.moduleInit = null;
     host.innerHTML = r.html;
+    const attente = []; // scripts externes (version PHP : la CSP du serveur interdit les scripts écrits dans la page) : attendre leur chargement avant moduleInit
     host.querySelectorAll('script').forEach(function (old) { // les scripts injectés doivent être recréés pour s'exécuter
-      const n = document.createElement('script'); n.textContent = old.textContent; old.replaceWith(n);
+      const n = document.createElement('script');
+      if (old.getAttribute('src')) {
+        n.async = false; attente.push(new Promise(function (ok, ko) { n.onload = ok; n.onerror = function () { ko(new Error('Chargement de l\'écran impossible. Réessayez.')); }; })); n.src = old.getAttribute('src');
+      } else n.textContent = old.textContent;
+      old.replaceWith(n);
     });
+    if (attente.length) { await Promise.all(attente); if (seq !== APP.nav) return; }
     if (window.moduleInit) await window.moduleInit({ canEdit: r.can_edit });
     if (seq === APP.nav) refreshBadges();
   } catch (e) {

@@ -1,0 +1,1 @@
+(function () { var e = document.getElementById('brand-product'); if (e) e.textContent = (window.BRAND || {}).produit || ''; var c = document.getElementById('side-copy'); if (c) c.textContent = (window.BRAND || {}).copyright || ''; })();

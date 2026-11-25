@@ -5,10 +5,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/fonts.css?v=23.1">
   <style>
     :root { --ink:#16202b; --bark:#08466f; --bark-2:#1d5d87; --sage:#0a68a8; --sage-d:#08558a; --accent:#6cc1f0; --saffron:#d9911a; --ok:#3d7a4a; --paper:#f2f5f8; --line:#d9e0e7; --muted:#64717f; --danger:#b4432f; }
     /* --bark = menu, --sage = boutons, --accent = repères actifs : ces 3 couleurs se règlent dans Configuration → Apparence.
@@ -71,23 +68,9 @@
     html[dir="rtl"] #toasts { right:auto; left:1rem; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
-  <script>
-    /* Identité de l'entreprise (nom, logo, couleurs) fournie par le serveur : disponible dès la page de connexion. */
-    window.BRAND = <?!= brand ?>;
-    (function () {
-      function hex(c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16); }); }
-      function css(r) { return '#' + r.map(function (v) { return Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'); }).join(''); }
-      function mix(a, b, t) { const x = hex(a), y = hex(b); return css(x.map(function (v, i) { return v + (y[i] - v) * t; })); }
-      // Applique les 3 couleurs et en dérive les nuances (survol, éléments actifs du menu)
-      window.applyTheme = function (t) {
-        if (!t) return; const r = document.documentElement.style;
-        r.setProperty('--bark', t.couleur_menu); r.setProperty('--bark-2', mix(t.couleur_menu, '#ffffff', .14));
-        r.setProperty('--sage', t.couleur_principale); r.setProperty('--sage-d', mix(t.couleur_principale, '#000000', .18));
-        r.setProperty('--accent', t.couleur_accent);
-      };
-      try { window.applyTheme(window.BRAND.theme); } catch (e) {}
-    })();
-  </script>
+  <script src="brand.php"></script>
+  <script src="assets/js/Index_UI.1.js?v=23.1"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=23.1">
 </head>
 <body>
 
@@ -132,7 +115,7 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script>(function () { var e = document.getElementById('brand-product'); if (e) e.textContent = (window.BRAND || {}).produit || ''; var c = document.getElementById('side-copy'); if (c) c.textContent = (window.BRAND || {}).copyright || ''; })();</script>
+  <script src="assets/js/Index_UI.2.js?v=23.1"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
