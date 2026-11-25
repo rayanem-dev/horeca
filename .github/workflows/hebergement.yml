@@ -66,6 +66,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./_site/
           server-dir: ${{ env.SERVER_DIR }}
+          state-name: .ftp-deploy-sync-state-v2.json   # nouvel état : renvoie tous les fichiers (l'ancien état ne correspondait plus au serveur)
           exclude: |
             **/storage/backups/**
             **/storage/installed.lock
