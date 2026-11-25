@@ -414,3 +414,8 @@ plutôt qu'au coût moyen actuel.
 - L'icône de la bannière « Installer l'application » n'utilise plus d'adresse `blob:`.
 - Régénération : `bash outils/php_assets.sh` (CSS, polices) puis `node outils/php_transpile.cjs` (scripts, vues).
 - Test : `node php_port/tests/csp_check.cjs` (Chromium avec la CSP du serveur : connexion démo, tous les écrans, FR / AR / EN, mobile, 8 profils).
+
+## v23.2 — Pied de page JawlaDev
+- Brique `basdepage` (rayanem-dev/lib) dans `BasDePage_UI.html` : « Gestion de restauration multi-sites · version 23.2 ✓ », « © 2026 JawlaDev — Tous droits réservés » (JawlaDev mène à https://jawladev.com), « ↻ Actualiser ». Affiché sous le formulaire de connexion et dans le menu latéral.
+- Le ✓ / ⚠ compare la version de l'application à `version.json`. La version vient d'une seule ligne : `APP_VERSION_` dans `Service.gs` (le transpileur en tire `php_port/version.json`).
+- Langue : le menu des langues de l'application est conservé ; pas de thème sombre dans cette application.

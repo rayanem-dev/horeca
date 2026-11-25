@@ -294,7 +294,9 @@ function main() {
   // CSP de jawladev.com (script-src 'self') : aucun script écrit dans la page. Chaque <script> sans src est extrait dans assets/js/<vue>.<n>.js et référencé par <script src>, au même endroit (même ordre d'exécution).
   // L'identité (window.BRAND) est dynamique : elle vient de brand.php. Tailwind (CDN) et Google Fonts sont remplacés par assets/tailwind.css et assets/fonts.css (outils/php_assets.sh).
   const JS = path.join(ROOT, 'php_port', 'assets', 'js'); fs.mkdirSync(JS, { recursive: true }); fs.readdirSync(JS).forEach(f => fs.rmSync(path.join(JS, f), { force: true }));
-  let ver = '0'; try { ver = JSON.parse(fs.readFileSync(path.join(ROOT, 'php_port', 'version.json'), 'utf8')).version; } catch (e) {}
+  // version unique : APP_VERSION_ de Service.gs → php_port/version.json (lu par la vitrine et par le pied de page)
+  const mv = /const APP_VERSION_ = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'Service.gs'), 'utf8')); if (!mv) throw new Error('APP_VERSION_ introuvable dans Service.gs');
+  const ver = mv[1]; fs.writeFileSync(path.join(ROOT, 'php_port', 'version.json'), JSON.stringify({ version: ver }) + '\n');
   const extract = (f, html) => {
     let n = 0;
     return html.replace(/<script>([\s\S]*?)<\/script>/g, (m, body) => {

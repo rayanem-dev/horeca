@@ -78,7 +78,7 @@ for ($i = 0; js_lt($i, 12); ($i++)) {
 return $o;
 });
 $GLOBALS['copyright_'] = new JsFn(function($__this) {
-return js_add(js_add(js_add(js_add(js_add('© ', js_call(js_new('Date', []), 'getFullYear')), ' '), js_get($GLOBALS['EDITEUR_'], 'nom')), ' · '), js_get($GLOBALS['EDITEUR_'], 'email'));
+return '© 2026 JawlaDev — Tous droits réservés';
 });
 $GLOBALS['theme_'] = new JsFn(function($__this) {
 $t = js_obj([]);
@@ -123,7 +123,7 @@ try {
 $e = js_err($__ex);
 
 }
-return js_obj(['produit' => $GLOBALS['PRODUIT_NOM_'], 'copyright' => js_cf('copyright_'), 'url' => $url, 'nom' => (js_truthy($__t1 = js_get($ent, 'raison_sociale')) ? $__t1 : ''), 'logo' => (js_truthy($__t2 = $logo) ? $__t2 : $GLOBALS['LOGO_DEFAUT_']), 'theme' => $theme, 'demo' => js_cf('demoOn_')]);
+return js_obj(['produit' => $GLOBALS['PRODUIT_NOM_'], 'copyright' => js_cf('copyright_'), 'url' => $url, 'nom' => (js_truthy($__t1 = js_get($ent, 'raison_sociale')) ? $__t1 : ''), 'logo' => (js_truthy($__t2 = $logo) ? $__t2 : $GLOBALS['LOGO_DEFAUT_']), 'theme' => $theme, 'demo' => js_cf('demoOn_'), 'version' => $GLOBALS['APP_VERSION_']]);
 });
 $GLOBALS['demoOn_'] = new JsFn(function($__this) {
 try {
@@ -203,6 +203,7 @@ $GLOBALS['SITE_ROLES_'] = js_arr(['INTENDANT', 'CHEF', 'MAGASINIER']);
 js_defclass('UserError_', 'Error');
 $GLOBALS['PRODUIT_NOM_'] = 'Gestion de restauration multi-sites';
 $GLOBALS['EDITEUR_'] = js_obj(['nom' => 'Rayane M.', 'email' => 'rayanem@gmail.com']);
+$GLOBALS['APP_VERSION_'] = '23.2';
 $GLOBALS['THEME_DEFAUT_'] = js_obj(['couleur_menu' => '#08466f', 'couleur_principale' => '#0a68a8', 'couleur_accent' => '#6cc1f0']);
 $GLOBALS['Clients_'] = js_obj(['rows_' => new JsFn(function($__this, $n = null) {
 try {

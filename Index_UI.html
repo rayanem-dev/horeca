@@ -59,6 +59,8 @@
     .badge-off { background:#f0e3df; color:#8a3a2a; }
     .brand-plate { background:#fff; border-radius:.75rem; padding:.6rem .8rem; display:inline-flex; box-shadow:0 6px 24px rgba(0,0,0,.18); }
     /* Langues : sélecteur (icône globe) et arabe en écriture de droite à gauche */
+    #lg-copy .bdp-foot, #side-copy .bdp-foot { text-align:inherit; padding:0; font-size:inherit; color:inherit; }
+    #lg-copy .bdp-foot a, #side-copy .bdp-foot a { color:inherit; }
     .lang-btn { display:inline-flex; align-items:center; gap:.3rem; padding:.3rem .5rem; border-radius:.45rem; border:1px solid currentColor; opacity:.85; cursor:pointer; font-size:.78rem; font-weight:600; line-height:1; }
     .lang-btn:hover { opacity:1; background:rgba(127,127,127,.15); }
     html[dir="rtl"] body, html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .display { font-family:'Noto Sans Arabic','Figtree',system-ui,sans-serif; letter-spacing:0; }
@@ -111,7 +113,7 @@
         </div>
         <div id="user-role" class="text-xs mb-2" style="color:#b9cfe0"></div>
         <button id="btn-logout" class="nav-item">Se déconnecter</button>
-        <div id="side-copy" class="text-xs mt-2 px-3" style="color:#b9cfe0" data-notranslate></div>
+        <div id="side-copy" class="text-xs mt-2 px-3" style="color:#b9cfe0"></div>
       </div>
     </aside>
     <div class="flex-1 min-w-0 h-full overflow-y-auto">
@@ -131,9 +133,25 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script>(function () { var e = document.getElementById('brand-product'); if (e) e.textContent = (window.BRAND || {}).produit || ''; var c = document.getElementById('side-copy'); if (c) c.textContent = (window.BRAND || {}).copyright || ''; })();</script>
+  <script>(function () { var e = document.getElementById('brand-product'); if (e) e.textContent = (window.BRAND || {}).produit || ''; })();</script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
+  <?!= include_('BasDePage_UI') ?>
+  <script>
+    /* Pied de page JawlaDev (brique basdepage de rayanem-dev/lib) : version, copyright, Actualiser. La langue reste gérée par l'interface (menu des langues) ; pas de thème sombre dans cette application. */
+    (function () {
+      var B = window.BRAND || {}, L = (window.i18n && window.i18n.lang) ? window.i18n.lang() : 'fr';
+      BasDePage.monter({
+        cible: '#lg-copy', nom: B.produit || '', version: B.version || '', comparer: B.version ? { urlSite: 'version.json' } : null,
+        copyright: '© 2026 JawlaDev — Tous droits réservés', copyrightLien: { texte: 'JawlaDev', href: 'https://jawladev.com' },
+        actualiser: function () { location.reload(); }, prefs: false, langue: L, cle: 'horeca'
+      });
+      // Le même pied de page se déplace entre l'écran de connexion et le menu latéral
+      window.piedDePage_ = function (connecte) {
+        var f = document.querySelector('.bdp-foot'), c = document.getElementById(connecte ? 'side-copy' : 'lg-copy'); if (f && c && f.parentNode !== c) c.appendChild(f);
+      };
+    })();
+  </script>
 </body>
 </html>

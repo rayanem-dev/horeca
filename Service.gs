@@ -66,7 +66,8 @@ function genPassword_() {
 const PRODUIT_NOM_ = 'Gestion de restauration multi-sites';
 // Éditeur du logiciel (copyright affiché sur la connexion, le menu et les PDF) : à changer ici, une seule fois.
 const EDITEUR_ = { nom: 'Rayane M.', email: 'rayanem@gmail.com' };
-function copyright_() { return '© ' + new Date().getFullYear() + ' ' + EDITEUR_.nom + ' · ' + EDITEUR_.email; }
+function copyright_() { return '© 2026 JawlaDev — Tous droits réservés'; }
+const APP_VERSION_ = '23.2'; // version courante : php_port/version.json est généré à partir de cette ligne (outils/php_transpile.cjs)
 // Thème par défaut (à adapter pour chaque client : voir PRODUIT_NOM_, LogoDefaut.gs et ce thème). Le Gérant les change dans Configuration → Apparence.
 const THEME_DEFAUT_ = { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' };
 function theme_() {
@@ -83,7 +84,7 @@ function branding_() {
   let logo = ''; try { logo = Auth_.logo_(ent); } catch (e) {}
   let theme = THEME_DEFAUT_; try { theme = theme_(); } catch (e) {}
   let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
-  return { produit: PRODUIT_NOM_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme, demo: demoOn_() };
+  return { produit: PRODUIT_NOM_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme, demo: demoOn_(), version: APP_VERSION_ };
 }
 // Bouton « Démonstration en un clic » : seulement sur l'instance où le propriétaire a lancé installerDemoUnClic()
 function demoOn_() { try { return String(param_('DEMO_ONECLICK', '')) === '1'; } catch (e) { return false; } }

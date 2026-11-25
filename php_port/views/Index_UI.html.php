@@ -5,7 +5,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=23.1">
+  <link rel="stylesheet" href="assets/fonts.css?v=23.2">
   <style>
     :root { --ink:#16202b; --bark:#08466f; --bark-2:#1d5d87; --sage:#0a68a8; --sage-d:#08558a; --accent:#6cc1f0; --saffron:#d9911a; --ok:#3d7a4a; --paper:#f2f5f8; --line:#d9e0e7; --muted:#64717f; --danger:#b4432f; }
     /* --bark = menu, --sage = boutons, --accent = repères actifs : ces 3 couleurs se règlent dans Configuration → Apparence.
@@ -57,6 +57,8 @@
     .badge-off { background:#f0e3df; color:#8a3a2a; }
     .brand-plate { background:#fff; border-radius:.75rem; padding:.6rem .8rem; display:inline-flex; box-shadow:0 6px 24px rgba(0,0,0,.18); }
     /* Langues : sélecteur (icône globe) et arabe en écriture de droite à gauche */
+    #lg-copy .bdp-foot, #side-copy .bdp-foot { text-align:inherit; padding:0; font-size:inherit; color:inherit; }
+    #lg-copy .bdp-foot a, #side-copy .bdp-foot a { color:inherit; }
     .lang-btn { display:inline-flex; align-items:center; gap:.3rem; padding:.3rem .5rem; border-radius:.45rem; border:1px solid currentColor; opacity:.85; cursor:pointer; font-size:.78rem; font-weight:600; line-height:1; }
     .lang-btn:hover { opacity:1; background:rgba(127,127,127,.15); }
     html[dir="rtl"] body, html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] .display { font-family:'Noto Sans Arabic','Figtree',system-ui,sans-serif; letter-spacing:0; }
@@ -69,8 +71,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=23.1"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=23.1">
+  <script src="assets/js/Index_UI.1.js?v=23.2"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=23.2">
 </head>
 <body>
 
@@ -95,7 +97,7 @@
         </div>
         <div id="user-role" class="text-xs mb-2" style="color:#b9cfe0"></div>
         <button id="btn-logout" class="nav-item">Se déconnecter</button>
-        <div id="side-copy" class="text-xs mt-2 px-3" style="color:#b9cfe0" data-notranslate></div>
+        <div id="side-copy" class="text-xs mt-2 px-3" style="color:#b9cfe0"></div>
       </div>
     </aside>
     <div class="flex-1 min-w-0 h-full overflow-y-auto">
@@ -115,9 +117,11 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=23.1"></script>
+  <script src="assets/js/Index_UI.2.js?v=23.2"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
+  <?!= include_('BasDePage_UI') ?>
+  <script src="assets/js/Index_UI.3.js?v=23.2"></script>
 </body>
 </html>

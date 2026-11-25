@@ -65,7 +65,7 @@ function ask(message, okLabel) {
 // ── Affichage login / application ──
 function showLogin(msg) {
   APP.token = null; APP.ctx = null; saveToken_();
-  $('#view-app').classList.add('hidden'); $('#view-login').classList.remove('hidden'); closeModal();
+  $('#view-app').classList.add('hidden'); $('#view-login').classList.remove('hidden'); closeModal(); if (window.piedDePage_) window.piedDePage_(false);
   window.resetLoginView && window.resetLoginView(msg);
 }
 async function doLogout() {
@@ -117,7 +117,7 @@ function showInstallBar_() {
 
 function enterApp(ctx) {
   APP.ctx = ctx;
-  $('#view-login').classList.add('hidden'); $('#view-app').classList.remove('hidden');
+  $('#view-login').classList.add('hidden'); $('#view-app').classList.remove('hidden'); if (window.piedDePage_) window.piedDePage_(true);
   $('#brand-name').textContent = ctx.entreprise.raison_sociale || 'Mon entreprise';
   const lg = $('#brand-logo');
   const logoSrc = ctx.logo || (window.BRAND && window.BRAND.logo) || '';

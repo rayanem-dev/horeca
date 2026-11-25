@@ -63,7 +63,7 @@
   (function () {
     const B = window.BRAND || {}, nom = B.nom || B.produit || '';
     ['lg-logo', 'lg-logo-m'].forEach(function (id) { const im = $l(id); if (B.logo) { im.src = B.logo; im.alt = 'Logo ' + nom; } else im.parentNode.classList.add('hidden'); });
-    $l('lg-copy').textContent = B.copyright || ''; $l('lg-product').textContent = B.produit || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
+    $l('lg-product').textContent = B.produit || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
   })();
 
   if ((window.BRAND || {}).demo) { $l('lg-demo').classList.remove('hidden'); $l('lg-demo-note').classList.remove('hidden'); }
