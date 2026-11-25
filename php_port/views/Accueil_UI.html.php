@@ -7,4 +7,4 @@
   <div id="ac-body"><div class="panel p-8 text-center hint">Chargement…</div></div>
 </div>
 
-<script src="assets/js/Accueil_UI.1.js?v=23.3"></script>
+<script src="assets/js/Accueil_UI.1.js?v=23.4"></script>

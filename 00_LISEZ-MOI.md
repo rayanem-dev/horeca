@@ -429,3 +429,6 @@ plutôt qu'au coût moyen actuel.
 - Version PHP : le script de traduction n'était pas chargé (la page cherchait `include_('I18n_UI')` avec un motif qui refusait les chiffres du nom). Le menu des langues, l'anglais et l'arabe (droite à gauche) fonctionnent de nouveau.
 - Le test `csp_check.cjs` vérifie maintenant la langue appliquée (attribut `lang`, sens d'écriture, texte du menu).
 - Vidéos de démonstration FR / EN / AR enregistrées sur l'application en ligne (`manuel/Video_Guide_Horeca_*.webm`, script `outils/video_en_ligne.cjs`).
+
+## v23.4 — Démonstration : société fictive
+- La démonstration nomme la société « Société Démo » (et « شركة تجريبية » en arabe) au lieu de « Ma société ». Captures de l'application en ligne dans `manuel/captures_en_ligne/`.

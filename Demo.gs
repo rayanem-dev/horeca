@@ -126,7 +126,7 @@ function demoData() {
   const sd = Utilities.getUuid();
   ins('Users', { user_id: D + 'UADM', login: 'demo', nom: 'Démo', prenom: 'Gérant', email: '', role: 'ADMIN', password_hash: Auth_.hash_('demo', sd), salt: sd, actif: true, must_change_pw: false, last_login: '', created_at: now_(), created_by: 'demo' });
   if (!Db_.update('Parametres', 'cle', 'DEMO_ONECLICK', { valeur: '1' })) Db_.insert('Parametres', { cle: 'DEMO_ONECLICK', valeur: '1', type: 'text', groupe: 'Démonstration', libelle: 'Bouton « Démonstration en un clic » sur la page de connexion (1 = oui)' });
-  try { if (!Db_.all('Entreprise')[0]) Db_.insert('Entreprise', { raison_sociale: 'Société Démo' }); } catch (e) { /* onglet absent */ }
+  try { const e0 = Db_.all('Entreprise')[0]; if (!e0) Db_.insert('Entreprise', { ent_id: 'ENT', raison_sociale: 'Société Démo', raison_sociale_ar: 'شركة تجريبية', devise: 'DZD' }); else Db_.update('Entreprise', 'ent_id', e0.ent_id, { raison_sociale: 'Société Démo', raison_sociale_ar: 'شركة تجريبية' }); } catch (e) { /* onglet absent */ } // instance de démonstration : société fictive
   ins('Rapports_Jour', { rj_id: D + 'RJ1', site_id: D + 'S1', date: hier, statut: 'TRANSMIS', personnel_absent: 2, absents_detail: '2 agents de service', commentaire: 'Journée normale', actions: 'Seuil de stock à réviser', redige_nom: 'Claire Martin', redige_poste: 'Responsable de base', transmis_par: D + 'U4', date_transmission: now_(),
     snapshot_json: JSON.stringify(RapportJour_.auto_(D + 'S1', hier)), created_at: now_(), updated_at: now_() });
   try { demoParcours_(); } catch (e) { Logger.log('Parcours de démonstration interrompu : ' + e.message); }

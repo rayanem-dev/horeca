@@ -151,8 +151,11 @@ if (!js_truthy(js_call($GLOBALS['Db_'], 'update', 'Parametres', 'cle', 'DEMO_ONE
 js_call($GLOBALS['Db_'], 'insert', 'Parametres', js_obj(['cle' => 'DEMO_ONECLICK', 'valeur' => '1', 'type' => 'text', 'groupe' => 'Démonstration', 'libelle' => 'Bouton « Démonstration en un clic » sur la page de connexion (1 = oui)']));
 }
 try {
-if (!js_truthy(js_get(js_call($GLOBALS['Db_'], 'all', 'Entreprise'), 0))) {
-js_call($GLOBALS['Db_'], 'insert', 'Entreprise', js_obj(['raison_sociale' => 'Société Démo']));
+$e0 = js_get(js_call($GLOBALS['Db_'], 'all', 'Entreprise'), 0);
+if (!js_truthy($e0)) {
+js_call($GLOBALS['Db_'], 'insert', 'Entreprise', js_obj(['ent_id' => 'ENT', 'raison_sociale' => 'Société Démo', 'raison_sociale_ar' => 'شركة تجريبية', 'devise' => 'DZD']));
+} else {
+js_call($GLOBALS['Db_'], 'update', 'Entreprise', 'ent_id', js_get($e0, 'ent_id'), js_obj(['raison_sociale' => 'Société Démo', 'raison_sociale_ar' => 'شركة تجريبية']));
 }
 } catch (\Throwable $__ex) {
 $e = js_err($__ex);

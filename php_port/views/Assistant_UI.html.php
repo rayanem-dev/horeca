@@ -6,4 +6,4 @@
   <div class="panel p-5" id="as-body"></div>
 </div>
 
-<script src="assets/js/Assistant_UI.1.js?v=23.3"></script>
+<script src="assets/js/Assistant_UI.1.js?v=23.4"></script>

@@ -7,4 +7,4 @@
   <datalist id="dl-cs-prod"></datalist><datalist id="dl-cs-four"></datalist>
 </div>
 
-<script src="assets/js/Caisse_UI.1.js?v=23.3"></script>
+<script src="assets/js/Caisse_UI.1.js?v=23.4"></script>
