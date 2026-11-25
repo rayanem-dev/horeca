@@ -5,7 +5,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=23.4">
+  <link rel="stylesheet" href="assets/fonts.css?v=23.5">
   <style>
     :root { --ink:#16202b; --bark:#08466f; --bark-2:#1d5d87; --sage:#0a68a8; --sage-d:#08558a; --accent:#6cc1f0; --saffron:#d9911a; --ok:#3d7a4a; --paper:#f2f5f8; --line:#d9e0e7; --muted:#64717f; --danger:#b4432f; }
     /* --bark = menu, --sage = boutons, --accent = repères actifs : ces 3 couleurs se règlent dans Configuration → Apparence.
@@ -26,7 +26,7 @@
     .label { display:block; font-size:.85rem; font-weight:600; margin-bottom:.25rem; color:#38423b; }
     .hint { font-size:.8rem; color:var(--muted); margin-top:.2rem; }
     .panel { background:#fff; border:1px solid var(--line); border-radius:.75rem; }
-    .nav-item { display:flex; align-items:center; width:100%; text-align:left; padding:.5rem .75rem; border-radius:.4rem; color:#d6e3ee; border-left:3px solid transparent; }
+    .nav-item { display:flex; align-items:center; width:100%; text-align:left; padding:.55rem .75rem; border-radius:.55rem; font-size:.93rem; color:#d6e3ee; border-left:3px solid transparent; }
     .nav-item:hover { background:var(--bark-2); color:#fff; }
     .nav-item[aria-current="page"] { background:var(--bark-2); color:#fff; border-left-color:var(--accent); font-weight:600; }
     #install-bar { display:flex; align-items:center; gap:12px; margin:10px 16px 0; padding:10px 14px; border-radius:14px; color:#fff; background:linear-gradient(110deg, var(--bark), var(--sage)); box-shadow:0 2px 10px rgba(0,0,0,.18); }
@@ -37,8 +37,14 @@
     #install-x { flex:0 0 auto; border:0; background:transparent; color:#fff; opacity:.7; font-size:1.3rem; line-height:1; padding:4px 6px; cursor:pointer; } #install-x:hover { opacity:1; }
     #install-btn:focus-visible, #install-x:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
     @media (max-width: 640px) { #install-bar .install-sub { display:none; } }
-    .nav-ghead { display:flex; align-items:center; gap:.4rem; width:100%; text-align:left; padding:.45rem .75rem; margin-top:.15rem; font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:#8ea093; border-radius:.4rem; }
+    .nav-ghead { display:flex; align-items:center; gap:.4rem; width:100%; text-align:left; padding:.45rem .75rem; margin-top:.15rem; font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:#b7d0e4; font-weight:600; border-radius:.4rem; }
     .nav-ghead:hover { background:var(--bark-2); color:#fff; }
+    /* menu : pictogrammes, titres de thèmes plus lisibles, éléments arrondis */
+    .nav-ico { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; margin-inline-end:.65rem; opacity:.92; }
+    .nav-ghead .nav-ico { width:15px; height:15px; margin-inline-end:.5rem; opacity:.85; }
+    .nav-lbl { min-width:0; }
+    .nav-group { margin-top:.35rem; }
+    .nav-gitems { padding-inline-start:.35rem; }
     .nav-ghead .nav-chev { margin-left:auto; transition:transform .15s ease; }
     .nav-group:not(.closed) .nav-chev { transform:rotate(90deg); }
     .nav-gbadge[hidden] { display:none; }
@@ -71,8 +77,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=23.4"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=23.4">
+  <script src="assets/js/Index_UI.1.js?v=23.5"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=23.5">
 </head>
 <body>
 
@@ -117,11 +123,11 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=23.4"></script>
+  <script src="assets/js/Index_UI.2.js?v=23.5"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
   <?!= include_('BasDePage_UI') ?>
-  <script src="assets/js/Index_UI.3.js?v=23.4"></script>
+  <script src="assets/js/Index_UI.3.js?v=23.5"></script>
 </body>
 </html>

@@ -8,4 +8,4 @@
   <div id="bc-panel"></div>
 </div>
 
-<script src="assets/js/BonsCommande_UI.1.js?v=23.4"></script>
+<script src="assets/js/BonsCommande_UI.1.js?v=23.5"></script>

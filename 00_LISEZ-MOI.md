@@ -432,3 +432,7 @@ plutôt qu'au coût moyen actuel.
 
 ## v23.4 — Démonstration : société fictive
 - La démonstration nomme la société « Société Démo » (et « شركة تجريبية » en arabe) au lieu de « Ma société ». Captures de l'application en ligne dans `manuel/captures_en_ligne/`.
+
+## v23.5 — Menu plus lisible
+- Un pictogramme (traits fins) devant chaque écran et chaque thème du menu latéral ; titres de thèmes plus contrastés ; éléments arrondis.
+- Les thèmes sont dépliés à la première connexion (le choix de chacun est ensuite mémorisé).
