@@ -4,7 +4,7 @@ const fa = require('react-icons/fa');
 const VAR = process.argv[2] === 'horeca' ? 'horeca' : 'universel', HOR = VAR === 'horeca';
 const IMG = '/home/user/horeca/manuel/' + (HOR ? 'img_horeca' : 'img') + '/';
 const OUT = '/home/user/horeca/manuel/Presentation_' + (HOR ? 'Horeca' : 'Universelle') + '.pptx';
-const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' };
+const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' }, K = require('./kit_commun.cjs');
 const C = { dark: '1D4E5F', dark2: '163B48', green: '2A8F6F', amber: 'F0B429', ink: '16202B', mute: '5B6B78', light: 'F3F6F8', white: 'FFFFFF', line: 'D9E0E7' };
 const H = 'Cambria', B = 'Calibri';
 async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMarkup(React.createElement(fa[name], { color: '#' + color, size })); const buf = await sharp(Buffer.from(svg)).png().toBuffer(); return 'image/png;base64,' + buf.toString('base64'); }
@@ -187,7 +187,10 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 5.5, w: 6.4, h: 0.75, fill: { color: C.amber }, rectRadius: 0.12 });
     s.addText(CONTACT.tel + '  ·  ' + CONTACT.email, { x: M, y: 5.5, w: 6.4, h: 0.75, fontFace: B, fontSize: 20, bold: true, color: C.ink, align: 'center', valign: 'middle', margin: 0, isTextBox: true });
     s.addText(CONTACT.nom + ' — Rayane M.', { x: M, y: 6.4, w: 6.4, h: 0.4, fontFace: B, fontSize: 15, color: 'CFE3E9', margin: 0, isTextBox: true });
-    await shot(s, 'connexion', 8.5, 1.6, 4.2, 4.4); }
+    await shot(s, 'connexion', 8.5, 1.2, 4.2, 3.7);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.5, y: 5.05, w: 1.7, h: 1.7, fill: { color: 'FFFFFF' }, rectRadius: 0.08 });
+    s.addImage({ path: K.QR, x: 8.58, y: 5.13, w: 1.54, h: 1.54 });
+    s.addText([{ text: 'Essayez en ligne', options: { bold: true, fontSize: 16, color: C.white, breakLine: true } }, { text: K.HOTE, options: { fontSize: 15, color: C.amber, bold: true, breakLine: true } }, { text: 'identifiant demo · mot de passe demo', options: { fontSize: 12, color: 'CFE3E9' } }], { x: 10.35, y: 5.15, w: 2.6, h: 1.5, fontFace: B, margin: 0, valign: 'middle', isTextBox: true }); }
 
   await pres.writeFile({ fileName: OUT });
   fs.writeFileSync('/tmp/deck/rec_' + VAR + '.json', JSON.stringify(REC));

@@ -419,3 +419,8 @@ plutôt qu'au coût moyen actuel.
 - Brique `basdepage` (rayanem-dev/lib) dans `BasDePage_UI.html` : « Gestion de restauration multi-sites · version 23.2 ✓ », « © 2026 JawlaDev — Tous droits réservés » (JawlaDev mène à https://jawladev.com), « ↻ Actualiser ». Affiché sous le formulaire de connexion et dans le menu latéral.
 - Le ✓ / ⚠ compare la version de l'application à `version.json`. La version vient d'une seule ligne : `APP_VERSION_` dans `Service.gs` (le transpileur en tire `php_port/version.json`).
 - Langue : le menu des langues de l'application est conservé ; pas de thème sombre dans cette application.
+
+## v23.2 — Kit commercial mis à jour (adresse https://horeca.jawladev.com/)
+- Manuels PDF FR / AR et présentations (universelle, Horeca) : page contact avec l'adresse, le QR code et l'accès démo `demo` / `demo`, copyright JawlaDev.
+- `manuel/kit_commercial/` : e-mails HTML prêts à envoyer (`Emails_FR/EN/AR.html` : premier contact, direction, relance, message court WhatsApp / SMS), flyer A5 recto-verso et dépliant A4 à deux plis (`*_FR/EN/AR.pdf`), QR code (`qr_horeca.png` / `.svg`). Aucun nom de client réel.
+- Régénération : `NODE_PATH=$(npm root -g) node outils/kit_supports.cjs`, `node outils/manuel_build.cjs`, `node outils/presentation_build.cjs [horeca]` (dépendances dans `/tmp/deck`).
