@@ -59,11 +59,11 @@ const sql = q => execSync('mysql -uroot hm -N', { input: q }).toString().trim();
     const allowed = ['id', 'nom', 'contact_email', 'licence', 'utilisateurs', 'limite_utilisateurs', 'modules', 'cree', 'derniere_connexion'], lic = ['type', 'debut', 'fin', 'statut'];
     ok('aucun champ hors contrat', cj.clients.every(z => Object.keys(z).every(k => allowed.includes(k)) && Object.keys(z.licence).every(k => lic.includes(k))) && Object.keys(cj).every(k => ['api', 'app', 'version', 'generated', 'clients'].includes(k)));
     ok('pas de secret dans la réponse', !/hash|password|salt|token|mot_de_passe/i.test(JSON.stringify(cj)));
-    x = await call('clients', { sig: 'a'.repeat(64) }); ok('fausse signature → 401 sans détail', x.status === 401 && (await x.text()) === '');
+    x = await call('clients', { sig: 'a'.repeat(64) }); ok('fausse signature → 401 sans détail', x.status === 401 && (await x.text()) === '{"ok":false,"err":"non_autorise"}');
     x = await call('clients', { key: 'autre-cle-' + 'x'.repeat(40) }); ok('mauvaise clé → 401', x.status === 401);
     x = await call('clients', { t: Math.floor(Date.now() / 1000) - 300 }); ok('heure périmée (>120 s) → 401', x.status === 401);
     const n = crypto.randomBytes(16).toString('hex'); x = await call('ping', { nonce: n }); const y = await call('ping', { nonce: n }); ok('nonce rejoué → 401', x.status === 200 && y.status === 401, x.status + '/' + y.status);
-    x = await fetch(BASE.replace(/\/$/, '') + '/jawla-admin/v1/clients'); ok('sans en-têtes (et sans HTTPS) → refusé sans détail', [401, 403].includes(x.status));
+    x = await fetch(BASE.replace(/\/$/, '') + '/jawla-admin/v1/clients'); ok('sans en-têtes (et sans HTTPS) → refusé', [401, 403].includes(x.status));
   }
   console.log(fails ? '\n' + fails + ' ÉCHEC(S)' : '\nTOUT EST BON'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

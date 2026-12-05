@@ -6,4 +6,4 @@
   <div id="pv-body"></div>
 </div>
 
-<script src="assets/js/Previsions_UI.1.js?v=24.1"></script>
+<script src="assets/js/Previsions_UI.1.js?v=24.2"></script>

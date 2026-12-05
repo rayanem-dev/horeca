@@ -38,4 +38,4 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Route d'administration (lecture seule, signée) pour la console jawladev.com/admin : en HTTPS, aucune redirection
-RewriteRule ^jawla-admin/v1/(ping|clients)/?$ jawla-admin.php?r=$1 [L,QSA]
+RewriteRule ^jawla-admin/v1/(ping|clients|evaluation|licence)/?$ jawla-admin.php?r=$1 [L,QSA]

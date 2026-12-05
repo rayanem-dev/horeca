@@ -455,3 +455,8 @@ plutôt qu'au coût moyen actuel.
 ## v24.1 — Licences : calcul de la brique comptespreme
 - Le calcul des licences (essai, actif, période de grâce de 7 jours en lecture seule, suspension) est maintenant celui de la brique `comptespreme` de `lib` (version PHP, copiée sans modification dans `php_port/runtime/multisite_core.php`).
 - La route d'administration redirige le HTTP clair vers HTTPS comme le reste du site, et ne redirige jamais en HTTPS.
+
+## v24.2 — API d'administration : actions de la console (contrat v2)
+- La console jawladev.com peut maintenant, par la route signée `/jawla-admin/v1/` : créer un espace d'essai (`POST /evaluation`, avec e-mail d'invitation contenant un lien pour choisir son mot de passe, valable 7 jours et à usage unique) et agir sur une licence (`POST /licence` : prolonger, fixer la fin, suspendre, réactiver, convertir en mensuel ou annuel).
+- Chaque action est rejouable sans effet grâce à l'en-tête `X-JD-Idem`, ne touche qu'un client, ne supprime rien et est journalisée. Le compte suprême (`admin.php`) et la connexion des utilisateurs sont inchangés.
+- Tests : `node php_port/tests/admin_actions.cjs` (contre l'application ou contre le serveur d'exemple de JawlaDev).

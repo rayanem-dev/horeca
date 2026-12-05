@@ -25,6 +25,44 @@ function ms_valid_code(string $c): bool { return (bool)preg_match('/^[a-z0-9][a-
 /** Prolonge une licence : depuis la fin en cours si elle n'est pas dépassée, sinon depuis aujourd'hui. */
 function ms_extend(?string $fin, string $today, int $months): string { return ms_license_after_payment($fin, $today, $months)['to']; }
 
+/** Identifiant public d'un client (contrat de la console jawladev : /clients et réponse des actions). Aucune donnée métier, aucun secret. */
+function ms_client_public(array $c, string $today): array {
+    $st = ms_state($c, $today); $s = Ms::stats($c);
+    $debut = Ms::q('SELECT MIN(period_from) FROM _ms_payments WHERE code = ?', [$c['code']])->fetchColumn() ?: $c['created_at'];
+    $mods = null;
+    try { $pre = $c['db_name'] ? '' : $c['prefix']; $pdo = Ms::db(); if ($c['db_name']) $pdo = new PDO('mysql:host=' . DB_HOST . ';port=' . (defined('DB_PORT') ? DB_PORT : 3306) . ';dbname=' . $c['db_name'] . ';charset=utf8mb4', DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]); $mods = array_values($pdo->query('SELECT code FROM `' . $pre . "Modules` WHERE type = 'module' ORDER BY ordre+0")->fetchAll(PDO::FETCH_COLUMN)); } catch (Throwable $e) {}
+    $lc = $s['derniere_connexion']; if ($lc && substr($lc, -1) !== 'Z') $lc .= 'Z';
+    return ['id' => $c['code'], 'nom' => $c['nom'], 'contact_email' => $c['contact_email'] ?: null,
+        'licence' => ['type' => $c['licence_type'], 'debut' => $debut ?: null, 'fin' => $st['fin'], 'statut' => $st['statut']],
+        'utilisateurs' => $s['utilisateurs'], 'limite_utilisateurs' => $c['limite_utilisateurs'] !== null ? (int)$c['limite_utilisateurs'] : null,
+        'modules' => $mods, 'cree' => $c['created_at'], 'derniere_connexion' => $lc ?: null];
+}
+/** Code client lisible tiré du nom (a-z, 0-9, tirets) + suffixe aléatoire : unique et non devinable. */
+function ms_slug(string $nom): string {
+    $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $nom) ?: $nom; $t = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $t)); $t = trim($t, '-');
+    return substr($t !== '' ? $t : 'client', 0, 12) . '-' . bin2hex(random_bytes(2));
+}
+/** Envoi d'un e-mail texte (UTF-8). En test local : MS_MAIL_FILE reçoit le message au lieu de l'envoyer. */
+function ms_send_mail(string $to, string $subject, string $body): bool {
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+    if (defined('MS_MAIL_FILE')) { return file_put_contents(MS_MAIL_FILE, "TO: $to\nSUBJECT: $subject\n\n$body\n----\n", FILE_APPEND) !== false; }
+    $host = parse_url(defined('APP_URL') && APP_URL ? APP_URL : 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'), PHP_URL_HOST) ?: 'localhost';
+    $h = "From: Gestion de restauration <noreply@$host>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $h);
+}
+/** Crée les tables d'un nouveau client avec l'application elle-même (schéma, rôles, compte Gérant « admin » au mot de passe inconnu : il choisira le sien par le lien d'invitation). */
+function ms_provision(string $code, string $nom, string $mail): string {
+    require_once APP_ROOT . '/runtime/boot.php';
+    $prefix = '_t_' . $code . '_';
+    Store::useTenant($code, $prefix, null, false);
+    $GLOBALS['DEMO_AUTO_'] = true; $GLOBALS['__LOG'] = [];
+    app_call('setup', []);
+    Store::update('Entreprise', 'ent_id', 'ENT', new JsObj(['raison_sociale' => $nom, 'email' => $mail]));
+    Store::update('Users', 'login', 'admin', new JsObj(['email' => $mail]));
+    $GLOBALS['__LOG'] = []; // le mot de passe temporaire n'est ni affiché ni transmis
+    return $prefix;
+}
+
 final class Ms {
     static $pdo = null;
     static function db(): PDO {
@@ -40,6 +78,8 @@ final class Ms {
         $d->exec("CREATE TABLE IF NOT EXISTS _ms_super (login VARCHAR(40) NOT NULL PRIMARY KEY, hash VARCHAR(255) NOT NULL, created_at DATETIME NOT NULL)" . $e);
         $d->exec("CREATE TABLE IF NOT EXISTS _ms_audit (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, at DATETIME NOT NULL, who VARCHAR(60) NOT NULL, event VARCHAR(40) NOT NULL, code VARCHAR(20) NOT NULL DEFAULT '', detail VARCHAR(255) NOT NULL DEFAULT '', KEY k_code (code))" . $e);
         $d->exec("CREATE TABLE IF NOT EXISTS _ms_payments (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, code VARCHAR(20) NOT NULL, amount INT UNSIGNED NOT NULL DEFAULT 0, months TINYINT UNSIGNED NOT NULL DEFAULT 1, paid_at DATE NOT NULL, period_from DATE NOT NULL, period_to DATE NOT NULL, note VARCHAR(255) NULL, KEY k_code (code))" . $e);
+        $d->exec("CREATE TABLE IF NOT EXISTS _ms_idem (idem VARCHAR(64) NOT NULL PRIMARY KEY, response LONGTEXT NULL, at DATETIME NOT NULL)" . $e);
+        $d->exec("CREATE TABLE IF NOT EXISTS _ms_invites (code VARCHAR(20) NOT NULL PRIMARY KEY, token_hash CHAR(64) NOT NULL, exp INT UNSIGNED NOT NULL, used TINYINT NOT NULL DEFAULT 0)" . $e);
         $d->exec("CREATE TABLE IF NOT EXISTS _ms_nonces (nonce VARCHAR(64) NOT NULL PRIMARY KEY, exp INT UNSIGNED NOT NULL, KEY k_exp (exp))" . $e);
         $d->exec("CREATE TABLE IF NOT EXISTS _ms_calls (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, at DATETIME NOT NULL, ts INT UNSIGNED NOT NULL, ip VARCHAR(16) NOT NULL, route VARCHAR(20) NOT NULL, result VARCHAR(20) NOT NULL, KEY k_ts (ts))" . $e);
     }
