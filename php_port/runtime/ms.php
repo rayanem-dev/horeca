@@ -5,23 +5,25 @@
  * Les tables « _ms_… » commencent par « _ » : la couche de données de l'application ne les voit jamais.
  */
 
-// ───────── Règles de licence (fonctions pures, testées sans base) ─────────
+// ───────── Règles de licence ─────────
+// Le calcul vient de la brique `comptespreme` (rayanem-dev/lib → php-mysql/src/multisite_core.php, copiée telle quelle dans runtime/multisite_core.php) ;
+// ms_state() ne fait que traduire son résultat vers les statuts publiés par l'application et l'accès correspondant.
+require_once __DIR__ . '/multisite_core.php';
 const MS_GRACE_DEFAUT = 7;
 /** Statut RÉEL appliqué : actif | essai | lecture_seule | suspendu | expire | archive, et l'accès correspondant (full | readonly | denied). */
 function ms_state(array $c, string $today, int $grace = MS_GRACE_DEFAUT): array {
     if (!empty($c['archive'])) return ['statut' => 'archive', 'acces' => 'denied', 'fin' => null];
-    if (($c['statut'] ?? '') === 'suspendu') return ['statut' => 'suspendu', 'acces' => 'denied', 'fin' => $c['licence_fin'] ?? null];
-    $essai = ($c['statut'] ?? '') === 'essai';
-    $fin = $essai ? ($c['essai_fin'] ?? null) : ($c['licence_fin'] ?? null);
-    if (!$fin) return ['statut' => $essai ? 'essai' : 'actif', 'acces' => 'full', 'fin' => null]; // sans date : illimité
-    if ($today <= $fin) return ['statut' => $essai ? 'essai' : 'actif', 'acces' => 'full', 'fin' => $fin];
-    $limite = date('Y-m-d', strtotime($fin . ' +' . $grace . ' days'));
-    if ($today <= $limite) return ['statut' => 'lecture_seule', 'acces' => 'readonly', 'fin' => $fin];
-    return ['statut' => 'expire', 'acces' => 'denied', 'fin' => $fin];
+    $r = ms_compute($c, $today, $grace);
+    $fin = $r['end'];
+    switch ($r['state']) {
+        case 'grace': return ['statut' => 'lecture_seule', 'acces' => 'readonly', 'fin' => $fin]; // lecture seule pendant la période de grâce
+        case 'suspendu': return ['statut' => $r['reason'] === 'expire' ? 'expire' : 'suspendu', 'acces' => 'denied', 'fin' => $fin ?? ($c['licence_fin'] ?? null)];
+        default: return ['statut' => $r['state'], 'acces' => 'full', 'fin' => $fin];
+    }
 }
 function ms_valid_code(string $c): bool { return (bool)preg_match('/^[a-z0-9][a-z0-9_-]{1,19}$/', $c) && !in_array($c, ['admin', 'api', 'assets', 'ms', 'storage', 'support'], true); }
 /** Prolonge une licence : depuis la fin en cours si elle n'est pas dépassée, sinon depuis aujourd'hui. */
-function ms_extend(?string $fin, string $today, int $months): string { $base = ($fin && $fin >= $today) ? $fin : $today; return date('Y-m-d', strtotime($base . ' +' . $months . ' months')); }
+function ms_extend(?string $fin, string $today, int $months): string { return ms_license_after_payment($fin, $today, $months)['to']; }
 
 final class Ms {
     static $pdo = null;

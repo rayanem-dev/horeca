@@ -451,3 +451,7 @@ plutôt qu'au coût moyen actuel.
 - La démonstration est le client `demo` (gratuit, remise à zéro chaque nuit).
 - Route d'administration en lecture seule pour la console jawladev.com : `GET /jawla-admin/v1/ping` et `/clients`, signée (HMAC-SHA256, heure, nonce à usage unique, 30 appels par minute, journal). Active seulement si le secret `JAWLA_ADMIN_KEY` (32 caractères minimum) est configuré ; sinon réponse 503.
 - Tests : `node php_port/tests/multisite.cjs` (isolation, licences, route signée).
+
+## v24.1 — Licences : calcul de la brique comptespreme
+- Le calcul des licences (essai, actif, période de grâce de 7 jours en lecture seule, suspension) est maintenant celui de la brique `comptespreme` de `lib` (version PHP, copiée sans modification dans `php_port/runtime/multisite_core.php`).
+- La route d'administration redirige le HTTP clair vers HTTPS comme le reste du site, et ne redirige jamais en HTTPS.
