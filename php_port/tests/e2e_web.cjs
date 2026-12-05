@@ -10,7 +10,7 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8099/';
     page.on('pageerror', e => errs.push(login + ' pageerror: ' + e.message));
     page.on('response', async r => { if (r.url().endsWith('api.php')) { calls++; if (r.status() !== 200) { failed++; errs.push(login + ' api ' + r.status()); } } });
     await page.goto(BASE); await page.waitForSelector('#lg-login');
-    await page.fill('#lg-login', login); await page.fill('#lg-pw', pwd); await page.click('#lg-submit');
+    if (await page.locator('#lg-ent').isVisible().catch(() => false)) await page.fill('#lg-ent', process.env.ENT || 'demo'); await page.fill('#lg-login', login); await page.fill('#lg-pw', pwd); await page.click('#lg-submit');
     await page.waitForSelector('#menu [data-mod]', { state: 'attached', timeout: 15000 });
     const mods = await page.$$eval('#menu [data-mod]', els => els.map(e => e.getAttribute('data-mod')));
     for (const m of mods) {

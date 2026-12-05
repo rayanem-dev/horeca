@@ -8,8 +8,10 @@
     $l('lg-product').textContent = B.produit || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
   })();
 
+  // Multisite (version hébergée) : le code de l'entreprise vient de l'adresse (?c=code), du dernier accès ou de la saisie
+  if ((window.BRAND || {}).ms) { $l('lg-ent-box').classList.remove('hidden'); var ce = (window.BRAND || {}).c || ''; try { ce = ce || localStorage.getItem('horeca_ent') || ''; } catch (e) {} $l('lg-ent').value = ce; }
   if ((window.BRAND || {}).demo) { $l('lg-demo').classList.remove('hidden'); $l('lg-demo-note').classList.remove('hidden'); }
-  $l('lg-demo').addEventListener('click', function () { $l('lg-login').value = 'demo'; $l('lg-pw').value = 'demo'; $l('login-form').requestSubmit ? $l('login-form').requestSubmit() : $l('lg-submit').click(); });
+  $l('lg-demo').addEventListener('click', function () { $l('lg-login').value = 'demo'; $l('lg-pw').value = 'demo'; if ((window.BRAND || {}).ms) $l('lg-ent').value = 'demo'; $l('login-form').requestSubmit ? $l('login-form').requestSubmit() : $l('lg-submit').click(); });
 
   $l('login-form').addEventListener('submit', async function (ev) {
     ev.preventDefault();

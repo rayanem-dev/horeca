@@ -24,6 +24,10 @@
       </div>
       <h2 class="display text-2xl mb-1">Connexion</h2>
       <p class="hint mb-6">Saisissez l'identifiant et le mot de passe fournis par le Gérant.</p>
+      <div class="mb-4 hidden" id="lg-ent-box">
+        <label class="label" for="lg-ent">Code entreprise</label>
+        <input id="lg-ent" class="input" autocomplete="organization" autocapitalize="none" spellcheck="false" maxlength="20">
+      </div>
       <div class="mb-4">
         <label class="label" for="lg-login">Identifiant</label>
         <input id="lg-login" class="input" autocomplete="username" autocapitalize="none" required>
@@ -56,4 +60,4 @@
   </section>
 </div>
 
-<script src="assets/js/Login_UI.1.js?v=23.7"></script>
+<script src="assets/js/Login_UI.1.js?v=24.0"></script>

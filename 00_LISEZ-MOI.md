@@ -442,3 +442,12 @@ plutôt qu'au coût moyen actuel.
 
 ## v23.7 — Pied de page sous le contenu
 - La ligne « version · © JawlaDev · Actualiser » n'est plus au bas du menu latéral mais en pied de page de l'application, sous le contenu de chaque écran (sur l'écran de connexion elle reste en bas à gauche).
+
+## v24.0 — Multisite : un client = ses propres données (version PHP / MySQL)
+- Une seule installation peut servir plusieurs entreprises clientes ; chacune a ses propres tables (préfixe `_t_<code>_`) ou sa propre base MySQL, sans aucune donnée partagée.
+- Console de l'éditeur `admin.php` : création d'un client (tables, compte Gérant temporaire), licence (essai, mensuel, annuel, gratuit), prolongation avec paiement, suspension, archivage, suppression, journal. Le compte suprême est créé la première fois avec `INSTALL_KEY`.
+- Licence : essai ou période en cours = accès complet ; 7 jours après la fin = lecture seule ; au-delà ou suspendu = accès refusé.
+- Connexion : un champ « Code entreprise » apparaît dès qu'un client est enregistré (adresse directe `?c=code`). Tant que la liste est vide, l'application reste en mode simple (une seule entreprise).
+- La démonstration est le client `demo` (gratuit, remise à zéro chaque nuit).
+- Route d'administration en lecture seule pour la console jawladev.com : `GET /jawla-admin/v1/ping` et `/clients`, signée (HMAC-SHA256, heure, nonce à usage unique, 30 appels par minute, journal). Active seulement si le secret `JAWLA_ADMIN_KEY` (32 caractères minimum) est configuré ; sinon réponse 503.
+- Tests : `node php_port/tests/multisite.cjs` (isolation, licences, route signée).

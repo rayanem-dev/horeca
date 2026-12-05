@@ -46,3 +46,9 @@ Support : Rayane Redha Madani — Rayane M. — 0670779792 — rayanem@gmail.com
 ## Démonstration en un clic (instance de démonstration uniquement)
 Chargez la démonstration depuis `install.php`, puis planifiez chaque nuit : `0 3 * * * php /chemin/vers/gestion/demo_reset.php`.
 La page de connexion affiche alors le bouton « Démonstration en un clic » (identifiant `demo`, mot de passe `demo`, droits Gérant, données fictives). Ne jamais le faire sur une installation réelle.
+
+## Multisite (installation hébergée pour plusieurs entreprises)
+- `admin.php` : console de l'éditeur (clients, licences, paiements). Première visite : créer le compte suprême avec `INSTALL_KEY`.
+- Chaque client reçoit ses propres tables (préfixe `_t_<code>_`) ; une base dédiée est possible (elle doit exister et être accessible avec le même compte MySQL).
+- Connexion des utilisateurs : code entreprise + identifiant + mot de passe (ou adresse `https://…/?c=<code>`).
+- Route d'administration lecture seule : `/jawla-admin/v1/ping` et `/clients` (secret `JAWLA_ADMIN_KEY`).

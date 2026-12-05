@@ -15,6 +15,12 @@ if (!defined('DEMO_INSTANCE') || !DEMO_INSTANCE) { http_response_code(403); echo
 set_time_limit(900);
 require APP_ROOT . '/runtime/boot.php';
 $GLOBALS['DEMO_AUTO_'] = true;
+// Multisite : la démonstration est le client « demo » de l'annuaire (tables sans préfixe particulier, licence gratuite et illimitée)
+Ms::schema();
+$pre = defined('DB_PREFIX') ? DB_PREFIX : '';
+Ms::q("INSERT IGNORE INTO _ms_clients (code, nom, licence_type, statut, prefix, note, created_at) VALUES ('demo', 'Société Démo', 'gratuit', 'actif', ?, 'Démonstration publique (remise à zéro chaque nuit)', CURDATE())", [$pre]);
+Ms::q("UPDATE _ms_clients SET statut = 'actif', archive = 0, licence_fin = NULL, essai_fin = NULL WHERE code = 'demo'");
+Store::useTenant('demo', $pre, null, false);
 try {
     app_call('setup', []);
     app_call('demoClear', []);

@@ -8,4 +8,4 @@
   <div id="iv-panel"></div>
 </div>
 
-<script src="assets/js/Inventaires_UI.1.js?v=23.7"></script>
+<script src="assets/js/Inventaires_UI.1.js?v=24.0"></script>

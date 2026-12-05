@@ -8,7 +8,8 @@ try {
     $page = js_read_view(__DIR__ . '/views/Index_UI.html.php');
     $inc = function ($m) { return js_read_view(__DIR__ . '/views/' . basename($m[1]) . '.html.php'); };
     $page = preg_replace_callback('/<\?!= include_\(\'([A-Za-z0-9_]+)\'\) \?>/', $inc, $page);
-    if (isset($_GET['pwa']) && $_GET['pwa'] !== '') $page = str_replace('src="brand.php"', 'src="brand.php?pwa=1"', $page);
+    $q = []; if (isset($_GET['pwa']) && $_GET['pwa'] !== '') $q[] = 'pwa=1'; if (isset($_GET['c']) && preg_match('/^[A-Za-z0-9_-]{2,20}$/', (string)$_GET['c'])) $q[] = 'c=' . strtolower($_GET['c']);
+    if ($q) $page = str_replace('src="brand.php"', 'src="brand.php?' . implode('&amp;', $q) . '"', $page);
     $nom = htmlspecialchars(js_str($GLOBALS['PRODUIT_NOM_'] ?? 'Gestion'), ENT_QUOTES, 'UTF-8');
     $v = '23';
     $vf = @json_decode((string)@file_get_contents(__DIR__ . '/version.json'), true); if (is_array($vf) && isset($vf['version'])) $v = rawurlencode((string)$vf['version']);

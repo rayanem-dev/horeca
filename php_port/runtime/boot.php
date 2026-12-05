@@ -16,6 +16,7 @@ date_default_timezone_set(APP_TZ);
 require_once __DIR__ . '/js.php';
 require_once __DIR__ . '/builtins.php';
 require_once __DIR__ . '/store.php';
+require_once __DIR__ . '/ms.php';
 js_install_builtins();
 js_install_store();
 

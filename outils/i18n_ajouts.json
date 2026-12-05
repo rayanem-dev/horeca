@@ -1434,5 +1434,61 @@
  "Chargement de l'écran impossible. Réessayez.": [
   "Unable to load the screen. Please try again.",
   "تعذّر تحميل الشاشة. أعد المحاولة."
+ ],
+ "Code entreprise": [
+  "Company code",
+  "رمز المؤسسة"
+ ],
+ "Saisissez le code de votre entreprise.": [
+  "Enter your company code.",
+  "أدخلوا رمز مؤسستكم."
+ ],
+ "Entreprise inconnue.": [
+  "Unknown company.",
+  "مؤسسة غير معروفة."
+ ],
+ "Accès suspendu. Contactez votre fournisseur.": [
+  "Access suspended. Contact your provider.",
+  "الوصول معلّق. اتصلوا بمزوّدكم."
+ ],
+ "Licence expirée. Contactez votre fournisseur pour la renouveler.": [
+  "Licence expired. Contact your provider to renew it.",
+  "انتهت الرخصة. اتصلوا بمزوّدكم لتجديدها."
+ ],
+ "Licence en lecture seule : modification impossible. Contactez votre fournisseur pour la renouveler.": [
+  "Read-only licence: changes are not possible. Contact your provider to renew it.",
+  "الرخصة في وضع القراءة فقط : لا يمكن التعديل. اتصلوا بمزوّدكم لتجديدها."
+ ],
+ "Session expirée. Reconnectez-vous.": [
+  "Session expired. Please sign in again.",
+  "انتهت الجلسة. أعيدوا الدخول."
+ ],
+ "? Version du site illisible (fichier version.json absent ou hors ligne)": [
+  "? Site version unreadable (version.json missing or offline)",
+  "؟ تعذّر قراءة إصدار الموقع (الملف version.json غير موجود أو لا اتصال)"
+ ],
+ "Français": [
+  "Français",
+  "Français"
+ ],
+ "Relire les données depuis le serveur": [
+  "Reload the data from the server",
+  "إعادة قراءة البيانات من الخادم"
+ ],
+ "nouveautés": [
+  "what's new",
+  "المستجدات"
+ ],
+ "© 2026 JawlaDev — Tous droits réservés": [
+  "© 2026 JawlaDev — All rights reserved",
+  "© 2026 JawlaDev — جميع الحقوق محفوظة"
+ ],
+ "⚠ Le serveur est en retard : à déployer": [
+  "⚠ The server is behind: to be deployed",
+  "⚠ الخادم متأخر : يجب نشر التحديث"
+ ],
+ "⚠ Le site est en retard : à publier (patienter 1 à 2 minutes)": [
+  "⚠ The site is behind: to be published (wait 1 to 2 minutes)",
+  "⚠ الموقع متأخر : في انتظار النشر (انتظروا دقيقة إلى دقيقتين)"
  ]
 }

@@ -8,16 +8,33 @@ final class Store {
     static $pdo = null;
     static $colsCache = [];
     static $memo = [];
+    // ── Multisite : chaque client a son jeu de tables (préfixe) ou sa propre base ──
+    static $prefix = null, $db = null, $readonly = false, $blocked = false, $tenant = '';
+    static function pfx() { return self::$prefix !== null ? self::$prefix : self::pfx(); }
+    /** Sélectionne le client servi par cette requête (avant tout accès aux données). */
+    static function useTenant($code, $prefix, $db = null, $readonly = false) {
+        self::$tenant = (string)$code; self::$prefix = (string)$prefix; self::$db = $db ?: null; self::$readonly = (bool)$readonly; self::$blocked = false;
+        self::$pdo = null; self::$colsCache = []; self::$memo = [];
+    }
+    /** Lecture seule (licence en période de grâce) : seules les écritures techniques de connexion et de journal restent permises. */
+    static function guard($name, $patch = null) {
+        if (!self::$readonly) return;
+        if ($name === 'Audit_Log') return;
+        if ($name === 'Parametres' && $patch === 'insert') return 'skip'; // valeur par défaut créée à la première lecture : ignorée, l'application retombe sur sa valeur par défaut
+        if ($name === 'Users' && is_array($patch) && !array_diff(array_map('strval', array_keys($patch)), ['last_login'])) return;
+        self::$blocked = true; if (defined('MS_DEBUG')) error_log('[ms-guard] ' . $name . ' ' . json_encode($patch));
+        throw new JsThrow(js_mkerr('Licence en lecture seule : modification impossible.'));
+    }
 
     static function connect() {
         if (self::$pdo) return self::$pdo;
-        $dsn = 'mysql:host=' . DB_HOST . ';port=' . (defined('DB_PORT') ? DB_PORT : 3306) . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+        $dsn = 'mysql:host=' . DB_HOST . ';port=' . (defined('DB_PORT') ? DB_PORT : 3306) . ';dbname=' . (self::$db ?: DB_NAME) . ';charset=utf8mb4';
         self::$pdo = new PDO($dsn, DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_NUM, PDO::ATTR_EMULATE_PREPARES => false, PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4, time_zone = '+00:00'"]);
         return self::$pdo;
     }
-    static function tn($name) { return '`' . (defined('DB_PREFIX') ? DB_PREFIX : '') . str_replace('`', '', $name) . '`'; }
+    static function tn($name) { return '`' . self::pfx() . str_replace('`', '', $name) . '`'; }
     static function q($sql, $params = []) { $st = self::connect()->prepare($sql); $st->execute($params); return $st; }
-    static function exists($name) { return (bool)self::q('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', [(defined('DB_PREFIX') ? DB_PREFIX : '') . $name])->fetchColumn(); }
+    static function exists($name) { return (bool)self::q('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', [self::pfx() . $name])->fetchColumn(); }
 
     // ── Définition des tables ──
     static function colType($c) { return preg_match('/(^|_)id$|^code$|^login$|^cle$|^role$|^statut|^date$|^type|^mois$|^numero$|^num_|^repas_type$/', $c) ? 'VARCHAR(255) NOT NULL DEFAULT \'\'' : 'LONGTEXT NOT NULL'; }
@@ -38,13 +55,13 @@ final class Store {
     }
     static function columns($name) {
         if (isset(self::$colsCache[$name])) return self::$colsCache[$name];
-        $rows = self::q('SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', [(defined('DB_PREFIX') ? DB_PREFIX : '') . $name])->fetchAll(PDO::FETCH_COLUMN);
+        $rows = self::q('SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? ORDER BY ordinal_position', [self::pfx() . $name])->fetchAll(PDO::FETCH_COLUMN);
         $rows = array_values(array_filter($rows, function ($c) { return $c !== '_rid'; }));
         if (!$rows) throw new JsThrow(js_mkerr('Table introuvable : ' . $name));
         return self::$colsCache[$name] = $rows;
     }
     static function appTables() {
-        $pre = defined('DB_PREFIX') ? DB_PREFIX : '';
+        $pre = self::pfx();
         $all = self::q('SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY table_name')->fetchAll(PDO::FETCH_COLUMN);
         $out = [];
         foreach ($all as $t) { if ($pre !== '' && strpos($t, $pre) !== 0) continue; $n = substr($t, strlen($pre)); if ($n !== '' && $n[0] !== '_') $out[] = $n; }
@@ -85,6 +102,7 @@ final class Store {
     }
     static function insertMany($name, $objs) {
         if (!$objs) return;
+        if (self::guard($name, 'insert') === 'skip') return;
         $cols = self::columns($name); $n = count($cols); $pdo = self::connect();
         $ins = 'INSERT INTO ' . self::tn($name) . ' (`' . implode('`,`', $cols) . '`) VALUES ';
         foreach (array_chunk($objs, max(1, (int)floor(60000 / $n)), false) as $chunk) {
@@ -95,6 +113,7 @@ final class Store {
         unset(self::$memo[$name]);
     }
     static function update($name, $idCol, $id, $patch) {
+        self::guard($name, $patch->p);
         $cols = self::columns($name); if (!in_array($idCol, $cols, true)) return false;
         $rows = self::q('SELECT _rid, `' . $idCol . '` FROM ' . self::tn($name) . ' WHERE `' . $idCol . '` = ? ORDER BY _rid', [self::cell($id)])->fetchAll();
         foreach ($rows as $r) {
@@ -107,6 +126,7 @@ final class Store {
         return false;
     }
     static function replace($name, $dropFn, $newObjs) {
+        self::guard($name . '#replace');
         $cols = self::columns($name);
         $rows = self::q('SELECT _rid, `' . implode('`,`', $cols) . '` FROM ' . self::tn($name) . ' ORDER BY _rid')->fetchAll();
         $drop = [];
@@ -119,7 +139,7 @@ final class Store {
         self::insertMany($name, $newObjs);
     }
     static function count($name) { if (!self::exists($name)) return 0; return (int)self::q('SELECT COUNT(*) FROM ' . self::tn($name))->fetchColumn(); }
-    static function truncate($name) { self::connect()->exec('TRUNCATE TABLE ' . self::tn($name)); unset(self::$memo[$name]); }
+    static function truncate($name) { self::guard($name . '#truncate'); self::connect()->exec('TRUNCATE TABLE ' . self::tn($name)); unset(self::$memo[$name]); }
     static function flush($name = null) { if ($name) unset(self::$memo[$name]); else self::$memo = []; }
 
     // ── Propriétés, cache, fichiers ──
@@ -140,7 +160,7 @@ final class Store {
     static function fileDelete($id) { self::sys(); self::q('DELETE FROM ' . self::tn('_files') . ' WHERE id = ?', [$id]); }
 
     // ── Sauvegardes (fichiers JSON compressés dans storage/backups) ──
-    static function backupDir() { $d = APP_STORAGE . '/backups'; if (!is_dir($d)) @mkdir($d, 0775, true); return $d; }
+    static function backupDir() { $d = APP_STORAGE . '/backups' . (self::$tenant !== '' ? '/' . preg_replace('/[^a-z0-9_-]/', '', self::$tenant) : ''); if (!is_dir($d)) @mkdir($d, 0775, true); return $d; }
     static function backup($name) {
         $dump = ['version' => 1, 'created' => date('c'), 'tables' => []];
         foreach (self::appTables() as $t) { $cols = self::columns($t); $dump['tables'][$t] = ['cols' => $cols, 'rows' => self::q('SELECT `' . implode('`,`', $cols) . '` FROM ' . self::tn($t) . ' ORDER BY _rid')->fetchAll()]; }

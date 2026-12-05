@@ -42,6 +42,7 @@ jobs:
           DB_USER: ${{ secrets.DB_USER }}
           DB_PASS: ${{ secrets.DB_PASS }}
           INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
+          JAWLA_ADMIN_KEY: ${{ secrets.JAWLA_ADMIN_KEY }}
           DEMO_INSTANCE: ${{ vars.DEMO_INSTANCE }}
         run: |
           mkdir _site
@@ -52,6 +53,7 @@ jobs:
             $q = fn($v) => var_export((string)getenv($v), true);
             $c = "<?php\ndefine(\"DB_HOST\", ".$q("DB_HOST").");\ndefine(\"DB_PORT\", 3306);\ndefine(\"DB_NAME\", ".$q("DB_NAME").");\ndefine(\"DB_USER\", ".$q("DB_USER").");\ndefine(\"DB_PASS\", ".$q("DB_PASS").");\ndefine(\"DB_PREFIX\", \"\");\ndefine(\"APP_TZ\", \"Africa/Algiers\");\ndefine(\"APP_URL\", \"https://horeca.jawladev.com/\");\ndefine(\"INSTALL_KEY\", ".$q("INSTALL_KEY").");\n";
             if (getenv("DEMO_INSTANCE") === "1") $c .= "define(\"DEMO_INSTANCE\", true);\n";
+            if (strlen((string)getenv("JAWLA_ADMIN_KEY")) >= 32) $c .= "define(\"JAWLA_ADMIN_KEY\", ".$q("JAWLA_ADMIN_KEY").");\n";
             file_put_contents("_site/config.php", $c);'
           php -l _site/config.php
           if [ "$DEMO_INSTANCE" != "1" ]; then rm -f _site/demo_reset.php; fi
