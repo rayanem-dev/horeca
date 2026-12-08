@@ -12,4 +12,4 @@
   <div id="rc-list"></div>
 </div>
 
-<script src="assets/js/Recettes_UI.1.js?v=24.3"></script>
+<script src="assets/js/Recettes_UI.1.js?v=2026.12.08.2"></script>

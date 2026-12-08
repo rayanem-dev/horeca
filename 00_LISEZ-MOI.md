@@ -466,3 +466,7 @@ plutôt qu'au coût moyen actuel.
 - Écran « Base de données » (version PHP) : ne parle plus de « cellules » ni de limite de 10 millions héritées de Google.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
+
+## v24.4 (2026.12.08.2) — Notes de version publiques
+- Les versions portent désormais un numéro daté `AAAA.MM.JJ.n` (par exemple 2026.12.08.2).
+- `https://horeca.jawladev.com/nouveautes.json` publie les nouveautés des 20 dernières versions, en français, anglais et arabe, pour la vitrine. Il est généré depuis `outils/nouveautes.json` à chaque livraison et porte le même numéro que `version.json`.

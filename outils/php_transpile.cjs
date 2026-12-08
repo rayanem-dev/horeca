@@ -274,6 +274,7 @@ const VIEW_TEXT = {
 };
 function viewText(f, src) { (VIEW_TEXT[f] || []).forEach(([a, b]) => { if (src.indexOf(a) < 0) throw new Error('texte de vue introuvable : ' + f + ' : ' + a.slice(0, 40)); src = src.split(a).join(b); }); return src; }
 // ───────── Programme principal ─────────
+const cmpV = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 function main() {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const names = fs.readdirSync(ROOT).filter(f => f.endsWith('.gs')).sort((a, b) => (a === 'Service.gs' ? -1 : b === 'Service.gs' ? 1 : a.localeCompare(b)));
@@ -299,6 +300,21 @@ function main() {
   // version unique : APP_VERSION_ de Service.gs → php_port/version.json (lu par la vitrine et par le pied de page)
   const mv = /const APP_VERSION_ = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'Service.gs'), 'utf8')); if (!mv) throw new Error('APP_VERSION_ introuvable dans Service.gs');
   const ver = mv[1]; fs.writeFileSync(path.join(ROOT, 'php_port', 'version.json'), JSON.stringify({ version: ver }) + '\n');
+  // notes de version publiques (https://<app>.jawladev.com/nouveautes.json, lues par la vitrine) : générées depuis outils/nouveautes.json, même numéro que version.json
+  (function () {
+    const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'outils', 'nouveautes.json'), 'utf8')), L = src.versions;
+    if (!Array.isArray(L) || !L.length) throw new Error('outils/nouveautes.json : aucune version');
+    if (L[0].version !== ver) throw new Error('outils/nouveautes.json : la version la plus récente (' + L[0].version + ') doit être celle de APP_VERSION_ (' + ver + ') : ajoutez l\'entrée de cette livraison');
+    const interdit = /\b(sql|mysql|csp|https?|hsts|htaccess|hmac|api|token|jeton|hash|database|server|serveur)\b|base de donn[ée]es|قاعدة البيانات|الخادم/i; let prev = '';
+    L.forEach(e => {
+      if (!/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(e.version)) throw new Error('version invalide : ' + e.version);
+      if (e.date !== e.version.split('.').slice(0, 3).join('-')) throw new Error('date incohérente avec la version : ' + e.version);
+      if (prev && cmpV(e.version, prev) >= 0) throw new Error('les versions doivent être classées de la plus récente à la plus ancienne : ' + e.version);
+      prev = e.version;
+      ['fr', 'en', 'ar'].forEach(l => { const a = e[l]; if (!Array.isArray(a) || a.length < 1 || a.length > 2 || a.some(x => typeof x !== 'string' || !x.trim() || x.length > 220)) throw new Error(e.version + ' : « ' + l + ' » doit contenir 1 ou 2 phrases courtes'); if (a.some(x => interdit.test(x))) throw new Error(e.version + ' : « ' + l + ' » contient un terme technique'); });
+    });
+    fs.writeFileSync(path.join(ROOT, 'php_port', 'nouveautes.json'), JSON.stringify({ versions: L.slice(0, 20).map(e => ({ version: e.version, date: e.date, fr: e.fr, en: e.en, ar: e.ar })) }) + '\n');
+  })();
   const extract = (f, html) => {
     let n = 0;
     return html.replace(/<script>([\s\S]*?)<\/script>/g, (m, body) => {

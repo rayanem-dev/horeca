@@ -85,4 +85,9 @@ jobs:
           sleep 3
           code=$(curl -s -o /dev/null -w '%{http_code}' https://horeca.jawladev.com/); echo "Accueil : $code"
           curl -sS https://horeca.jawladev.com/version.json; echo
+          nc=$(curl -s -o /tmp/nouv.json -w '%{http_code}' https://horeca.jawladev.com/nouveautes.json); echo "nouveautes.json : $nc"
+          [ "$nc" = "200" ] || { echo "::error::nouveautes.json n'est pas servi (code $nc)"; exit 1; }
+          v1=$(curl -s https://horeca.jawladev.com/version.json | python3 -c 'import sys,json;print(json.load(sys.stdin)["version"])')
+          v2=$(python3 -c 'import json;print(json.load(open("/tmp/nouv.json"))["versions"][0]["version"])')
+          [ "$v1" = "$v2" ] || { echo "::error::nouveautes.json ($v2) et version.json ($v1) ne portent pas le même numéro"; exit 1; }
           [ "$code" = "200" ]
