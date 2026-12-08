@@ -101,10 +101,10 @@ return js_obj(['repas_type' => js_get($l, 'repas_type'), 'prevus' => js_get($l, 
 }))]));
 }
 $lignesC = js_call(js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 0)), 'qte_demandee' => 20]), js_obj(['produit_id' => js_callf($id, js_get($P, 1)), 'qte_demandee' => 12])]), 'concat', (js_truthy($PX) ? js_arr([js_obj(['produit_id' => js_callf($id, $PX), 'qte_demandee' => 15])]) : js_arr([])));
-js_callf($go, 'Commande de site : création', 'rb1', 'commandes.save', js_obj(['site_id' => $S1, 'date_livraison' => js_cf('addDaysStr_', $auj, 1), 'commentaire' => 'Commande de la semaine (parcours de démonstration)', 'lignes' => $lignesC]));
+js_callf($go, 'Commande de site : création', 'rb1', 'commandes.save', js_obj(['site_id' => $S1, 'date_livraison' => js_cf('addDaysStr_', $auj, 1), 'commentaire' => 'Commande de la semaine', 'lignes' => $lignesC]));
 $cb = js_callf($go, 'Commandes : lecture', 'dop', 'commandes.bootstrap');
 $cmd = (js_truthy($__t0 = $cb) ? js_get(js_call(js_get($cb, 'commandes'), 'filter', new JsFn(function($__this, $c = null) {
-return (js_truthy($__t0 = js_seq(js_get($c, 'statut'), 'EN_ATTENTE')) ? js_ge(js_call(js_get($c, 'commentaire'), 'indexOf', 'parcours'), 0) : $__t0);
+return (js_truthy($__t0 = js_seq(js_get($c, 'statut'), 'EN_ATTENTE')) ? js_ge(js_call(js_get($c, 'commentaire'), 'indexOf', 'Commande de la semaine'), 0) : $__t0);
 })), 0) : $__t0);
 if (js_truthy($cmd)) {
 js_callf($go, 'Commande : validation par la cellule opération', 'dop', 'commandes.validate', js_obj(['commande_id' => js_get($cmd, 'commande_id'), 'lignes' => js_call(js_get($cmd, 'lignes'), 'map', new JsFn(function($__this, $l = null) {
@@ -129,7 +129,7 @@ $brouillons = (js_truthy($bb) ? js_call(js_get($bb, 'bons'), 'filter', new JsFn(
 return js_seq(js_get($b, 'statut'), 'BROUILLON');
 })) : js_arr([]));
 js_call(js_call($brouillons, 'slice', 0, 2), 'forEach', new JsFn(function($__this, $b = null, $i = null) use ($go, $auj, $prods, $prix) {
-js_callf($go, js_add(js_add('Bon ', (js_truthy($__t0 = js_get($b, 'numero')) ? $__t0 : js_add($i, 1))), ' : fournisseur et prix'), 'achat', 'bonsCommande.save', js_obj(['bc_id' => js_get($b, 'bc_id'), 'fournisseur_id' => 'DEMO-F1', 'date' => $auj, 'commentaire' => 'Réapprovisionnement (démonstration)', 'lignes' => js_call(js_get($b, 'lignes'), 'map', new JsFn(function($__this, $l = null) use ($prods, $prix) {
+js_callf($go, js_add(js_add('Bon ', (js_truthy($__t0 = js_get($b, 'numero')) ? $__t0 : js_add($i, 1))), ' : fournisseur et prix'), 'achat', 'bonsCommande.save', js_obj(['bc_id' => js_get($b, 'bc_id'), 'fournisseur_id' => 'DEMO-F1', 'date' => $auj, 'commentaire' => 'Réapprovisionnement', 'lignes' => js_call(js_get($b, 'lignes'), 'map', new JsFn(function($__this, $l = null) use ($prods, $prix) {
 $pr = js_call($prods, 'find', new JsFn(function($__this, $x = null) use ($l) {
 return js_seq(js_get($x, 'produit_id'), js_get($l, 'produit_id'));
 }));
@@ -181,7 +181,7 @@ js_callf($go, 'Inventaire : validation et ajustement du stock', 'dop', 'inventai
 }
 }
 js_callf($go, 'Cession de produits entre le site Nord et le site Sud', 'dop', 'cessions.create', js_obj(['site_source_id' => $S1, 'site_dest_id' => $S2, 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 3)), 'quantite' => 3]), js_obj(['produit_id' => js_callf($id, js_get($P, 4)), 'quantite' => 2])])]));
-js_callf($go, 'Recette : création d\'une fiche technique', 'dop', 'recettes.save', js_obj(['nom' => 'Gratin de pâtes (démo)', 'nom_ar' => '', 'categorie' => 'Plat', 'base_personnes' => 100, 'actif' => true, 'note' => 'DEMO-recette', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 5)), 'quantite' => 12]), js_obj(['produit_id' => js_callf($id, js_get($P, 6)), 'quantite' => 8])])]));
+js_callf($go, 'Recette : création d\'une fiche technique', 'dop', 'recettes.save', js_obj(['nom' => 'Gratin de pâtes', 'nom_ar' => '', 'categorie' => 'Plat', 'base_personnes' => 100, 'actif' => true, 'note' => 'DEMO-recette', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 5)), 'quantite' => 12]), js_obj(['produit_id' => js_callf($id, js_get($P, 6)), 'quantite' => 8])])]));
 $mj = js_callf($go, 'Menus du site Nord : lecture', 'chef1', 'menus.day', js_obj(['site_id' => $S1, 'date' => $auj]));
 $mn = (js_truthy($__t9 = $mj) ? js_get(js_call(js_get($mj, 'menus'), 'filter', new JsFn(function($__this, $m = null) {
 return js_seq(js_get($m, 'statut'), 'BROUILLON');
@@ -203,6 +203,9 @@ js_callf($go, 'Menu du site Sud : sortie de stock', 'rb2', 'menus.sortir', js_ob
 return js_obj(['produit_id' => js_get($l, 'produit_id'), 'qte_sortie' => js_get($l, 'qte_demandee'), 'motif' => '']);
 }))]));
 }
+js_callf($go, 'Menu de demain (déjeuner)', 'chef1', 'menus.save', js_obj(['site_id' => $S1, 'date' => js_cf('addDaysStr_', $auj, 1), 'repas_type' => 'DEJ', 'personnes' => 200, 'plat_ids' => js_arr(['DEMO-R1'])]));
+js_callf($go, 'Menu de demain (dîner)', 'chef1', 'menus.save', js_obj(['site_id' => $S1, 'date' => js_cf('addDaysStr_', $auj, 1), 'repas_type' => 'DIN', 'personnes' => 180, 'plat_ids' => js_arr(['DEMO-R2'])]));
+js_callf($go, 'Menu d\'après-demain (déjeuner)', 'chef1', 'menus.save', js_obj(['site_id' => $S1, 'date' => js_cf('addDaysStr_', $auj, 2), 'repas_type' => 'DEJ', 'personnes' => 200, 'plat_ids' => js_arr(['DEMO-R1'])]));
 js_callf($go, 'Prévisions : besoins déduits des menus à venir', 'rb1', 'previsions.besoins', js_obj(['site_id' => $S1]));
 js_callf($go, 'Prévisions : écarts entre théorique et réel', 'dop', 'previsions.ecarts', js_obj(['site_id' => $S1]));
 $cid = js_callf($go, 'Caisse : demande d\'alimentation (signature électronique)', 'rb1', 'caisse.demander', js_obj(['site_id' => $S1, 'montant' => 30000, 'motif' => 'Achats locaux de la semaine (parcours)', 'demandeur_nom' => js_callf($nom, 'rb1'), 'demandeur_poste' => 'Responsable de base', 'esign_pw' => $PW]));
@@ -210,7 +213,7 @@ if (js_truthy($cid)) {
 js_callf($go, 'Caisse : validation par la cellule opération', 'dop', 'caisse.valider', js_obj(['caisse_id' => $cid, 'montant' => 25000]));
 js_callf($go, 'Caisse : versement par le DAF', 'daf', 'caisse.verser', js_obj(['caisse_id' => $cid, 'mode' => 'Espèces', 'num_piece' => 'DEMO-RECU-1', 'recu_nom' => js_callf($nom, 'rb1'), 'recu_poste' => 'Responsable de base']));
 js_callf($go, 'Caisse : confirmation de la réception des fonds (signature électronique)', 'rb1', 'caisse.confirmerReception', js_obj(['caisse_id' => $cid, 'esign_pw' => $PW]));
-js_callf($go, 'Caisse : dépense (achat local entré en stock)', 'rb1', 'caisse.depenser', js_obj(['caisse_id' => $cid, 'date' => $hier, 'fournisseur' => 'Fournisseur démo', 'num_piece' => 'DEMO-TK-1', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 7)), 'quantite' => 20, 'prix' => js_callf($prix, js_get($P, 7))]), js_obj(['produit_id' => js_callf($id, js_get($P, 8)), 'quantite' => 10, 'prix' => js_callf($prix, js_get($P, 8))])])]));
+js_callf($go, 'Caisse : dépense (achat local entré en stock)', 'rb1', 'caisse.depenser', js_obj(['caisse_id' => $cid, 'date' => $hier, 'fournisseur' => 'Fournisseur principal', 'num_piece' => 'DEMO-TK-1', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 7)), 'quantite' => 20, 'prix' => js_callf($prix, js_get($P, 7))]), js_obj(['produit_id' => js_callf($id, js_get($P, 8)), 'quantite' => 10, 'prix' => js_callf($prix, js_get($P, 8))])])]));
 js_callf($go, 'Caisse : demande de clôture', 'rb1', 'caisse.demanderCloture', js_obj(['caisse_id' => $cid, 'justification' => 'Achats de la semaine justifiés, reliquat rendu']));
 js_callf($go, 'Caisse : validation de la clôture', 'dop', 'caisse.validerCloture', js_obj(['caisse_id' => $cid]));
 }
@@ -246,16 +249,19 @@ if ((js_truthy($day) && js_truthy(js_get($day, 'att')))) {
 js_callf($go, 'Attachement du jour : signature du client et du prestataire (signature électronique)', 'rb1', 'attclient.signDay', js_obj(['attc_id' => js_get(js_get($day, 'att'), 'attc_id'), 'signe_client_nom' => 'Karim Benali', 'signe_client_qualite' => 'Responsable base de vie', 'presta_nom' => js_callf($nom, 'rb1'), 'presta_poste' => 'Responsable de base', 'esign_pw' => $PW]));
 }
 }
-js_callf($go, 'Attachement du mois : validation par la direction (signatures du client et du prestataire)', 'dop', 'attclient.validateMonth', js_obj(['site_id' => $S1, 'client_id' => $C1, 'mois' => js_call($hier, 'slice', 0, 7), 'decision' => 'Validé (parcours de démonstration)', 'client_signataire' => 'Karim Benali', 'client_qualite' => 'Responsable base de vie', 'presta_nom' => js_callf($nom, 'dop'), 'presta_poste' => 'Directeur des opérations', 'esign_pw' => $PW]));
-js_callf($go, 'Catalogue : ajout d\'un produit', 'achat', 'catalogue.save', js_obj(['designation' => 'Produit ajouté pendant la démonstration', 'code' => 'DEMO-NOUVEAU', 'categorie_id' => 'AG', 'unite' => 'KG', 'prix_reference' => 250, 'seuil_alerte' => 10, 'qte_reappro' => 20, 'actif' => true]));
-js_callf($go, 'Fournisseurs : ajout d\'un fournisseur', 'achat', 'fournisseurs.save', js_obj(['nom' => 'Fournisseur secondaire (démo)', 'contact' => 'DEMO-contact', 'telephone' => '0550 00 00 00', 'adresse' => 'Zone industrielle', 'delai_paiement_j' => 15, 'actif' => true]));
+js_callf($go, 'Attachement du mois : validation par la direction (signatures du client et du prestataire)', 'dop', 'attclient.validateMonth', js_obj(['site_id' => $S1, 'client_id' => $C1, 'mois' => js_call($hier, 'slice', 0, 7), 'decision' => 'Validé', 'client_signataire' => 'Karim Benali', 'client_qualite' => 'Responsable base de vie', 'presta_nom' => js_callf($nom, 'dop'), 'presta_poste' => 'Directeur des opérations', 'esign_pw' => $PW]));
+$prodAjoute = js_callf($go, 'Catalogue : ajout d\'un produit', 'achat', 'catalogue.save', js_obj(['designation' => 'Huile d\'olive', 'code' => 'DEMO-NOUVEAU', 'categorie_id' => 'AG', 'unite' => 'KG', 'prix_reference' => 250, 'seuil_alerte' => 10, 'qte_reappro' => 20, 'actif' => true]));
+if (js_truthy($prodAjoute)) {
+js_call($GLOBALS['Db_'], 'update', 'Catalogue_Produits', 'produit_id', (js_seq(js_typeof($prodAjoute), 'string') ? $prodAjoute : js_get($prodAjoute, 'produit_id')), js_obj(['code' => 'DEMO-AG-046']));
+}
+js_callf($go, 'Fournisseurs : ajout d\'un fournisseur', 'achat', 'fournisseurs.save', js_obj(['nom' => 'Fournisseur secondaire', 'contact' => 'DEMO-contact', 'telephone' => '0550 00 00 00', 'adresse' => 'Zone industrielle', 'delai_paiement_j' => 15, 'actif' => true]));
 $ach = js_callf($go, 'Achat direct au Magasin Central', 'achat', 'achats.save', js_obj(['date' => $auj, 'type_achat' => 'CENTRAL', 'fournisseur_id' => 'DEMO-F1', 'num_document' => 'BL-F-DEMO-5', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 10)), 'quantite' => 40, 'prix_achat_reel' => js_callf($prix, js_get($P, 10))])])]));
 $ach2 = js_callf($go, 'Achat direct à annuler', 'achat', 'achats.save', js_obj(['date' => $auj, 'type_achat' => 'CENTRAL', 'fournisseur_id' => 'DEMO-F1', 'num_document' => 'BL-F-DEMO-6', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 11)), 'quantite' => 5, 'prix_achat_reel' => js_callf($prix, js_get($P, 11))])])]));
 if ((js_truthy($ach2) && js_truthy(js_get($ach2, 'achat_id')))) {
-js_callf($go, 'Achat : annulation avec motif (Gérant)', 'gerant', 'achats.cancel', js_obj(['achat_id' => js_get($ach2, 'achat_id'), 'motif' => 'Doublon de saisie (démonstration)']));
+js_callf($go, 'Achat : annulation avec motif (Gérant)', 'gerant', 'achats.cancel', js_obj(['achat_id' => js_get($ach2, 'achat_id'), 'motif' => 'Doublon de saisie']));
 }
 js_callf($go, 'Sortie libre de stock par le magasinier', 'mag1', 'sorties.save', js_obj(['site_id' => $S1, 'date' => $hier, 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 9)), 'repas_type' => 'DEJ', 'quantite' => 1])])]));
-js_callf($go, 'Commande de site à annuler : création', 'rb2', 'commandes.save', js_obj(['site_id' => $S2, 'date_livraison' => js_cf('addDaysStr_', $auj, 2), 'commentaire' => 'Commande de contrôle (démonstration)', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 0)), 'qte_demandee' => 5])])]));
+js_callf($go, 'Commande de site à annuler : création', 'rb2', 'commandes.save', js_obj(['site_id' => $S2, 'date_livraison' => js_cf('addDaysStr_', $auj, 2), 'commentaire' => 'Commande à annuler', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 0)), 'qte_demandee' => 5])])]));
 $cb2 = js_callf($go, 'Commandes : relecture', 'dop', 'commandes.bootstrap');
 $c2 = (js_truthy($__t15 = $cb2) ? js_get(js_call(js_get($cb2, 'commandes'), 'filter', new JsFn(function($__this, $c = null) {
 return (js_truthy($__t0 = js_seq(js_get($c, 'statut'), 'EN_ATTENTE')) ? js_ge(js_call(js_get($c, 'commentaire'), 'indexOf', 'contrôle'), 0) : $__t0);
@@ -266,14 +272,14 @@ return js_obj(['ligne_id' => js_get($l, 'ligne_id'), 'qte_validee' => js_get($l,
 }))]));
 js_callf($go, 'Commande : annulation de la validation', 'dop', 'commandes.cancelValidation', js_obj(['commande_id' => js_get($c2, 'commande_id')]));
 }
-js_callf($go, 'Bon de commande : création d\'un brouillon à renvoyer', 'achat', 'bonsCommande.save', js_obj(['fournisseur_id' => 'DEMO-F1', 'date' => $auj, 'commentaire' => 'Bon à renvoyer (démonstration)', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 4)), 'quantite' => 30, 'prix_unitaire' => js_callf($prix, js_get($P, 4))])])]));
+js_callf($go, 'Bon de commande : création d\'un brouillon à renvoyer', 'achat', 'bonsCommande.save', js_obj(['fournisseur_id' => 'DEMO-F1', 'date' => $auj, 'commentaire' => 'Bon à renvoyer', 'lignes' => js_arr([js_obj(['produit_id' => js_callf($id, js_get($P, 4)), 'quantite' => 30, 'prix_unitaire' => js_callf($prix, js_get($P, 4))])])]));
 $bb3 = js_callf($go, 'Bons de commande : relecture', 'achat', 'bonsCommande.bootstrap');
 $brv = (js_truthy($__t16 = $bb3) ? js_get(js_call(js_get($bb3, 'bons'), 'filter', new JsFn(function($__this, $b = null) {
 return (js_truthy($__t0 = js_get($b, 'commentaire')) ? js_seq(js_call(js_get($b, 'commentaire'), 'indexOf', 'Bon à renvoyer'), 0) : $__t0);
 })), 0) : $__t16);
 if (js_truthy($brv)) {
 js_callf($go, 'Bon : soumission', 'achat', 'bonsCommande.submit', js_obj(['bc_id' => js_get($brv, 'bc_id')]));
-js_callf($go, 'Bon : renvoi à l\'acheteur avec motif', 'dop', 'bonsCommande.returnBc', js_obj(['bc_id' => js_get($brv, 'bc_id'), 'motif' => 'Quantité à revoir (démonstration)']));
+js_callf($go, 'Bon : renvoi à l\'acheteur avec motif', 'dop', 'bonsCommande.returnBc', js_obj(['bc_id' => js_get($brv, 'bc_id'), 'motif' => 'Quantité à revoir']));
 }
 $rc = js_callf($go, 'Rapports : catalogue', 'dop', 'rapports.bootstrap');
 if (js_truthy($rc)) {

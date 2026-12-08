@@ -23,6 +23,8 @@ Ms::q("UPDATE _ms_clients SET statut = 'actif', archive = 0, licence_fin = NULL,
 Store::useTenant('demo', $pre, null, false);
 try {
     app_call('setup', []);
+    // anciens produits ajoutés par le parcours de démonstration (avant la v24.3 ils n'étaient pas marqués « DEMO- » et s'accumulaient à chaque remise à zéro)
+    Store::q('DELETE FROM ' . Store::tn('Catalogue_Produits') . ' WHERE designation IN (?, ?) AND produit_id LIKE ?', ['Produit ajouté pendant la démonstration', 'Huile d\'olive', 'PRD-%']);
     app_call('demoClear', []);
     app_call('demoData', []);
     $dir = defined('APP_STORAGE') ? APP_STORAGE : APP_ROOT . '/storage';

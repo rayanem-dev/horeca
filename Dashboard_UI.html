@@ -50,7 +50,8 @@
   const num = function (n) { return Number(n || 0); };
   const compact = function (v) { v = Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace('.', ',') + ' M' : Math.abs(v) >= 1e3 ? Math.round(v / 1e3) + ' k' : String(Math.round(v)); return v; };
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  const moisCourt = function (m) { return MOIS[Number(m.slice(5, 7)) - 1] || m; };
+  const tx = function (w) { return (window.i18n && window.i18n.t) ? window.i18n.t(w) : w; };
+  const moisCourt = function (m) { const x = MOIS[Number(m.slice(5, 7)) - 1] || m; return (window.i18n && window.i18n.t) ? window.i18n.t(x) : x; };
   const pctOf = function (a, b) { return b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : 0; };
 
   // Jauge en demi-cercle : pct de 0 à 100, ton = ok / warn / bad
@@ -86,8 +87,8 @@
     [0, .5, 1].forEach(function (f) { const y = T + ih - ih * f; g += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + C.line + '" stroke-width="1"/><text x="' + (L - 4) + '" y="' + (y + 3) + '" text-anchor="end">' + compact(top * f) + '</text>'; });
     m.forEach(function (x, i) {
       const x0 = L + i * bw + bw * .16, w = bw * .3, ha = ih * x.achats / top, hp = ih * x.paye / top;
-      g += '<rect x="' + x0 + '" y="' + (T + ih - ha) + '" width="' + w + '" height="' + ha + '" rx="2" fill="' + C.ok + '"><title>' + esc(moisCourt(x.mois) + ' : achats ' + money(x.achats)) + '</title></rect>' +
-        '<rect x="' + (x0 + w + 2) + '" y="' + (T + ih - hp) + '" width="' + w + '" height="' + hp + '" rx="2" fill="' + C.warn + '"><title>' + esc(moisCourt(x.mois) + ' : payé ' + money(x.paye)) + '</title></rect>' +
+      g += '<rect x="' + x0 + '" y="' + (T + ih - ha) + '" width="' + w + '" height="' + ha + '" rx="2" fill="' + C.ok + '"><title>' + esc(moisCourt(x.mois) + ' : ' + tx('achats') + ' ' + money(x.achats)) + '</title></rect>' +
+        '<rect x="' + (x0 + w + 2) + '" y="' + (T + ih - hp) + '" width="' + w + '" height="' + hp + '" rx="2" fill="' + C.warn + '"><title>' + esc(moisCourt(x.mois) + ' : ' + tx('payé') + ' ' + money(x.paye)) + '</title></rect>' +
         '<text x="' + (L + i * bw + bw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + moisCourt(x.mois) + '</text>';
     });
     return '<svg class="db-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Achats et paiements des 6 derniers mois">' + g + '</svg>' +
@@ -212,7 +213,7 @@
     if (O) {
       out.push('<div class="db-h"><h2 class="display">Activité des 30 derniers jours</h2><span>Mouvements entre le Magasin Central et les sites</span></div>' +
         '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">' +
-        (P.ecarts && P.ecarts.nb_menus > 0 && P.ecarts.valeur_ecart != null ? kpi('Sorties contre recettes (mois)', (P.ecarts.ecart_pct > 0 ? '+' : '') + (P.ecarts.ecart_pct == null ? '—' : String(P.ecarts.ecart_pct).replace('.', ',') + ' %'), money(P.ecarts.valeur_ecart) + ' sur ' + P.ecarts.nb_menus + ' menu(s) sorti(s)', P.ecarts.ecart_pct > 5 ? 'bad' : P.ecarts.ecart_pct > 2 ? 'warn' : 'ok') : '') +
+        (P.ecarts && P.ecarts.nb_menus > 0 && P.ecarts.valeur_ecart != null ? kpi('Sorties contre recettes (mois)', (P.ecarts.ecart_pct > 0 ? '+' : '') + (P.ecarts.ecart_pct == null ? '—' : String(P.ecarts.ecart_pct).replace('.', ',') + ' %'), money(P.ecarts.valeur_ecart) + ' ' + tx('sur') + ' ' + P.ecarts.nb_menus + ' ' + tx('menu(s) sorti(s)'), P.ecarts.ecart_pct > 5 ? 'bad' : P.ecarts.ecart_pct > 2 ? 'warn' : 'ok') : '') +
         kpi('Réceptions sur site', String(O.rec_30j), O.rec_ecarts_30j + ' avec écart', O.rec_ecarts_30j > 0 ? 'warn' : 'ok') +
         kpi('Cessions inter-sites', String(O.cessions_30j), 'transferts entre sites', 'neutral') +
         kpi('Commandes en attente', String(O.cmd_attente), 'à valider par la cellule opération', O.cmd_attente > 0 ? 'warn' : 'ok') +
@@ -232,7 +233,7 @@
     P.objectifMoyen = D && D.objectif_moyen ? D.objectif_moyen : null;
     box.innerHTML = render(P);
     box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { openModule(b.dataset.go); }; });
-    document.getElementById('db-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('db-date').textContent = new Date().toLocaleDateString({ fr: 'fr-FR', en: 'en-GB', ar: 'ar-DZ' }[(window.i18n && window.i18n.lang && window.i18n.lang()) || 'fr'] || 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     if (D) renderSites(D);
   }
 

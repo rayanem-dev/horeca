@@ -465,10 +465,10 @@
     return '<div class="panel p-6 mb-4"><h2 class="display text-lg mb-1">Santé et optimisation de la base</h2>' +
       '<p class="hint mb-3">Cette base MySQL supporte de très gros volumes. L\'application ne lit chaque table qu\'une seule fois par requête ; l\'optimisation purge le journal d\'audit ancien et défragmente les tables, sans toucher à vos données métier.</p>' +
       '<div class="flex flex-wrap items-center gap-3 mb-3"><span class="badge" style="' + (ok ? '' : 'background:#f6e7c8;color:#7a5410') + '">' + (ok ? 'Base en bonne santé' : 'À optimiser') + '</span>' +
-      '<span>' + nbf(x.cellules) + ' cellules utilisées sur ' + nbf(x.limite) + ' (<b>' + x.pourcent.toLocaleString('fr-FR') + ' %</b>)</span><span class="hint">Journal d\'audit : ' + nbf(x.audit_lignes) + ' ligne(s)</span></div>' +
-      '<div class="overflow-x-auto mb-4"><table class="tbl"><thead><tr><th>Onglet le plus volumineux</th><th class="text-right">Lignes</th><th class="text-right">Cellules</th><th class="text-right">Lignes / colonnes vides en excès</th></tr></thead><tbody>' +
+      '<span>' + nbf(x.cellules) + ' valeurs enregistrées</span><span class="hint">Journal d\'audit : ' + nbf(x.audit_lignes) + ' ligne(s)</span></div>' +
+      '<div class="overflow-x-auto mb-4"><table class="tbl"><thead><tr><th>Table la plus volumineuse</th><th class="text-right">Lignes</th><th class="text-right">Valeurs</th><th class="text-right">Lignes / colonnes vides en excès</th></tr></thead><tbody>' +
       top.map(function (t) { return '<tr><td>' + esc(t.sheet) + '</td><td class="text-right">' + nbf(t.lignes) + '</td><td class="text-right">' + nbf(t.cellules) + '</td><td class="text-right">' + nbf(t.lignes_vides) + ' / ' + t.colonnes_vides + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      (x.lourds.length ? '<p class="mb-3" style="color:#8a2a17">Onglet(s) de plus de 20 000 lignes : ' + esc(x.lourds.join(', ')) + '. Créez une sauvegarde de l\'année écoulée puis videz l\'historique ancien.</p>' : '') +
+      (x.lourds.length ? '<p class="mb-3" style="color:#8a2a17">Table(s) de plus de 20 000 lignes : ' + esc(x.lourds.join(', ')) + '. Créez une sauvegarde de l\'année écoulée puis videz l\'historique ancien.</p>' : '') +
       '<div class="flex flex-wrap items-end gap-3"><div style="width:14rem"><label class="label" for="opt-j">Garder le journal d\'audit (jours)</label><input class="input" id="opt-j" type="number" min="30" value="180"></div>' +
       '<button class="btn btn-primary" id="b-opt">Optimiser maintenant</button></div>' +
       '<p class="hint mt-2">Une sauvegarde de sécurité est créée avant. Purge du journal ancien, suppression des lignes vides et des lignes / colonnes en excès.</p></div>';

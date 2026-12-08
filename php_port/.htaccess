@@ -33,6 +33,12 @@ DirectoryIndex index.php
     Header set Access-Control-Allow-Origin "https://jawladev.com"
   </FilesMatch>
 </IfModule>
+# Fichiers de l'interface (adresses versionnées « ?v=… ») : conservés une semaine par le navigateur
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
 # HTTPS obligatoire
 RewriteEngine On
 RewriteCond %{HTTPS} off

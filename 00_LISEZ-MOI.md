@@ -460,3 +460,9 @@ plutôt qu'au coût moyen actuel.
 - La console jawladev.com peut maintenant, par la route signée `/jawla-admin/v1/` : créer un espace d'essai (`POST /evaluation`, avec e-mail d'invitation contenant un lien pour choisir son mot de passe, valable 7 jours et à usage unique) et agir sur une licence (`POST /licence` : prolonger, fixer la fin, suspendre, réactiver, convertir en mensuel ou annuel).
 - Chaque action est rejouable sans effet grâce à l'en-tête `X-JD-Idem`, ne touche qu'un client, ne supprime rien et est journalisée. Le compte suprême (`admin.php`) et la connexion des utilisateurs sont inchangés.
 - Tests : `node php_port/tests/admin_actions.cjs` (contre l'application ou contre le serveur d'exemple de JawlaDev).
+
+## v24.3 — Parcours complet avant présentation : corrections
+- Démonstration : le produit ajouté par le parcours n'est plus laissé en place à chaque remise à zéro (le catalogue de la démo s'allongeait d'une ligne « Produit ajouté pendant la démonstration » chaque nuit) ; noms plus naturels (Base Nord / Base Sud, Client A / B, Fournisseur principal, utilisateurs avec de vrais noms), société avec adresse et coordonnées fictives, effectifs du jour déjà saisis (Jauge PRJ et Rapport quotidien affichent des chiffres), menus des deux prochains jours (Prévisions), commande de bout en bout (validation, expédition, réception avec écart).
+- Écran « Base de données » (version PHP) : ne parle plus de « cellules » ni de limite de 10 millions héritées de Google.
+- Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
+- Écran « Sortie libre » : la liste des repas n'est plus coupée.

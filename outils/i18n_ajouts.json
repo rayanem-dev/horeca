@@ -1490,5 +1490,353 @@
  "⚠ Le site est en retard : à publier (patienter 1 à 2 minutes)": [
   "⚠ The site is behind: to be published (wait 1 to 2 minutes)",
   "⚠ الموقع متأخر : في انتظار النشر (انتظروا دقيقة إلى دقيقتين)"
+ ],
+ "Poulet entier": [
+  "Whole chicken",
+  "دجاج كامل"
+ ],
+ "Bœuf haché": [
+  "Minced beef",
+  "لحم بقري مفروم"
+ ],
+ "Filet de poisson blanc": [
+  "White fish fillet",
+  "فيليه سمك أبيض"
+ ],
+ "Escalope de dinde": [
+  "Turkey escalope",
+  "إسكالوب الديك الرومي"
+ ],
+ "Saucisse": [
+  "Sausage",
+  "نقانق"
+ ],
+ "Riz long": [
+  "Long-grain rice",
+  "أرز طويل الحبة"
+ ],
+ "Pâtes": [
+  "Pasta",
+  "معكرونة"
+ ],
+ "Farine": [
+  "Flour",
+  "دقيق"
+ ],
+ "Huile de tournesol": [
+  "Sunflower oil",
+  "زيت دوار الشمس"
+ ],
+ "Sucre": [
+  "Sugar",
+  "سكر"
+ ],
+ "Sel fin": [
+  "Fine salt",
+  "ملح ناعم"
+ ],
+ "Lentilles": [
+  "Lentils",
+  "عدس"
+ ],
+ "Pois chiches": [
+  "Chickpeas",
+  "حمص"
+ ],
+ "Concentré de tomate": [
+  "Tomato paste",
+  "معجون الطماطم"
+ ],
+ "Semoule": [
+  "Semolina",
+  "سميد"
+ ],
+ "Café": [
+  "Coffee",
+  "قهوة"
+ ],
+ "Thé": [
+  "Tea",
+  "شاي"
+ ],
+ "Pommes de terre": [
+  "Potatoes",
+  "بطاطا"
+ ],
+ "Carottes": [
+  "Carrots",
+  "جزر"
+ ],
+ "Oignons": [
+  "Onions",
+  "بصل"
+ ],
+ "Tomates": [
+  "Tomatoes",
+  "طماطم"
+ ],
+ "Courgettes": [
+  "Courgettes",
+  "كوسة"
+ ],
+ "Salade verte": [
+  "Green salad",
+  "خس"
+ ],
+ "Pommes": [
+  "Apples",
+  "تفاح"
+ ],
+ "Bananes": [
+  "Bananas",
+  "موز"
+ ],
+ "Oranges": [
+  "Oranges",
+  "برتقال"
+ ],
+ "Poivrons": [
+  "Peppers",
+  "فلفل"
+ ],
+ "Ail": [
+  "Garlic",
+  "ثوم"
+ ],
+ "Persil": [
+  "Parsley",
+  "معدنوس"
+ ],
+ "Lait": [
+  "Milk",
+  "حليب"
+ ],
+ "Œufs": [
+  "Eggs",
+  "بيض"
+ ],
+ "Beurre": [
+  "Butter",
+  "زبدة"
+ ],
+ "Yaourt nature": [
+  "Plain yoghurt",
+  "زبادي طبيعي"
+ ],
+ "Fromage râpé": [
+  "Grated cheese",
+  "جبن مبشور"
+ ],
+ "Crème fraîche": [
+  "Fresh cream",
+  "كريمة طازجة"
+ ],
+ "Eau minérale 1,5 L": [
+  "Mineral water 1.5 L",
+  "ماء معدني 1,5 لتر"
+ ],
+ "Eau minérale 0,5 L": [
+  "Mineral water 0.5 L",
+  "ماء معدني 0,5 لتر"
+ ],
+ "Jus d'orange": [
+  "Orange juice",
+  "عصير البرتقال"
+ ],
+ "Boisson gazeuse": [
+  "Soft drink",
+  "مشروب غازي"
+ ],
+ "Liquide vaisselle": [
+  "Dishwashing liquid",
+  "سائل غسل الأواني"
+ ],
+ "Désinfectant sols": [
+  "Floor disinfectant",
+  "مطهّر الأرضيات"
+ ],
+ "Sacs poubelle": [
+  "Bin bags",
+  "أكياس القمامة"
+ ],
+ "Gants jetables": [
+  "Disposable gloves",
+  "قفازات للاستعمال الواحد"
+ ],
+ "Papier essuie-tout": [
+  "Paper towels",
+  "ورق ماسح"
+ ],
+ "Éponges": [
+  "Sponges",
+  "إسفنج"
+ ],
+ "Huile d'olive": [
+  "Olive oil",
+  "زيت الزيتون"
+ ],
+ "Base Nord": [
+  "North base",
+  "القاعدة الشمالية"
+ ],
+ "Base Sud": [
+  "South base",
+  "القاعدة الجنوبية"
+ ],
+ "Client A": [
+  "Client A",
+  "العميل أ"
+ ],
+ "Client B": [
+  "Client B",
+  "العميل ب"
+ ],
+ "Fournisseur principal": [
+  "Main supplier",
+  "المورد الرئيسي"
+ ],
+ "Fournisseur secondaire": [
+  "Secondary supplier",
+  "المورد الثانوي"
+ ],
+ "Couscous au poulet": [
+  "Chicken couscous",
+  "كسكس بالدجاج"
+ ],
+ "Gratin de légumes": [
+  "Vegetable gratin",
+  "غراتان الخضر"
+ ],
+ "Gratin de pâtes": [
+  "Pasta gratin",
+  "غراتان المعكرونة"
+ ],
+ "Commande à annuler": [
+  "Order to cancel",
+  "طلبية للإلغاء"
+ ],
+ "Quantité à revoir": [
+  "Quantity to review",
+  "الكمية تحتاج إلى مراجعة"
+ ],
+ "Doublon de saisie": [
+  "Duplicate entry",
+  "إدخال مكرر"
+ ],
+ "Réapprovisionnement": [
+  "Restocking",
+  "إعادة التموين"
+ ],
+ "Bon à renvoyer": [
+  "Order form to return",
+  "سند للإرجاع"
+ ],
+ "Commande de la semaine": [
+  "Weekly order",
+  "طلبية الأسبوع"
+ ],
+ "Société Démo": [
+  "Demo Company",
+  "شركة تجريبية"
+ ],
+ "janv.": [
+  "Jan",
+  "جانفي"
+ ],
+ "févr.": [
+  "Feb",
+  "فيفري"
+ ],
+ "mars": [
+  "Mar",
+  "مارس"
+ ],
+ "avr.": [
+  "Apr",
+  "أفريل"
+ ],
+ "mai": [
+  "May",
+  "ماي"
+ ],
+ "juin": [
+  "Jun",
+  "جوان"
+ ],
+ "juil.": [
+  "Jul",
+  "جويلية"
+ ],
+ "août": [
+  "Aug",
+  "أوت"
+ ],
+ "sept.": [
+  "Sep",
+  "سبتمبر"
+ ],
+ "oct.": [
+  "Oct",
+  "أكتوبر"
+ ],
+ "nov.": [
+  "Nov",
+  "نوفمبر"
+ ],
+ "déc.": [
+  "Dec",
+  "ديسمبر"
+ ],
+ "31 à 60 j": [
+  "31 to 60 d",
+  "من 31 إلى 60 يوماً"
+ ],
+ "Plus de 60 j": [
+  "Over 60 d",
+  "أكثر من 60 يوماً"
+ ],
+ "1 à 30 j de retard": [
+  "1 to 30 d late",
+  "من 1 إلى 30 يوماً تأخير"
+ ],
+ "valeurs enregistrées": [
+  "values stored",
+  "قيمة مخزّنة"
+ ],
+ "Table la plus volumineuse": [
+  "Largest table",
+  "أكبر جدول"
+ ],
+ "Valeurs": [
+  "Values",
+  "القيم"
+ ],
+ "achats": [
+  "purchases",
+  "المشتريات"
+ ],
+ "payé": [
+  "paid",
+  "مدفوع"
+ ],
+ "sur": [
+  "of",
+  "من أصل"
+ ],
+ "menu(s) sorti(s)": [
+  "menu(s) issued",
+  "قائمة (قوائم) صُرفت"
+ ],
+ "DLC dépassée": [
+  "Use-by date exceeded",
+  "تجاوز تاريخ الصلاحية"
+ ],
+ "Effectif du jour inférieur au prévu": [
+  "Headcount of the day lower than planned",
+  "عدد الأفراد لهذا اليوم أقل من المتوقع"
+ ],
+ "Dans": [
+  "In",
+  "في"
  ]
 }

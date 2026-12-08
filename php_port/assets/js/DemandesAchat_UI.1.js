@@ -18,7 +18,7 @@
       return '<tr><td class="whitespace-nowrap">' + esc(d.numero) + '</td><td>' + dateFr(d.date) + '</td><td>' + esc(d.site_nom) + '</td><td>' + esc(d.commande_numero) + '</td>' +
         '<td>' + d.lignes.map(function (l) { return esc(l.designation) + ' (' + esc(l.quantite) + ' ' + esc(l.unite) + ')'; }).join(', ') + '</td>' +
         (D.showPrix ? '<td class="text-right">' + money(d.valeur_totale_estimee) + '</td>' : '') +
-        '<td>' + badge(d.statut) + (d.statut === 'APPROUVEE' ? '<br><span class="hint">' + (d.bons_commande.length ? 'Dans ' + esc(d.bons_commande.join(', ')) : 'Pas encore commandée') + '</span>' : '') + '</td><td class="text-right"><button class="btn btn-sm" data-d="' + esc(d.demande_id) + '">Détail</button></td></tr>';
+        '<td>' + badge(d.statut) + (d.statut === 'APPROUVEE' ? '<br><span class="hint">' + (d.bons_commande.length ? ((window.i18n && window.i18n.t) ? window.i18n.t('Dans') : 'Dans') + ' ' + esc(d.bons_commande.join(', ')) : 'Pas encore commandée') + '</span>' : '') + '</td><td class="text-right"><button class="btn btn-sm" data-d="' + esc(d.demande_id) + '">Détail</button></td></tr>';
     }).join('');
     document.querySelectorAll('#da-body [data-d]').forEach(function (b) { b.onclick = function () { detail(D.demandes.find(function (d) { return d.demande_id === b.dataset.d; })); }; });
   }

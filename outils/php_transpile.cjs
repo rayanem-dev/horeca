@@ -264,7 +264,9 @@ const VIEW_TEXT = {
   'Config_UI.html': [
     ["Google Sheets accepte 10 millions de cellules par classeur et ralentit quand les onglets grossissent. L\\'application ne lit chaque onglet qu\\'une seule fois par requête ; l\\'optimisation retire ce qui alourdit inutilement le classeur, sans toucher à vos données métier.", "Cette base MySQL supporte de très gros volumes. L\\'application ne lit chaque table qu\\'une seule fois par requête ; l\\'optimisation purge le journal d\\'audit ancien et défragmente les tables, sans toucher à vos données métier."],
     ["Une sauvegarde duplique l\\'intégralité du classeur dans le Drive du compte qui a déployé l\\'application — la façon la plus fiable de tout récupérer en cas de problème.", "Une sauvegarde enregistre l\\'intégralité de la base dans un fichier compressé du dossier storage/backups du serveur — la façon la plus fiable de tout récupérer en cas de problème."],
-    ["(dans le Drive du compte qui a déployé l\\'application)", "(dans le dossier storage/backups du serveur)"]
+    ["(dans le Drive du compte qui a déployé l\\'application)", "(dans le dossier storage/backups du serveur)"],
+    ["' cellules utilisées sur ' + nbf(x.limite) + ' (<b>' + x.pourcent.toLocaleString('fr-FR') + ' %</b>)</span>", "' valeurs enregistrées</span>"],
+    ["<th>Onglet le plus volumineux</th>", "<th>Table la plus volumineuse</th>"], ["<th class=\"text-right\">Cellules</th>", "<th class=\"text-right\">Valeurs</th>"], ["Onglet(s) de plus de 20 000 lignes", "Table(s) de plus de 20 000 lignes"]
   ],
   'Assistant_UI.html': [
     ["Pour tester avec des données d\\'exemple : exécutez <code>demoData</code> dans Apps Script (effaçable avec <code>demoClear</code>).", "Pour tester avec des données d\\'exemple : ouvrez la page install.php de votre serveur (la démonstration se charge et s\\'efface depuis cette page)."]

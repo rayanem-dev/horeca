@@ -43,7 +43,7 @@
   function addLine() {
     const tr = document.createElement('tr');
     tr.innerHTML = '<td><input class="input so-p" list="dl-sprod" aria-label="Produit"><span class="hint so-stock"></span></td>' +
-      '<td><select class="input so-r">' + D.repas.map(function (r) { return '<option value="' + esc(r.code) + '">' + esc(r.libelle) + '</option>'; }).join('') + '</select></td>' +
+      '<td><select class="input so-r" style="min-width:11rem">' + D.repas.map(function (r) { return '<option value="' + esc(r.code) + '">' + esc(r.libelle) + '</option>'; }).join('') + '</select></td>' +
       '<td><input class="input so-q" type="number" min="0" step="any" aria-label="Quantité"></td><td><button type="button" class="btn btn-sm btn-danger so-x">Retirer</button></td>';
     $s('so-body').appendChild(tr);
     tr.querySelector('.so-p').onchange = function (e) {

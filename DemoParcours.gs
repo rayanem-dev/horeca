@@ -46,9 +46,9 @@ function demoParcours_() {
 
   // 2. Commande de site → validation → expédition (bon de livraison + demande d'achat pour ce qui manque) → réception avec écart (bon d'anomalie)
   const lignesC = [{ produit_id: id(P[0]), qte_demandee: 20 }, { produit_id: id(P[1]), qte_demandee: 12 }].concat(PX ? [{ produit_id: id(PX), qte_demandee: 15 }] : []);
-  go('Commande de site : création', 'rb1', 'commandes.save', { site_id: S1, date_livraison: addDaysStr_(auj, 1), commentaire: 'Commande de la semaine (parcours de démonstration)', lignes: lignesC });
+  go('Commande de site : création', 'rb1', 'commandes.save', { site_id: S1, date_livraison: addDaysStr_(auj, 1), commentaire: 'Commande de la semaine', lignes: lignesC });
   const cb = go('Commandes : lecture', 'dop', 'commandes.bootstrap');
-  const cmd = cb && cb.commandes.filter(function (c) { return c.statut === 'EN_ATTENTE' && c.commentaire.indexOf('parcours') >= 0; })[0];
+  const cmd = cb && cb.commandes.filter(function (c) { return c.statut === 'EN_ATTENTE' && c.commentaire.indexOf('Commande de la semaine') >= 0; })[0];
   if (cmd) {
     go('Commande : validation par la cellule opération', 'dop', 'commandes.validate', { commande_id: cmd.commande_id, lignes: cmd.lignes.map(function (l) { return { ligne_id: l.ligne_id, qte_validee: l.qte_demandee, motif_ajustement: '' }; }) });
     go('Commande : expédition (bon de livraison, demande d\'achat pour le manquant)', 'dop', 'commandes.dispatch', { commande_id: cmd.commande_id });
@@ -65,7 +65,7 @@ function demoParcours_() {
   const bb = go('Bons de commande : lecture', 'achat', 'bonsCommande.bootstrap');
   const brouillons = bb ? bb.bons.filter(function (b) { return b.statut === 'BROUILLON'; }) : [];
   brouillons.slice(0, 2).forEach(function (b, i) {
-    go('Bon ' + (b.numero || i + 1) + ' : fournisseur et prix', 'achat', 'bonsCommande.save', { bc_id: b.bc_id, fournisseur_id: 'DEMO-F1', date: auj, commentaire: 'Réapprovisionnement (démonstration)',
+    go('Bon ' + (b.numero || i + 1) + ' : fournisseur et prix', 'achat', 'bonsCommande.save', { bc_id: b.bc_id, fournisseur_id: 'DEMO-F1', date: auj, commentaire: 'Réapprovisionnement',
       lignes: b.lignes.map(function (l) { const pr = prods.find(function (x) { return x.produit_id === l.produit_id; }); return { produit_id: l.produit_id, quantite: l.quantite, prix_unitaire: pr ? prix(pr) : 100 }; }) });
     go('Bon ' + (b.numero || i + 1) + ' : soumission à la cellule opération', 'achat', 'bonsCommande.submit', { bc_id: b.bc_id });
     go('Bon ' + (b.numero || i + 1) + ' : validation par la cellule opération', 'dop', 'bonsCommande.validateOps', { bc_id: b.bc_id });
@@ -105,7 +105,7 @@ function demoParcours_() {
   go('Cession de produits entre le site Nord et le site Sud', 'dop', 'cessions.create', { site_source_id: S1, site_dest_id: S2, lignes: [{ produit_id: id(P[3]), quantite: 3 }, { produit_id: id(P[4]), quantite: 2 }] });
 
   // 5. Cuisine : recette, menu du site Sud (création, signature électronique du demandeur, sortie de stock) et bon de sortie du site Nord
-  go('Recette : création d\'une fiche technique', 'dop', 'recettes.save', { nom: 'Gratin de pâtes (démo)', nom_ar: '', categorie: 'Plat', base_personnes: 100, actif: true, note: 'DEMO-recette', lignes: [{ produit_id: id(P[5]), quantite: 12 }, { produit_id: id(P[6]), quantite: 8 }] });
+  go('Recette : création d\'une fiche technique', 'dop', 'recettes.save', { nom: 'Gratin de pâtes', nom_ar: '', categorie: 'Plat', base_personnes: 100, actif: true, note: 'DEMO-recette', lignes: [{ produit_id: id(P[5]), quantite: 12 }, { produit_id: id(P[6]), quantite: 8 }] });
   const mj = go('Menus du site Nord : lecture', 'chef1', 'menus.day', { site_id: S1, date: auj });
   const mn = mj && mj.menus.filter(function (m) { return m.statut === 'BROUILLON'; })[0];
   if (mn) {
@@ -120,6 +120,10 @@ function demoParcours_() {
     go('Menu du site Sud : signature électronique du responsable', 'rb2', 'menus.sign', { menu_id: mn2.menu_id, signe_nom: nom('rb2'), signe_poste: 'Responsable de base', esign_pw: PW });
     go('Menu du site Sud : sortie de stock', 'rb2', 'menus.sortir', { menu_id: mn2.menu_id, sorti_nom: nom('rb2'), sorti_poste: 'Responsable de base', esign_pw: PW, lignes: mn2.lignes.map(function (l) { return { produit_id: l.produit_id, qte_sortie: l.qte_demandee, motif: '' }; }) });
   }
+  // Menus des deux prochains jours : alimentent les prévisions (besoins comparés au stock et aux commandes en cours)
+  go('Menu de demain (déjeuner)', 'chef1', 'menus.save', { site_id: S1, date: addDaysStr_(auj, 1), repas_type: 'DEJ', personnes: 200, plat_ids: ['DEMO-R1'] });
+  go('Menu de demain (dîner)', 'chef1', 'menus.save', { site_id: S1, date: addDaysStr_(auj, 1), repas_type: 'DIN', personnes: 180, plat_ids: ['DEMO-R2'] });
+  go('Menu d\'après-demain (déjeuner)', 'chef1', 'menus.save', { site_id: S1, date: addDaysStr_(auj, 2), repas_type: 'DEJ', personnes: 200, plat_ids: ['DEMO-R1'] });
   go('Prévisions : besoins déduits des menus à venir', 'rb1', 'previsions.besoins', { site_id: S1 });
   go('Prévisions : écarts entre théorique et réel', 'dop', 'previsions.ecarts', { site_id: S1 });
 
@@ -129,7 +133,7 @@ function demoParcours_() {
     go('Caisse : validation par la cellule opération', 'dop', 'caisse.valider', { caisse_id: cid, montant: 25000 });
     go('Caisse : versement par le DAF', 'daf', 'caisse.verser', { caisse_id: cid, mode: 'Espèces', num_piece: 'DEMO-RECU-1', recu_nom: nom('rb1'), recu_poste: 'Responsable de base' });
     go('Caisse : confirmation de la réception des fonds (signature électronique)', 'rb1', 'caisse.confirmerReception', { caisse_id: cid, esign_pw: PW });
-    go('Caisse : dépense (achat local entré en stock)', 'rb1', 'caisse.depenser', { caisse_id: cid, date: hier, fournisseur: 'Fournisseur démo', num_piece: 'DEMO-TK-1', lignes: [{ produit_id: id(P[7]), quantite: 20, prix: prix(P[7]) }, { produit_id: id(P[8]), quantite: 10, prix: prix(P[8]) }] });
+    go('Caisse : dépense (achat local entré en stock)', 'rb1', 'caisse.depenser', { caisse_id: cid, date: hier, fournisseur: 'Fournisseur principal', num_piece: 'DEMO-TK-1', lignes: [{ produit_id: id(P[7]), quantite: 20, prix: prix(P[7]) }, { produit_id: id(P[8]), quantite: 10, prix: prix(P[8]) }] });
     go('Caisse : demande de clôture', 'rb1', 'caisse.demanderCloture', { caisse_id: cid, justification: 'Achats de la semaine justifiés, reliquat rendu' });
     go('Caisse : validation de la clôture', 'dop', 'caisse.validerCloture', { caisse_id: cid });
   }
@@ -159,27 +163,28 @@ function demoParcours_() {
     const day = go('Attachement du jour : relecture', 'rb1', 'attclient.day', { site_id: S1, client_id: C1, date: avant });
     if (day && day.att) go('Attachement du jour : signature du client et du prestataire (signature électronique)', 'rb1', 'attclient.signDay', { attc_id: day.att.attc_id, signe_client_nom: 'Karim Benali', signe_client_qualite: 'Responsable base de vie', presta_nom: nom('rb1'), presta_poste: 'Responsable de base', esign_pw: PW });
   }
-  go('Attachement du mois : validation par la direction (signatures du client et du prestataire)', 'dop', 'attclient.validateMonth', { site_id: S1, client_id: C1, mois: hier.slice(0, 7), decision: 'Validé (parcours de démonstration)', client_signataire: 'Karim Benali', client_qualite: 'Responsable base de vie', presta_nom: nom('dop'), presta_poste: 'Directeur des opérations', esign_pw: PW });
+  go('Attachement du mois : validation par la direction (signatures du client et du prestataire)', 'dop', 'attclient.validateMonth', { site_id: S1, client_id: C1, mois: hier.slice(0, 7), decision: 'Validé', client_signataire: 'Karim Benali', client_qualite: 'Responsable base de vie', presta_nom: nom('dop'), presta_poste: 'Directeur des opérations', esign_pw: PW });
   // 9. Autres fonctions : produit et fournisseur, achat direct puis annulation, sortie libre, annulation de validation, retour d'un bon, rapports
-  go('Catalogue : ajout d\'un produit', 'achat', 'catalogue.save', { designation: 'Produit ajouté pendant la démonstration', code: 'DEMO-NOUVEAU', categorie_id: 'AG', unite: 'KG', prix_reference: 250, seuil_alerte: 10, qte_reappro: 20, actif: true });
-  go('Fournisseurs : ajout d\'un fournisseur', 'achat', 'fournisseurs.save', { nom: 'Fournisseur secondaire (démo)', contact: 'DEMO-contact', telephone: '0550 00 00 00', adresse: 'Zone industrielle', delai_paiement_j: 15, actif: true });
+  const prodAjoute = go('Catalogue : ajout d\'un produit', 'achat', 'catalogue.save', { designation: 'Huile d\'olive', code: 'DEMO-NOUVEAU', categorie_id: 'AG', unite: 'KG', prix_reference: 250, seuil_alerte: 10, qte_reappro: 20, actif: true });
+  if (prodAjoute) Db_.update('Catalogue_Produits', 'produit_id', typeof prodAjoute === 'string' ? prodAjoute : prodAjoute.produit_id, { code: 'DEMO-AG-046' }); // le service numérote lui-même : on marque le produit « DEMO- » pour que demoClear() le retrouve
+  go('Fournisseurs : ajout d\'un fournisseur', 'achat', 'fournisseurs.save', { nom: 'Fournisseur secondaire', contact: 'DEMO-contact', telephone: '0550 00 00 00', adresse: 'Zone industrielle', delai_paiement_j: 15, actif: true });
   const ach = go('Achat direct au Magasin Central', 'achat', 'achats.save', { date: auj, type_achat: 'CENTRAL', fournisseur_id: 'DEMO-F1', num_document: 'BL-F-DEMO-5', lignes: [{ produit_id: id(P[10]), quantite: 40, prix_achat_reel: prix(P[10]) }] });
   const ach2 = go('Achat direct à annuler', 'achat', 'achats.save', { date: auj, type_achat: 'CENTRAL', fournisseur_id: 'DEMO-F1', num_document: 'BL-F-DEMO-6', lignes: [{ produit_id: id(P[11]), quantite: 5, prix_achat_reel: prix(P[11]) }] });
-  if (ach2 && ach2.achat_id) go('Achat : annulation avec motif (Gérant)', 'gerant', 'achats.cancel', { achat_id: ach2.achat_id, motif: 'Doublon de saisie (démonstration)' });
+  if (ach2 && ach2.achat_id) go('Achat : annulation avec motif (Gérant)', 'gerant', 'achats.cancel', { achat_id: ach2.achat_id, motif: 'Doublon de saisie' });
   go('Sortie libre de stock par le magasinier', 'mag1', 'sorties.save', { site_id: S1, date: hier, lignes: [{ produit_id: id(P[9]), repas_type: 'DEJ', quantite: 1 }] });
-  go('Commande de site à annuler : création', 'rb2', 'commandes.save', { site_id: S2, date_livraison: addDaysStr_(auj, 2), commentaire: 'Commande de contrôle (démonstration)', lignes: [{ produit_id: id(P[0]), qte_demandee: 5 }] });
+  go('Commande de site à annuler : création', 'rb2', 'commandes.save', { site_id: S2, date_livraison: addDaysStr_(auj, 2), commentaire: 'Commande à annuler', lignes: [{ produit_id: id(P[0]), qte_demandee: 5 }] });
   const cb2 = go('Commandes : relecture', 'dop', 'commandes.bootstrap');
   const c2 = cb2 && cb2.commandes.filter(function (c) { return c.statut === 'EN_ATTENTE' && c.commentaire.indexOf('contrôle') >= 0; })[0];
   if (c2) {
     go('Commande : validation', 'dop', 'commandes.validate', { commande_id: c2.commande_id, lignes: c2.lignes.map(function (l) { return { ligne_id: l.ligne_id, qte_validee: l.qte_demandee, motif_ajustement: '' }; }) });
     go('Commande : annulation de la validation', 'dop', 'commandes.cancelValidation', { commande_id: c2.commande_id });
   }
-  go('Bon de commande : création d\'un brouillon à renvoyer', 'achat', 'bonsCommande.save', { fournisseur_id: 'DEMO-F1', date: auj, commentaire: 'Bon à renvoyer (démonstration)', lignes: [{ produit_id: id(P[4]), quantite: 30, prix_unitaire: prix(P[4]) }] });
+  go('Bon de commande : création d\'un brouillon à renvoyer', 'achat', 'bonsCommande.save', { fournisseur_id: 'DEMO-F1', date: auj, commentaire: 'Bon à renvoyer', lignes: [{ produit_id: id(P[4]), quantite: 30, prix_unitaire: prix(P[4]) }] });
   const bb3 = go('Bons de commande : relecture', 'achat', 'bonsCommande.bootstrap');
   const brv = bb3 && bb3.bons.filter(function (b) { return b.commentaire && b.commentaire.indexOf('Bon à renvoyer') === 0; })[0];
   if (brv) {
     go('Bon : soumission', 'achat', 'bonsCommande.submit', { bc_id: brv.bc_id });
-    go('Bon : renvoi à l\'acheteur avec motif', 'dop', 'bonsCommande.returnBc', { bc_id: brv.bc_id, motif: 'Quantité à revoir (démonstration)' });
+    go('Bon : renvoi à l\'acheteur avec motif', 'dop', 'bonsCommande.returnBc', { bc_id: brv.bc_id, motif: 'Quantité à revoir' });
   }
   // Tous les rapports de la direction, puis ouverture d'un document de chaque type et vérification d'une signature électronique
   const rc = go('Rapports : catalogue', 'dop', 'rapports.bootstrap');

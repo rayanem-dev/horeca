@@ -41,11 +41,11 @@ $ins = new JsFn(function($__this, $n = null, $o = null) {
 js_call($GLOBALS['Db_'], 'insert', $n, $o);
 });
 $D = 'DEMO-';
-js_call(js_arr([js_arr(['S1', 'NORD', 'Site démo Nord']), js_arr(['S2', 'SUD', 'Site démo Sud'])]), 'forEach', new JsFn(function($__this, $x = null) use ($ins, $D) {
-js_callf($ins, 'Sites', js_obj(['site_id' => js_add($D, js_get($x, 0)), 'code' => js_get($x, 1), 'nom' => js_get($x, 2), 'adresse' => 'Zone industrielle', 'client_nom' => 'Client démo A', 'contrat_id' => '', 'objectif_prj' => 450, 'taux_majoration' => '', 'actif' => true, 'created_at' => js_cf('now_')]));
+js_call(js_arr([js_arr(['S1', 'NORD', 'Base Nord']), js_arr(['S2', 'SUD', 'Base Sud'])]), 'forEach', new JsFn(function($__this, $x = null) use ($ins, $D) {
+js_callf($ins, 'Sites', js_obj(['site_id' => js_add($D, js_get($x, 0)), 'code' => js_get($x, 1), 'nom' => js_get($x, 2), 'adresse' => 'Zone industrielle', 'client_nom' => 'Client A', 'contrat_id' => '', 'objectif_prj' => 450, 'taux_majoration' => '', 'actif' => true, 'created_at' => js_cf('now_')]));
 }));
-js_callf($ins, 'Clients', js_obj(['client_id' => js_add($D, 'C1'), 'nom' => 'Client démo A', 'contact' => '', 'telephone' => '', 'adresse' => '', 'actif' => true]));
-js_callf($ins, 'Clients', js_obj(['client_id' => js_add($D, 'C2'), 'nom' => 'Client démo B', 'contact' => '', 'telephone' => '', 'adresse' => '', 'actif' => true]));
+js_callf($ins, 'Clients', js_obj(['client_id' => js_add($D, 'C1'), 'nom' => 'Client A', 'contact' => '', 'telephone' => '', 'adresse' => '', 'actif' => true]));
+js_callf($ins, 'Clients', js_obj(['client_id' => js_add($D, 'C2'), 'nom' => 'Client B', 'contact' => '', 'telephone' => '', 'adresse' => '', 'actif' => true]));
 js_call(js_arr([js_arr(['S1', 'C1', true]), js_arr(['S2', 'C1', true]), js_arr(['S2', 'C2', false])]), 'forEach', new JsFn(function($__this, $l = null, $i = null) use ($ins, $D) {
 js_callf($ins, 'Site_Clients', js_obj(['id' => js_add(js_add($D, 'SC'), $i), 'site_id' => js_add($D, js_get($l, 0)), 'client_id' => js_add($D, js_get($l, 1)), 'principal' => js_get($l, 2)]));
 }));
@@ -60,7 +60,7 @@ $hash = js_call($GLOBALS['Auth_'], 'hash_', $GLOBALS['DEMO_PW_'], $salt);
 js_call(js_arr([js_arr(['dop', 'OPERATIONS', 'Directeur des opérations', '']), js_arr(['superviseur', 'SUPERVISEUR', 'Superviseur', '']), js_arr(['achat', 'ACHAT', 'Acheteur', '']), js_arr(['daf', 'DAF', 'Directeur financier', '']), js_arr(['rb1', 'INTENDANT', 'Responsable site Nord', 'S1']), js_arr(['chef1', 'CHEF', 'Chef cuisine Nord', 'S1']), js_arr(['mag1', 'MAGASINIER', 'Magasinier Nord', 'S1']), js_arr(['rb2', 'INTENDANT', 'Responsable site Sud', 'S2'])]), 'forEach', new JsFn(function($__this, $u = null, $i = null) use ($D, $ins, $hash, $salt) {
 $uid = js_add(js_add($D, 'U'), $i);
 $def = js_get($GLOBALS['ROLE_DEFAULTS_'], js_get($u, 1));
-js_callf($ins, 'Users', js_obj(['user_id' => $uid, 'login' => js_add('demo.', js_get($u, 0)), 'nom' => (js_truthy($__t0 = js_get(js_obj(['4' => 'Martin', '5' => 'Durand', '6' => 'Bernard', '7' => 'Petit']), $i)) ? $__t0 : js_get($u, 2)), 'prenom' => (js_truthy($__t1 = js_get(js_obj(['4' => 'Claire', '5' => 'Paul', '6' => 'Sam', '7' => 'Camille']), $i)) ? $__t1 : 'Démo'), 'email' => '', 'role' => js_get($u, 1), 'password_hash' => $hash, 'salt' => $salt, 'actif' => true, 'must_change_pw' => false, 'last_login' => '', 'created_at' => js_cf('now_'), 'created_by' => 'demo']));
+js_callf($ins, 'Users', js_obj(['user_id' => $uid, 'login' => js_add('demo.', js_get($u, 0)), 'nom' => js_get(js_obj(['0' => 'Haddad', '1' => 'Meziane', '2' => 'Benali', '3' => 'Cherif', '4' => 'Martin', '5' => 'Durand', '6' => 'Bernard', '7' => 'Petit']), $i), 'prenom' => js_get(js_obj(['0' => 'Samir', '1' => 'Lynda', '2' => 'Karim', '3' => 'Nadia', '4' => 'Claire', '5' => 'Paul', '6' => 'Sam', '7' => 'Camille']), $i), 'email' => '', 'role' => js_get($u, 1), 'password_hash' => $hash, 'salt' => $salt, 'actif' => true, 'must_change_pw' => false, 'last_login' => '', 'created_at' => js_cf('now_'), 'created_by' => 'demo']));
 if (js_truthy(js_get($u, 3))) {
 js_callf($ins, 'User_Sites', js_obj(['id' => js_add(js_add($D, 'US'), $i), 'user_id' => $uid, 'site_id' => js_add($D, js_get($u, 3))]));
 }
@@ -71,7 +71,7 @@ js_call(js_get($def, 'view'), 'forEach', new JsFn(function($__this, $c = null, $
 js_callf($ins, 'Permissions', js_obj(['perm_id' => js_add(js_add(js_add(js_add($D, 'PV'), $i), '-'), $k), 'user_id' => $uid, 'module_code' => $c, 'can_view' => true, 'can_edit' => false]));
 }));
 }));
-js_callf($ins, 'Fournisseurs', js_obj(['fournisseur_id' => js_add($D, 'F1'), 'nom' => 'Fournisseur démo', 'contact' => '', 'telephone' => '', 'adresse' => '', 'delai_paiement_j' => 30, 'actif' => true]));
+js_callf($ins, 'Fournisseurs', js_obj(['fournisseur_id' => js_add($D, 'F1'), 'nom' => 'Fournisseur principal', 'contact' => '', 'telephone' => '', 'adresse' => '', 'delai_paiement_j' => 30, 'actif' => true]));
 js_callf($ins, 'Achats', js_obj(['achat_id' => js_add($D, 'ACH1'), 'date' => $avant, 'fournisseur_id' => js_add($D, 'F1'), 'num_document' => 'DEMO-FA-001', 'type_achat' => 'CENTRAL', 'site_id' => '', 'total' => js_cf('round2_', js_call($P, 'reduce', new JsFn(function($__this, $t = null, $p = null) use ($pu) {
 return js_add($t, js_mul(js_callf($pu, $p), 400));
 }), 0)), 'statut_reglement' => 'A_TERME', 'created_by' => js_add($D, 'U0')]));
@@ -86,12 +86,12 @@ js_callf($ins, 'Mouvements_Stock', js_obj(['mvt_id' => js_add(js_add(js_add($D, 
 js_callf($ins, 'Reglements', js_obj(['reglement_id' => js_add($D, 'REG1'), 'achat_id' => js_add($D, 'ACH1'), 'date' => $avant, 'montant' => js_cf('round2_', js_call($P, 'reduce', new JsFn(function($__this, $t = null, $p = null) use ($pu) {
 return js_add($t, js_mul(js_callf($pu, $p), 400));
 }), 0)), 'echeance' => js_cf('addDaysStr_', $avant, 30), 'statut' => 'PREVU']));
-js_call(js_arr([js_arr([$hier, 200, 195]), js_arr([$avant, 200, 198])]), 'forEach', new JsFn(function($__this, $j = null, $i = null) use ($ins, $D) {
+js_call(js_arr([js_arr([$hier, 200, 195]), js_arr([$avant, 200, 198]), js_arr([js_cf('today_'), 200, 196])]), 'forEach', new JsFn(function($__this, $j = null, $i = null) use ($ins, $D) {
 js_call(js_arr([js_arr(['PDJ', 120, 118]), js_arr(['DEJ', js_get($j, 1), js_get($j, 2)]), js_arr(['DIN', 180, 176])]), 'forEach', new JsFn(function($__this, $r = null, $k = null) use ($ins, $D, $i, $j) {
 js_callf($ins, 'Effectifs_Journaliers', js_obj(['eff_id' => js_add(js_add(js_add($D, 'EF'), $i), $k), 'date' => js_get($j, 0), 'site_id' => js_add($D, 'S1'), 'client_id' => js_add($D, 'C1'), 'repas_type' => js_get($r, 0), 'prevus' => js_get($r, 1), 'prepares' => js_get($r, 2), 'servis' => js_get($r, 2), 'factures' => js_get($r, 2), 'saisi_par' => js_add($D, 'U4'), 'updated_at' => js_cf('now_')]));
 }));
 }));
-$rec = js_arr([js_arr(['R1', 'Couscous au poulet (démo)', js_call($P, 'slice', 0, 3)]), js_arr(['R2', 'Gratin de légumes (démo)', js_call($P, 'slice', 3, 6)])]);
+$rec = js_arr([js_arr(['R1', 'Couscous au poulet', js_call($P, 'slice', 0, 3)]), js_arr(['R2', 'Gratin de légumes', js_call($P, 'slice', 3, 6)])]);
 js_call($rec, 'forEach', new JsFn(function($__this, $r = null) use ($ins, $D) {
 js_callf($ins, 'Recettes', js_obj(['recette_id' => js_add($D, js_get($r, 0)), 'nom' => js_get($r, 1), 'nom_ar' => '', 'categorie' => 'Plat', 'base_personnes' => 100, 'actif' => true, 'note' => '', 'created_by' => js_add($D, 'U0'), 'updated_at' => js_cf('now_')]));
 js_call(js_get($r, 2), 'forEach', new JsFn(function($__this, $p = null, $k = null) use ($ins, $D, $r) {
@@ -128,10 +128,10 @@ js_callf($ins, 'Achats', js_obj(['achat_id' => js_add($D, 'ACH2'), 'date' => $hi
 js_callf($ins, 'Achats_Lignes', js_obj(['ligne_id' => js_add($D, 'AL2'), 'achat_id' => js_add($D, 'ACH2'), 'produit_id' => js_get($dp, 'produit_id'), 'quantite' => 10, 'prix_achat_reel' => js_callf($pu, $dp), 'montant' => $tot]));
 js_callf($ins, 'Mouvements_Stock', js_obj(['mvt_id' => js_add($D, 'M-L1'), 'date' => $hier, 'lieu_type' => 'SITE', 'site_id' => js_add($D, 'S1'), 'produit_id' => js_get($dp, 'produit_id'), 'type_mvt' => 'ACHAT_LOCAL', 'quantite' => 10, 'prix_unitaire' => js_callf($pu, $dp), 'montant' => $tot, 'repas_type' => '', 'doc_type' => 'ACHAT', 'doc_id' => js_add($D, 'ACH2')]));
 js_callf($ins, 'Reglements', js_obj(['reglement_id' => js_add($D, 'REG2'), 'achat_id' => js_add($D, 'ACH2'), 'date' => $hier, 'montant' => $tot, 'mode_paiement' => 'Espèces', 'num_piece' => 'CAI-DEMO-001', 'statut' => 'PAYE', 'saisi_par' => js_add($D, 'U4')]));
-js_callf($ins, 'Caisse_Depenses', js_obj(['dep_id' => js_add($D, 'DEP1'), 'caisse_id' => js_add($D, 'CA1'), 'site_id' => js_add($D, 'S1'), 'date' => $hier, 'fournisseur_id' => js_add($D, 'F1'), 'fournisseur_nom' => 'Fournisseur démo', 'num_piece' => 'DEMO-T-01', 'achat_id' => js_add($D, 'ACH2'), 'total' => $tot, 'statut' => 'VALIDE', 'resume' => js_add(js_get($dp, 'designation'), ' × 10'), 'saisi_par' => js_add($D, 'U4'), 'created_at' => js_cf('now_')]));
+js_callf($ins, 'Caisse_Depenses', js_obj(['dep_id' => js_add($D, 'DEP1'), 'caisse_id' => js_add($D, 'CA1'), 'site_id' => js_add($D, 'S1'), 'date' => $hier, 'fournisseur_id' => js_add($D, 'F1'), 'fournisseur_nom' => 'Fournisseur principal', 'num_piece' => 'DEMO-T-01', 'achat_id' => js_add($D, 'ACH2'), 'total' => $tot, 'statut' => 'VALIDE', 'resume' => js_add(js_get($dp, 'designation'), ' × 10'), 'saisi_par' => js_add($D, 'U4'), 'created_at' => js_cf('now_')]));
 js_callf($ins, 'Incidents', js_obj(['inc_id' => js_add($D, 'INC1'), 'numero' => 'INC-DEMO-001', 'type' => 'INCIDENT', 'site_id' => js_add($D, 'S1'), 'date' => $avant, 'categorie' => 'Rupture de produit', 'gravite' => 'MAJEURE', 'description' => js_add(js_add('Rupture de ', js_get(js_get($P, 0), 'designation')), ' au déjeuner'), 'client_id' => '', 'client_nom' => '', 'declare_par' => js_add($D, 'U4'), 'declare_nom' => 'Claire Martin', 'declare_poste' => 'Responsable de base', 'statut' => 'EN_COURS', 'cause' => 'Stock minimum mal défini', 'controle_note' => '', 'clos_par' => '', 'date_cloture' => '', 'motif_renvoi' => '', 'created_at' => js_cf('now_')]));
 js_callf($ins, 'Incidents_Actions', js_obj(['action_id' => js_add($D, 'ACT1'), 'inc_id' => js_add($D, 'INC1'), 'action' => 'Réviser le seuil de stock minimum', 'responsable' => 'Magasinier', 'echeance' => $hier, 'statut' => 'A_FAIRE', 'date_faite' => '', 'resultat' => '', 'created_at' => js_cf('now_')]));
-js_callf($ins, 'Incidents', js_obj(['inc_id' => js_add($D, 'INC2'), 'numero' => 'REC-DEMO-002', 'type' => 'RECLAMATION', 'site_id' => js_add($D, 'S1'), 'date' => $avant, 'categorie' => 'Quantité insuffisante', 'gravite' => 'MINEURE', 'description' => 'Portions jugées légères au dîner', 'client_id' => js_add($D, 'C1'), 'client_nom' => 'Client démo A', 'declare_par' => js_add($D, 'U4'), 'declare_nom' => 'Claire Martin', 'declare_poste' => 'Responsable de base', 'statut' => 'CLOS', 'cause' => 'Grammage non respecté', 'controle_note' => 'Vérifié sur le service du lendemain', 'clos_par' => js_add($D, 'U1'), 'date_cloture' => $hier, 'motif_renvoi' => '', 'created_at' => js_cf('now_')]));
+js_callf($ins, 'Incidents', js_obj(['inc_id' => js_add($D, 'INC2'), 'numero' => 'REC-DEMO-002', 'type' => 'RECLAMATION', 'site_id' => js_add($D, 'S1'), 'date' => $avant, 'categorie' => 'Quantité insuffisante', 'gravite' => 'MINEURE', 'description' => 'Portions jugées légères au dîner', 'client_id' => js_add($D, 'C1'), 'client_nom' => 'Client A', 'declare_par' => js_add($D, 'U4'), 'declare_nom' => 'Claire Martin', 'declare_poste' => 'Responsable de base', 'statut' => 'CLOS', 'cause' => 'Grammage non respecté', 'controle_note' => 'Vérifié sur le service du lendemain', 'clos_par' => js_add($D, 'U1'), 'date_cloture' => $hier, 'motif_renvoi' => '', 'created_at' => js_cf('now_')]));
 js_callf($ins, 'Incidents_Actions', js_obj(['action_id' => js_add($D, 'ACT2'), 'inc_id' => js_add($D, 'INC2'), 'action' => 'Rappel des grammages à l\'équipe', 'responsable' => 'Chef de cuisine', 'echeance' => $hier, 'statut' => 'FAITE', 'date_faite' => $hier, 'resultat' => 'Équipe briefée', 'created_at' => js_cf('now_')]));
 $pp = js_get($P, 2);
 $pq = 2;
@@ -146,7 +146,7 @@ return $m;
 })))) ? $__t0 : 0);
 js_callf($ins, 'Pertes', js_obj(['perte_id' => js_add($D, 'PT2'), 'date' => $hier, 'site_id' => js_add($D, 'S1'), 'produit_id' => '', 'recette_id' => js_add($D, 'R1'), 'quantite' => 12, 'motif' => 'NON_SERVI', 'commentaire' => 'Effectif du jour inférieur au prévu', 'pu' => $pcost, 'montant' => js_cf('round2_', js_mul(12, $pcost)), 'saisi_par' => js_add($D, 'U6'), 'created_at' => js_cf('now_')]));
 $sd = js_call($GLOBALS['Utilities'], 'getUuid');
-js_callf($ins, 'Users', js_obj(['user_id' => js_add($D, 'UADM'), 'login' => 'demo', 'nom' => 'Démo', 'prenom' => 'Gérant', 'email' => '', 'role' => 'ADMIN', 'password_hash' => js_call($GLOBALS['Auth_'], 'hash_', 'demo', $sd), 'salt' => $sd, 'actif' => true, 'must_change_pw' => false, 'last_login' => '', 'created_at' => js_cf('now_'), 'created_by' => 'demo']));
+js_callf($ins, 'Users', js_obj(['user_id' => js_add($D, 'UADM'), 'login' => 'demo', 'nom' => 'Hadj', 'prenom' => 'Yacine', 'email' => '', 'role' => 'ADMIN', 'password_hash' => js_call($GLOBALS['Auth_'], 'hash_', 'demo', $sd), 'salt' => $sd, 'actif' => true, 'must_change_pw' => false, 'last_login' => '', 'created_at' => js_cf('now_'), 'created_by' => 'demo']));
 if (!js_truthy(js_call($GLOBALS['Db_'], 'update', 'Parametres', 'cle', 'DEMO_ONECLICK', js_obj(['valeur' => '1'])))) {
 js_call($GLOBALS['Db_'], 'insert', 'Parametres', js_obj(['cle' => 'DEMO_ONECLICK', 'valeur' => '1', 'type' => 'text', 'groupe' => 'Démonstration', 'libelle' => 'Bouton « Démonstration en un clic » sur la page de connexion (1 = oui)']));
 }
@@ -155,7 +155,7 @@ $e0 = js_get(js_call($GLOBALS['Db_'], 'all', 'Entreprise'), 0);
 if (!js_truthy($e0)) {
 js_call($GLOBALS['Db_'], 'insert', 'Entreprise', js_obj(['ent_id' => 'ENT', 'raison_sociale' => 'Société Démo', 'raison_sociale_ar' => 'شركة تجريبية', 'devise' => 'DZD']));
 } else {
-js_call($GLOBALS['Db_'], 'update', 'Entreprise', 'ent_id', js_get($e0, 'ent_id'), js_obj(['raison_sociale' => 'Société Démo', 'raison_sociale_ar' => 'شركة تجريبية']));
+js_call($GLOBALS['Db_'], 'update', 'Entreprise', 'ent_id', js_get($e0, 'ent_id'), js_obj(['raison_sociale' => 'Société Démo', 'raison_sociale_ar' => 'شركة تجريبية', 'adresse' => 'Zone d\'activités, Rouïba, Alger', 'telephone' => '023 00 00 00', 'email' => 'contact@societe-demo.example', 'rc' => '00/00-0000000 B 00', 'identifiant_fiscal' => '000000000000000', 'article_imposition' => '00000000000']));
 }
 } catch (\Throwable $__ex) {
 $e = js_err($__ex);
@@ -169,7 +169,7 @@ $e = js_err($__ex);
 js_call($GLOBALS['Logger'], 'log', js_add('Parcours de démonstration interrompu : ', js_get($e, 'message')));
 }
 js_cf('demoEtapes');
-js_call($GLOBALS['Logger'], 'log', js_add(js_add('Démonstration créée : 2 sites (Site démo Nord, Site démo Sud), 8 comptes demo.* (mot de passe ', $GLOBALS['DEMO_PW_']), '), puis un parcours complet exécuté avec les vrais services (commande, livraison, réception, bons de commande, paiements, inventaire, cession, menus, caisse, incidents, pertes, attachements, signatures électroniques). Effacez avec demoClear().'));
+js_call($GLOBALS['Logger'], 'log', js_add(js_add('Démonstration créée : 2 sites (Base Nord, Base Sud), 8 comptes demo.* (mot de passe ', $GLOBALS['DEMO_PW_']), '), puis un parcours complet exécuté avec les vrais services (commande, livraison, réception, bons de commande, paiements, inventaire, cession, menus, caisse, incidents, pertes, attachements, signatures électroniques). Effacez avec demoClear().'));
 });
 $GLOBALS['demoClear'] = new JsFn(function($__this) {
 js_cf('ownerOnly_');
