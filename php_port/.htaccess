@@ -26,7 +26,7 @@ DirectoryIndex index.php
   </IfModule>
 </FilesMatch>
 <IfModule mod_headers.c>
-  <FilesMatch "^(index\.php|version\.json|manifest\.json|nouveautes\.json)$">
+  <FilesMatch "^(index\.php|sw\.js|version\.json|manifest\.json|nouveautes\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "^(version\.json|icon-512\.png)$">

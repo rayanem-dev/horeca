@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.12.1",
+   "date": "2026-12-12",
+   "fr": [
+    "Le bandeau « Installer l'application » est toujours visible tant que l'application n'est pas installée, sur téléphone comme sur ordinateur."
+   ],
+   "en": [
+    "The “Install the app” banner now stays visible until the app is installed, on phone and computer."
+   ],
+   "ar": [
+    "يظل شريط «تثبيت التطبيق» ظاهرًا ما دام التطبيق غير مثبّت، على الهاتف والحاسوب."
+   ]
+  },
+  {
    "version": "2026.12.08.2",
    "date": "2026-12-08",
    "fr": [

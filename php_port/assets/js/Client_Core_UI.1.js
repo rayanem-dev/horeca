@@ -77,42 +77,6 @@ $('#btn-burger').onclick = function () { $('#sidebar').classList.toggle('hidden'
 // Droit affiché côté navigateur : simple confort d'affichage, le serveur revérifie toujours
 function can(code) { return !!APP.ctx && APP.ctx.modules.some(function (m) { return m.code === code; }); }
 
-// ── Invitation « Installer l'application » (écran d'accueil) ──
-// Une application Apps Script ne peut pas servir son propre manifest : Chrome ne propose donc pas l'installation native. Le bouton guide selon l'appareil
-// (iPhone : Partager → Sur l'écran d'accueil ; Android / ordinateur : menu du navigateur) et copie l'adresse. Si le navigateur déclenche tout de même
-// l'événement officiel (application ouverte depuis le dossier docs/), le bouton lance l'installation native.
-let installEvt_ = null;
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt_ = e; });
-window.addEventListener('appinstalled', function () { const b = document.getElementById('install-bar'); if (b) b.hidden = true; });
-function installEnv_() {
-  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
-  const safari = /safari/i.test(ua) && !/crios|fxios|edgios|chrome|android/i.test(ua), edge = /edg\//i.test(ua);
-  return { ios: ios, android: android, safari: safari, edge: edge };
-}
-function showInstallBar_() {
-  const bar = document.getElementById('install-bar'); if (!bar || (window.BRAND && window.BRAND.pwa)) return;
-  let standalone = false; try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
-  let t = 0; try { t = Number(localStorage.getItem('pwa_invite_ferme') || 0); } catch (e) {}
-  if (standalone || (t && Date.now() - t < 7 * 24 * 3600 * 1000)) return;
-  const ico = document.getElementById('install-ico'), src = APP.ctx.logo || (window.BRAND && window.BRAND.logo) || '';
-  if (src && typeof pwaIcone_ === 'function') pwaIcone_(src, 80).then(function (b) { var fr = new FileReader(); fr.onload = function () { ico.src = fr.result; }; fr.readAsDataURL(b); }).catch(function () { ico.hidden = true; }); else ico.hidden = true;
-  bar.hidden = false;
-  document.getElementById('install-x').onclick = function () { try { localStorage.setItem('pwa_invite_ferme', String(Date.now())); } catch (e) {} bar.hidden = true; };
-  document.getElementById('install-btn').onclick = function () {
-    if (installEvt_) { installEvt_.prompt(); installEvt_.userChoice.then(function () { installEvt_ = null; bar.hidden = true; }, function () {}); return; }
-    const env = installEnv_(), url = (window.BRAND && window.BRAND.url) || '';
-    let how;
-    if (env.ios && !env.safari) how = '<p>Sur iPhone et iPad, seul <b>Safari</b> permet l\'ajout. Ouvrez cette application dans Safari, puis suivez ces étapes.</p>';
-    else if (env.ios) how = '<ol class="list-decimal pl-5"><li>Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut).</li><li>Faites défiler et touchez <b>« Sur l\'écran d\'accueil »</b>.</li><li>Touchez <b>Ajouter</b>.</li></ol>';
-    else if (env.android) how = '<ol class="list-decimal pl-5"><li>Ouvrez le <b>menu ⋮</b> du navigateur.</li><li>Touchez <b>« Ajouter à l\'écran d\'accueil »</b> (ou « Installer l\'application »).</li><li>Confirmez avec <b>Ajouter</b>.</li></ol>';
-    else if (env.edge) how = '<ol class="list-decimal pl-5"><li>Ouvrez le menu <b>… → Applications</b>.</li><li>Choisissez <b>« Installer ce site en tant qu\'application »</b>.</li></ol>';
-    else how = '<ol class="list-decimal pl-5"><li>Ouvrez le menu <b>⋮</b> de Chrome.</li><li>Choisissez <b>« Diffuser, enregistrer et partager » → « Créer un raccourci… »</b>.</li><li>Cochez <b>« Ouvrir dans une fenêtre »</b>, puis Créer.</li></ol>';
-    const m = openModal({ title: 'Installer l\'application', body: '<div class="py-2">' + how + '<p class="hint mt-3">Le raccourci ouvre directement l\'application, avec le logo de votre entreprise comme icône quand le navigateur le permet.</p></div>',
-      footer: (url ? '<button class="btn" id="inst-copy">Copier l\'adresse de l\'application</button>' : '') + '<button class="btn btn-primary" id="inst-ok">Compris</button>' });
-    m.querySelector('#inst-ok').onclick = closeModal;
-    const cp = m.querySelector('#inst-copy'); if (cp) cp.onclick = function () { try { navigator.clipboard.writeText(url).then(function () { toast('Adresse copiée.'); }, function () { toast(url); }); } catch (e) { toast(url); } };
-  };
-}
 
 function enterApp(ctx) {
   APP.ctx = ctx;
@@ -124,7 +88,6 @@ function enterApp(ctx) {
   $('#user-name').textContent = ((ctx.user.prenom || '') + ' ' + ctx.user.nom).trim();
   $('#user-role').textContent = ctx.user.role_label;
   renderMenu();
-  showInstallBar_();
   const mods = ctx.modules.filter(function (m) { return m.type === 'module'; });
   // Chaque profil arrive sur son tableau de bord (accueil)
   const first = (ctx.assistant && mods.find(function (m) { return m.code === 'ASSISTANT'; })) || mods.find(function (m) { return m.code === 'ACCUEIL'; }) || mods.find(function (m) { return m.code === 'CONFIG'; }) || mods[0];

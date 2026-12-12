@@ -10,4 +10,4 @@
   <div id="ic-list"></div>
 </div>
 
-<script src="assets/js/Incidents_UI.1.js?v=2026.12.08.2"></script>
+<script src="assets/js/Incidents_UI.1.js?v=2026.12.12.1"></script>

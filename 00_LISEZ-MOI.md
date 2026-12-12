@@ -467,6 +467,11 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.5 (2026.12.12.1) — Installation corrigée
+- Brique lib `boutoninstaller` 1.1.1 (copiée telle quelle : `boutoninstaller.js`, `sw.js` à la racine) : bandeau « Installer l'application » toujours visible tant que l'appli n'est pas installée, repli « Menu du navigateur → Installer l'application ».
+- `sw.js` (avec gestionnaire `fetch`) enfin publié ; manifeste avec icône `maskable` dédiée (`icon-maskable-512.png`), `apple-touch-icon.png` (180×180) ; `no-cache` sur `sw.js`.
+- Ancienne barre d'installation de l'application supprimée.
+
 ## v24.4 (2026.12.08.2) — Notes de version publiques
 - Les versions portent désormais un numéro daté `AAAA.MM.JJ.n` (par exemple 2026.12.08.2).
 - `https://horeca.jawladev.com/nouveautes.json` publie les nouveautés des 20 dernières versions, en français, anglais et arabe, pour la vitrine. Il est généré depuis `outils/nouveautes.json` à chaque livraison et porte le même numéro que `version.json`.
