@@ -203,7 +203,7 @@ $GLOBALS['SITE_ROLES_'] = js_arr(['INTENDANT', 'CHEF', 'MAGASINIER']);
 js_defclass('UserError_', 'Error');
 $GLOBALS['PRODUIT_NOM_'] = 'Gestion de restauration multi-sites';
 $GLOBALS['EDITEUR_'] = js_obj(['nom' => 'Rayane M.', 'email' => 'rayanem@gmail.com']);
-$GLOBALS['APP_VERSION_'] = '2026.12.12.1';
+$GLOBALS['APP_VERSION_'] = '2026.12.12.2';
 $GLOBALS['THEME_DEFAUT_'] = js_obj(['couleur_menu' => '#08466f', 'couleur_principale' => '#0a68a8', 'couleur_accent' => '#6cc1f0']);
 $GLOBALS['Clients_'] = js_obj(['rows_' => new JsFn(function($__this, $n = null) {
 try {

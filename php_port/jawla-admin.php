@@ -5,6 +5,8 @@
  *   GET  /jawla-admin/v1/clients     → clients et licences (champs du contrat uniquement)
  *   POST /jawla-admin/v1/evaluation  → {"nom","contact_email","jours"} : crée l'espace d'essai et envoie l'e-mail d'invitation (lien, jamais de mot de passe)
  *   POST /jawla-admin/v1/licence     → {"id","action":"prolonger|fin|suspendre|reactiver|convertir",…}
+ *   Sauvegardes (règle commune, brique lib « sauvegardes », cœur runtime/Sauvegardes.php, adaptateur runtime/sauvegardes_hote.php) :
+ *   GET /sauvegardes · POST /sauvegarde · GET /sauvegardes/<id>/fichier · GET /telechargement/<jeton> (sans signature, HTTPS, usage unique) · POST /restauration
  * Signature HMAC-SHA256 avec JAWLA_ADMIN_KEY, nonce à usage unique, 30 appels / minute, journal ; actions rejouables sans effet grâce à X-JD-Idem.
  * Une action ne touche qu'un client ; aucune suppression ; ne touche ni à l'authentification de l'application ni au compte suprême (admin.php).
  */
@@ -24,7 +26,16 @@ register_shutdown_function(function () use (&$route) { // journal des appels (da
     try { if (!Ms::exists()) return; $code = http_response_code(); Ms::q('INSERT INTO _ms_calls (at, ts, ip, route, result) VALUES (NOW(), ?, ?, ?, ?)', [time(), substr(hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? '')), 0, 12), substr($route, 0, 20), $GLOBALS['__res'] ?? (string)$code]); } catch (Throwable $e) {}
 });
 if (!$https) $refus(403, 'https');
-$GET = ['ping', 'clients']; $POST = ['evaluation', 'licence'];
+/** Sauvegardes : charge l'application (couche de données) et branche l'adaptateur sur le cœur commun. */
+$sauv = function () { require_once APP_ROOT . '/runtime/boot.php'; require_once APP_ROOT . '/runtime/sauvegardes_hote.php'; Sauvegardes::hote(new SauvegardesHoteHoreca()); };
+if ($route === 'telechargement' && $methode === 'GET') { // lien à usage unique (5 minutes) remis par GET /sauvegardes/<id>/fichier : pas de signature, jamais public
+    $j = (string)($_GET['j'] ?? ''); $f = null;
+    if (preg_match('/^[a-f0-9]{32}$/', $j)) { try { $sauv(); $f = Sauvegardes::fichierParJeton($j); } catch (Throwable $e) { $f = null; } }
+    if (!$f) $refus(404, 'absent');
+    header_remove('Content-Type'); header('Content-Type: application/octet-stream'); header('Content-Disposition: attachment; filename="' . $f['nom'] . '"'); header('Content-Length: ' . strlen($f['octets'])); header('X-Content-SHA256: ' . $f['sha256']);
+    $GLOBALS['__res'] = 'ok'; echo $f['octets']; exit;
+}
+$GET = ['ping', 'clients', 'sauvegardes', 'fichier']; $POST = ['evaluation', 'licence', 'sauvegarde', 'restauration'];
 if (!in_array($route, array_merge($GET, $POST), true)) $refus(404, 'absent');
 if ($methode !== (in_array($route, $POST, true) ? 'POST' : 'GET')) $refus(405, 'methode');
 $cle = (string)(getenv('JAWLA_ADMIN_KEY') ?: (defined('JAWLA_ADMIN_KEY') ? JAWLA_ADMIN_KEY : ''));
@@ -50,6 +61,15 @@ try {
         $fin(200, ['api' => 1, 'app' => 'horeca', 'version' => $ver, 'generated' => gmdate('c'), 'clients' => $out], 'ok');
     }
 
+    if ($route === 'sauvegardes' || $route === 'fichier') {
+        try {
+            $sauv();
+            if ($route === 'fichier') { $id = (string)($_GET['id'] ?? ''); $rep = ['ok' => true] + Sauvegardes::lienFichier($id, time()); }
+            else $rep = ['api' => 1, 'app' => Sauvegardes::application(), 'version' => Sauvegardes::version(), 'sauvegardes' => Sauvegardes::lister(), 'derniere_ok' => Sauvegardes::derniereOk(), 'prochaine' => Sauvegardes::prochaine(time())];
+        } catch (SauvegardesErreur $e) { $h = $e->errCode === 'INTROUVABLE' ? 404 : 400; $refus($h, strtolower($e->errCode ?: 'echec'), (string)$h); }
+        $fin(200, $rep, 'ok');
+    }
+
     // ───────── Actions (contrat v2) ─────────
     $idem = (string)($_SERVER['HTTP_X_JD_IDEM'] ?? ''); if (!preg_match('/^[a-f0-9]{16,64}$/', $idem)) $refus(400, 'idem', '400');
     $b = json_decode($corps, true); if (!is_array($b) || array_is_list($b) && $b) $refus(400, 'corps', '400');
@@ -65,7 +85,25 @@ try {
             if (!is_string($v) || !preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $v, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1]) || $m[1] < 2020 || $m[1] > 2100) throw new MsApiError(422, 'valeurs');
             if ($futur && $v <= $today) throw new MsApiError(422, 'valeurs'); return $v; };
         $entier = function ($v, int $min, int $max) { if (is_string($v) && ctype_digit($v)) $v = (int)$v; if (!is_int($v) || $v < $min || $v > $max) throw new MsApiError(422, 'valeurs'); return $v; };
-        if ($route === 'evaluation') {
+        if ($route === 'sauvegarde') {   // {espace|"tous", type auto|manuelle}
+            $esp = trim((string)($b['espace'] ?? '')); $type = (string)($b['type'] ?? 'auto');
+            if ($esp === '' || !in_array($type, ['auto', 'manuelle'], true)) throw new MsApiError(400, 'corps');
+            set_time_limit(600); $sauv(); $tous = strtolower($esp) === 'tous'; $cibles = $tous ? array_keys(Sauvegardes::espaces()) : [strtoupper($esp)];
+            if (!$tous && !isset(Sauvegardes::espaces()[$cibles[0]])) throw new MsApiError(404, 'espace');
+            $faites = []; $echecs = [];
+            foreach ($cibles as $c) { try { $faites[] = Sauvegardes::creer($c, $type, 'console'); } catch (Throwable $e) { error_log('[horeca] sauvegarde ' . $c . ' : ' . $e->getMessage()); $echecs[] = ['espace' => $c, 'err' => 'echec']; } }
+            if (!$faites) throw new MsApiError(500, 'echec');
+            Ms::audit('console', 'api_sauvegarde', $tous ? 'tous' : strtolower($esp), 'idem=' . $idem . ' type=' . $type);
+            $reponse = ['ok' => true, 'sauvegardes' => $faites, 'echecs' => $echecs];
+        } elseif ($route === 'restauration') {   // {id, espace, confirme} : UN espace ; refus si le fichier n'appartient pas à l'espace cible
+            $id = (string)($b['id'] ?? ''); $esp = strtoupper(trim((string)($b['espace'] ?? ''))); $conf = (string)($b['confirme'] ?? '');
+            if ($id === '' || $esp === '' || $esp === 'TOUS' || $conf === '') throw new MsApiError(400, 'corps');
+            set_time_limit(600); $sauv();
+            try { $r = Sauvegardes::restaurer($id, $esp, $conf, 'console'); }
+            catch (SauvegardesErreur $e) { throw new MsApiError(['INTROUVABLE' => 404, 'ESPACE' => 409, 'ALTEREE' => 409, 'CONFIRMATION' => 400, 'SCHEMA' => 422][$e->errCode] ?? 400, strtolower($e->errCode ?: 'echec')); }
+            Ms::audit('console', 'api_restauration', strtolower($esp), 'idem=' . $idem);
+            $reponse = ['ok' => true, 'restauration' => ['espace' => $esp, 'id' => $id] + $r];
+        } elseif ($route === 'evaluation') {
             $nom = trim((string)($b['nom'] ?? '')); $mail = trim((string)($b['contact_email'] ?? '')); $jours = $entier($b['jours'] ?? null, 1, 60);
             if ($nom === '' || mb_strlen($nom) > 120 || !filter_var($mail, FILTER_VALIDATE_EMAIL) || mb_strlen($mail) > 190) throw new MsApiError(422, 'valeurs');
             for ($i = 0, $code = ''; $i < 5; $i++) { $code = ms_slug($nom); if (!Ms::client($code) && ms_valid_code($code)) break; $code = ''; }

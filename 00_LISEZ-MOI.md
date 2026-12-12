@@ -467,6 +467,11 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.6 (2026.12.12.2) — Sauvegardes pour la console
+- Règle commune JawlaDev (brique lib `sauvegardes` 3.0.x, format de Sijil 3.69.0) : cœur `php_port/runtime/Sauvegardes.php` copié tel quel ; adaptateur `runtime/sauvegardes_hote.php` (espace = un client `_t_<code>_` ou sa base ; espace éditeur `ADMIN` = `_ms_config` + `_ms_super` ; jamais l'annuaire ni la démonstration).
+- Routes signées ajoutées à `jawla-admin.php` : `GET /sauvegardes`, `POST /sauvegarde`, `GET /sauvegardes/<id>/fichier`, `GET /telechargement/<jeton>`, `POST /restauration` (idempotence `X-JD-Idem`, pas de restauration croisée). Fichiers chiffrés dans `storage/sauvegardes/` (exclu de la synchronisation FTP). Aucune tâche planifiée : la console déclenche.
+- Test : `ADMINKEY=… node php_port/tests/sauvegardes.cjs`.
+
 ## v24.5 (2026.12.12.1) — Installation corrigée
 - Brique lib `boutoninstaller` 1.1.1 (copiée telle quelle : `boutoninstaller.js`, `sw.js` à la racine) : bandeau « Installer l'application » toujours visible tant que l'appli n'est pas installée, repli « Menu du navigateur → Installer l'application ».
 - `sw.js` (avec gestionnaire `fetch`) enfin publié ; manifeste avec icône `maskable` dédiée (`icon-maskable-512.png`), `apple-touch-icon.png` (180×180) ; `no-cache` sur `sw.js`.

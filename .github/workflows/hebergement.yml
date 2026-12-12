@@ -71,6 +71,7 @@ jobs:
           state-name: .ftp-deploy-sync-state-v2.json   # nouvel état : renvoie tous les fichiers (l'ancien état ne correspondait plus au serveur)
           exclude: |
             **/storage/backups/**
+            **/storage/sauvegardes/**
             **/storage/installed.lock
             **/storage/app.log
       - name: Installer / remettre la démonstration à zéro (instance de démo)
