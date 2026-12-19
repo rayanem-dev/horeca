@@ -467,6 +467,10 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.8 (2026.12.19.2) — Écran Sauvegardes
+- Configuration → Base de données : l'ancien bloc « Sauvegardes » (copie du classeur Google) est remplacé par l'écran de la brique commune : liste, sauvegarde manuelle, téléchargement, suppression, restauration de SON entreprise (nom retapé ; sauvegarde « avant restauration » automatique). Actions `sauvegardes.*` (Code.gs, `Sauvegardes.gs`) → `Sauvegardes_.run` (runtime/sauvegardes_hote.php).
+- Console `admin.php` : section Sauvegardes par client et pour l'éditeur (liste, « Sauvegarder maintenant », téléchargement du fichier chiffré).
+
 ## v24.7 (2026.12.19.1) — Pastille « Installer »
 - Brique lib `boutoninstaller` 1.2.0 (copiée telle quelle) : pastille arrondie avec l'icône de l'application (en bas à gauche), un clic = installation directe (Chrome / Edge / Android) ou infobulle de consigne (iPhone, autres navigateurs) ; masquée une fois installée.
 

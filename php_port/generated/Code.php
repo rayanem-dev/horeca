@@ -98,6 +98,16 @@ return js_call($GLOBALS['Config_'], 'saveUser', $s, $p);
 return js_call($GLOBALS['Config_'], 'resetPassword', $s, $p);
 })]), 'bdd.stats' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'view', 'fn' => new JsFn(function($__this, $s = null) {
 return js_call($GLOBALS['Bdd_'], 'stats', $s);
+})]), 'sauvegardes.etat' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'view', 'fn' => new JsFn(function($__this, $s = null, $p = null) {
+return js_call($GLOBALS['SauvegardesApp_'], 'run', 'etat', $s, $p);
+})]), 'sauvegardes.creer' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'edit', 'fn' => new JsFn(function($__this, $s = null, $p = null) {
+return js_call($GLOBALS['SauvegardesApp_'], 'run', 'creer', $s, $p);
+})]), 'sauvegardes.telecharger' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'edit', 'fn' => new JsFn(function($__this, $s = null, $p = null) {
+return js_call($GLOBALS['SauvegardesApp_'], 'run', 'telecharger', $s, $p);
+})]), 'sauvegardes.supprimer' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'edit', 'fn' => new JsFn(function($__this, $s = null, $p = null) {
+return js_call($GLOBALS['SauvegardesApp_'], 'run', 'supprimer', $s, $p);
+})]), 'sauvegardes.restaurer' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'edit', 'fn' => new JsFn(function($__this, $s = null, $p = null) {
+return js_call($GLOBALS['SauvegardesApp_'], 'run', 'restaurer', $s, $p);
 })]), 'bdd.backup' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'edit', 'fn' => new JsFn(function($__this, $s = null, $p = null) {
 return js_call($GLOBALS['Bdd_'], 'backup', $s, $p);
 })]), 'bdd.listBackups' => js_obj(['admin' => true, 'module' => 'CONFIG', 'level' => 'view', 'fn' => new JsFn(function($__this, $s = null) {

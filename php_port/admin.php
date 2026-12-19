@@ -53,10 +53,25 @@ if (!$who) {
 // ── Actions du compte suprême ──
 $csrf = $_SESSION['csrf']; $today = Ms::today();
 function rd($code) { return $code ? 'client=' . urlencode($code) : ''; }
+/** Sauvegardes (brique commune) : charge l'application seulement quand la section est utilisée. La console ne voit que les métadonnées ; les fichiers sont chiffrés. */
+function sauv() { static $ok = false; if (!$ok) { require_once APP_ROOT . '/runtime/boot.php'; $ok = true; } }
+function sauv_table($h, $csrf, $esp) {
+    sauv(); $l = Sauvegardes::lister($esp); $o = '<table><tr><th>Date (UTC)</th><th>Type</th><th>Taille</th><th></th></tr>';
+    foreach (array_slice($l, 0, 15) as $m) $o .= '<tr><td>' . $h($m['date']) . '</td><td>' . $h($m['type']) . '</td><td>' . (int)$m['taille'] . ' o</td><td><form method="post" style="display:inline"><input type="hidden" name="csrf" value="' . $h($csrf) . '"><input type="hidden" name="act" value="sv_dl"><input type="hidden" name="id" value="' . $h($m['id']) . '"><button>Télécharger</button></form></td></tr>';
+    if (!$l) $o .= '<tr><td colspan="4"><small>Aucune sauvegarde.</small></td></tr>';
+    return $o . '</table><form method="post" class="row" style="margin-top:.6rem"><input type="hidden" name="csrf" value="' . $h($csrf) . '"><input type="hidden" name="act" value="sv_new"><input type="hidden" name="esp" value="' . $h($esp) . '"><button>Sauvegarder maintenant</button></form>'
+        . '<small>Sauvegarde automatique chaque nuit par la console JawlaDev. La restauration se fait depuis la console JawlaDev (un espace à la fois) ou, pour un client, depuis son écran Sauvegardes.</small>';
+}
 if ($post) {
     $code = strtolower(trim((string)($_POST['code'] ?? '')));
     try {
-        if ($act === 'create') {
+        if ($act === 'sv_dl') {
+            sauv(); $m = Sauvegardes::trouver((string)($_POST['id'] ?? '')); $f = Sauvegardes::fichier($m['id'], $m['espace']); Ms::audit($who, 'sauvegarde_telechargee', strtolower($m['espace']), $m['id']);
+            header_remove('Content-Type'); header('Content-Type: application/octet-stream'); header('Content-Disposition: attachment; filename="' . $f['nom'] . '"'); echo base64_decode($f['base64']); exit;
+        } elseif ($act === 'sv_new') {
+            sauv(); $esp = strtoupper(trim((string)($_POST['esp'] ?? ''))); if (!isset(Sauvegardes::espaces()[$esp])) throw new Exception('Espace inconnu (la démonstration n\'est pas sauvegardée).');
+            set_time_limit(300); Sauvegardes::creer($esp, 'manuelle', (string)$who); Ms::audit($who, 'sauvegarde_creee', strtolower($esp)); $msg = 'Sauvegarde créée.';
+        } elseif ($act === 'create') {
             $nom = trim((string)($_POST['nom'] ?? '')); $mail = trim((string)($_POST['contact_email'] ?? '')); $dbn = trim((string)($_POST['db_name'] ?? ''));
             $type = in_array($_POST['licence_type'] ?? '', ['essai', 'mensuel', 'annuel', 'gratuit', 'autre'], true) ? $_POST['licence_type'] : 'essai';
             if (!ms_valid_code($code)) throw new Exception('Code invalide : 2 à 20 caractères (a-z, 0-9, - _), non réservé.');
@@ -131,6 +146,7 @@ if ($cl) {
     echo '</div><div class="card row"><form method="post">' . '<input type="hidden" name="csrf" value="' . $h($csrf) . '"><input type="hidden" name="code" value="' . $h($cl['code']) . '">'
         . ($cl['statut'] === 'suspendu' || $cl['archive'] ? '<button name="act" value="resume">Réactiver</button>' : '<button name="act" value="suspend" class="red">Suspendre</button> <button name="act" value="archive" class="sec">Archiver</button>')
         . '</form>' . ($cl['archive'] ? '<form method="post" class="row"><input type="hidden" name="act" value="delete"><input type="hidden" name="csrf" value="' . $h($csrf) . '"><input type="hidden" name="code" value="' . $h($cl['code']) . '"><input name="confirm" placeholder="Saisir le code pour supprimer" autocomplete="off"><button class="red">Supprimer définitivement</button></form>' : '') . '</div>';
+    if ($cl['code'] !== 'demo' && (string)$cl['prefix'] !== '') { try { echo '<div class="card"><h2>Sauvegardes</h2>' . sauv_table($h, $csrf, strtoupper($cl['code'])) . '</div>'; } catch (Throwable $e) { echo '<div class="card"><h2>Sauvegardes</h2><p class="ko">Indisponible.</p></div>'; } }
     $au = Ms::q('SELECT * FROM _ms_audit WHERE code = ? ORDER BY id DESC LIMIT 15', [$cl['code']])->fetchAll();
     if ($au) { echo '<div class="card"><h2>Journal</h2><table>'; foreach ($au as $a) echo '<tr><td>' . $h($a['at']) . '</td><td>' . $h($a['who']) . '</td><td>' . $h($a['event']) . '</td><td>' . $h($a['detail']) . '</td></tr>'; echo '</table></div>'; }
 } else {
@@ -143,6 +159,7 @@ if ($cl) {
         . $field('code', 'Code (a-z 0-9 - _)', '', 'required pattern="[a-z0-9][a-z0-9_-]{1,19}" autocapitalize="none"') . $field('nom', 'Entreprise', '', 'required') . $field('contact_email', 'E-mail du responsable', '', 'type="email"')
         . '<div><label>Licence</label><select name="licence_type"><option value="essai">essai (' . (int)Ms::config('essai_jours', 14) . ' jours)</option><option value="mensuel">mensuel (1 mois)</option><option value="annuel">annuel</option><option value="gratuit">gratuit (illimité)</option></select></div>'
         . $field('db_name', 'Base MySQL dédiée (facultatif)', '', 'autocapitalize="none"') . '<button>Créer le client</button></form><small>Par défaut les tables du client sont créées dans la base principale avec un préfixe propre. Une base dédiée doit exister déjà et être accessible avec le même compte MySQL. Création : environ 10 à 20 secondes.</small></div>';
+    try { echo '<div class="card"><h2>Sauvegardes de l\'éditeur (réglages et compte suprême)</h2>' . sauv_table($h, $csrf, 'ADMIN') . '</div>'; } catch (Throwable $e) { echo '<div class="card"><h2>Sauvegardes</h2><p class="ko">Indisponible.</p></div>'; }
     $au = Ms::q('SELECT * FROM _ms_audit ORDER BY id DESC LIMIT 15')->fetchAll();
     if ($au) { echo '<div class="card"><h2>Journal récent</h2><table>'; foreach ($au as $a) echo '<tr><td>' . $h($a['at']) . '</td><td>' . $h($a['who']) . '</td><td>' . $h($a['event']) . '</td><td>' . $h($a['code']) . '</td><td>' . $h($a['detail']) . '</td></tr>'; echo '</table></div>'; }
 }

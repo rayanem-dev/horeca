@@ -455,7 +455,7 @@
   // ───────────── Base de données ─────────────
   function viewBdd() {
     panel().innerHTML = '<div class="panel p-6 text-center hint">Chargement…</div>';
-    Promise.all([api('bdd.stats'), api('bdd.listBackups'), api('bdd.sante')]).then(function (r) { renderBdd(r[0], r[1], r[2]); })
+    Promise.all([api('bdd.stats'), api('sauvegardes.etat').catch(function (e) { return { erreur: e.message }; }), api('bdd.sante')]).then(function (r) { renderBdd(r[0], r[1], r[2]); })
       .catch(function (e) { toast(e.message, 'error'); });
   }
 
@@ -477,12 +477,7 @@
   function renderBdd(stats, backups, sante) {
     panel().innerHTML =
       santeHtml(sante) +
-      '<div class="panel p-6 mb-4">' +
-        '<h2 class="display text-lg mb-1">Sauvegardes</h2>' +
-        '<p class="hint mb-4">Une sauvegarde enregistre l\'intégralité de la base dans un fichier compressé du dossier storage/backups du serveur — la façon la plus fiable de tout récupérer en cas de problème.</p>' +
-        '<button class="btn btn-primary" id="b-new">Créer une sauvegarde maintenant</button>' +
-        '<div class="overflow-x-auto mt-4"><table class="tbl"><thead><tr><th>Nom</th><th>Date</th><th></th><th></th></tr></thead><tbody id="b-list"></tbody></table></div>' +
-      '</div>' +
+      '<div class="panel p-6 mb-4" id="sv-card"></div>' +
       '<div class="panel p-6" style="border-color:#e4c2ba">' +
         '<h2 class="display text-lg mb-1" style="color:var(--danger)">Vider les données de test</h2>' +
         '<p class="hint mb-3">Remet à zéro tout l\'historique — achats, commandes, stock, effectifs, attachements — <b>sans toucher</b> aux sites, utilisateurs, catalogue ni paramètres. Une sauvegarde de sécurité est prise automatiquement avant.</p>' +
@@ -498,21 +493,10 @@
         '<button class="btn btn-danger" id="b-reset">Réinitialiser tout…</button>' +
       '</div>';
 
-    document.getElementById('b-list').innerHTML = backups.length ? backups.map(function (b) {
-      return '<tr><td>' + esc(b.name) + '</td><td class="whitespace-nowrap">' + dateFr(b.date) + '</td>' +
-        '<td><a class="btn btn-sm" href="' + esc(b.url) + '" target="_blank" rel="noopener">Ouvrir</a></td>' +
-        '<td><button class="btn btn-sm" data-restore="' + esc(b.id) + '" data-name="' + esc(b.name) + '">Restaurer</button></td></tr>';
-    }).join('') : '<tr><td colspan="4" class="text-center py-6 hint">Aucune sauvegarde pour le moment.</td></tr>';
-
+    renderSauvegardes(backups);
     document.getElementById('b-opt').onclick = function (ev) {
       uiGuard(ev.target, async function () { const r = await api('bdd.optimiser', { jours_audit: document.getElementById('opt-j').value }); toast('Optimisation terminée : ' + nbf(r.audit_purge) + ' ligne(s) de journal purgée(s), ' + nbf(r.cellules_avant - r.cellules_apres) + ' cellule(s) libérée(s).'); viewBdd(); });
     };
-    document.getElementById('b-new').onclick = function (ev) {
-      uiGuard(ev.target, async function () { const r = await api('bdd.backup'); toast('Sauvegarde créée : ' + r.name); viewBdd(); });
-    };
-    document.querySelectorAll('[data-restore]').forEach(function (b) {
-      b.onclick = function () { confirmRestore(b.dataset.restore, b.dataset.name); };
-    });
     document.getElementById('b-clear').onclick = function () { confirmClear(stats.total); };
     document.getElementById('b-reset').onclick = confirmReset;
   }
@@ -552,16 +536,42 @@
     };
   }
 
-  function confirmRestore(fileId, name) {
+  // ───────────── Sauvegardes de l'entreprise (fichiers chiffrés, propres à cette entreprise) ─────────────
+  const SV_TYPES = { auto: 'Automatique', manuelle: 'Manuelle', avant_restauration: 'Avant une restauration' };
+  const svTaille = function (n) { return n > 1048576 ? (n / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko'; };
+  const svDate = function (iso) { const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  function renderSauvegardes(sv) {
+    const c = document.getElementById('sv-card');
+    if (!sv || sv.erreur) { c.innerHTML = '<h2 class="display text-lg mb-1">Sauvegardes</h2><p class="hint">' + esc(sv && sv.erreur ? sv.erreur : 'Indisponible.') + '</p>'; return; }
+    const age = sv.age_heures === null || sv.age_heures === undefined ? '<span class="badge" style="background:#f6e7c8;color:#7a5410">Aucune sauvegarde automatique pour le moment</span>' : '<span class="badge">Dernière sauvegarde automatique il y a ' + (sv.age_heures < 1 ? 'moins d\'une heure' : sv.age_heures + ' h') + '</span>';
+    c.innerHTML = '<h2 class="display text-lg mb-1">Sauvegardes</h2>' +
+      '<p class="hint mb-3">Les données de votre entreprise sont sauvegardées automatiquement chaque nuit. Les fichiers sont chiffrés et ne concernent que votre entreprise. Vous pouvez en créer une à tout moment, la télécharger, ou remettre vos données dans l\'état d\'une sauvegarde.</p>' +
+      '<div class="flex flex-wrap items-center gap-3 mb-3">' + age + '<button class="btn btn-primary" id="sv-new">Créer une sauvegarde maintenant</button></div>' +
+      '<div class="overflow-x-auto"><table class="tbl"><thead><tr><th>Date</th><th>Type</th><th class="text-right">Taille</th><th></th></tr></thead><tbody>' +
+      (sv.liste.length ? sv.liste.map(function (b) {
+        return '<tr><td class="whitespace-nowrap">' + svDate(b.date) + '</td><td>' + esc(SV_TYPES[b.type] || b.type) + '</td><td class="text-right whitespace-nowrap">' + svTaille(b.taille) + '</td>' +
+          '<td class="whitespace-nowrap text-right"><button class="btn btn-sm" data-sv-dl="' + esc(b.id) + '">Télécharger</button> <button class="btn btn-sm" data-sv-rs="' + esc(b.id) + '" data-d="' + esc(svDate(b.date)) + '">Restaurer</button> <button class="btn btn-sm" data-sv-del="' + esc(b.id) + '">Supprimer</button></td></tr>';
+      }).join('') : '<tr><td colspan="4" class="text-center py-6 hint">Aucune sauvegarde pour le moment.</td></tr>') + '</tbody></table></div>';
+    document.getElementById('sv-new').onclick = function (ev) { uiGuard(ev.target, async function () { await api('sauvegardes.creer'); toast('Sauvegarde créée.'); viewBdd(); }); };
+    c.querySelectorAll('[data-sv-dl]').forEach(function (b) { b.onclick = function (ev) { uiGuard(ev.target, async function () {
+      const r = await api('sauvegardes.telecharger', { id: b.dataset.svDl }), bin = atob(r.base64), u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      saveBlob_(new Blob([u8], { type: r.mime }), r.nom);
+    }); }; });
+    c.querySelectorAll('[data-sv-del]').forEach(function (b) { b.onclick = function (ev) { if (!confirm('Supprimer définitivement cette sauvegarde ?')) return; uiGuard(ev.target, async function () { await api('sauvegardes.supprimer', { id: b.dataset.svDel }); toast('Sauvegarde supprimée.'); viewBdd(); }); }; });
+    c.querySelectorAll('[data-sv-rs]').forEach(function (b) { b.onclick = function () { confirmRestoreSv(b.dataset.svRs, b.dataset.d); }; });
+  }
+  function confirmRestoreSv(id, quand) {
+    const nom = (D.entreprise && D.entreprise.raison_sociale) || '';
     const p = openModal({ title: 'Restaurer une sauvegarde', wide: true,
-      body: '<p class="py-2">Le contenu actuel de <b>chaque onglet existant</b> sera remplacé par celui de « ' + esc(name) + ' ». Une sauvegarde de l\'état actuel sera créée automatiquement avant, par sécurité — mais toute donnée saisie depuis cette sauvegarde et non reprise dedans sera perdue.</p>' +
-        '<p class="mb-2">Pour confirmer, tapez <b>RESTAURER</b> ci-dessous :</p><input class="input" id="restore-confirm" autocomplete="off">',
-      footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-danger" id="restore-go">Restaurer définitivement</button>' });
+      body: '<p class="py-2">Toutes les données de votre entreprise seront remises dans l\'état du <b>' + esc(quand) + '</b>. Ce qui a été saisi depuis sera perdu. Une sauvegarde de l\'état actuel est créée automatiquement juste avant, pour pouvoir revenir en arrière.</p>' +
+        '<p class="mb-2">Pour confirmer, retapez le nom de votre entreprise : <b>' + esc(nom) + '</b></p><input class="input" id="sv-confirm" autocomplete="off">',
+      footer: '<button class="btn" data-c2>Annuler</button><button class="btn btn-danger" id="sv-go">Restaurer définitivement</button>' });
     p.querySelector('[data-c2]').onclick = closeModal;
-    p.querySelector('#restore-go').onclick = function (ev) {
+    p.querySelector('#sv-go').onclick = function (ev) {
       uiGuard(ev.target, async function () {
-        const r = await api('bdd.restore', { file_id: fileId, confirm: p.querySelector('#restore-confirm').value });
-        closeModal(); toast(r.onglets_restaures + ' onglet(s) restauré(s). Sauvegarde de l\'état précédent : ' + r.sauvegarde_avant.name); viewBdd();
+        await api('sauvegardes.restaurer', { id: id, confirme: p.querySelector('#sv-confirm').value });
+        closeModal(); toast('Sauvegarde restaurée.'); setTimeout(function () { location.reload(); }, 800);
       });
     };
   }

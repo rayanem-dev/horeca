@@ -19,6 +19,7 @@ require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/ms.php';
 js_install_builtins();
 js_install_store();
+require_once __DIR__ . '/sauvegardes_hote.php'; js_install_sauvegardes();
 
 (function () {
     $order = require APP_ROOT . '/generated/_order.php';

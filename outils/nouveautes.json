@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.19.2",
+   "date": "2026-12-19",
+   "fr": [
+    "Nouvel écran « Sauvegardes » dans Configuration : créez, téléchargez ou restaurez les sauvegardes de votre entreprise."
+   ],
+   "en": [
+    "New “Backups” screen in Settings: create, download or restore your company's backups."
+   ],
+   "ar": [
+    "شاشة جديدة «النسخ الاحتياطية» في الإعدادات: أنشئ نسخ شركتك الاحتياطية أو نزّلها أو استرجعها."
+   ]
+  },
+  {
    "version": "2026.12.19.1",
    "date": "2026-12-19",
    "fr": [

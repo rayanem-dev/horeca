@@ -57,6 +57,11 @@ const ACTIONS_ = {
   'config.resetPassword':   { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Config_.resetPassword(s, p); } },
 
   'bdd.stats':        { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Bdd_.stats(s); } },
+  'sauvegardes.etat':        { admin: true, module: 'CONFIG', level: 'view', fn: function (s, p) { return SauvegardesApp_.run('etat', s, p); } },
+  'sauvegardes.creer':       { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return SauvegardesApp_.run('creer', s, p); } },
+  'sauvegardes.telecharger': { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return SauvegardesApp_.run('telecharger', s, p); } },
+  'sauvegardes.supprimer':   { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return SauvegardesApp_.run('supprimer', s, p); } },
+  'sauvegardes.restaurer':   { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return SauvegardesApp_.run('restaurer', s, p); } },
   'bdd.backup':       { admin: true, module: 'CONFIG', level: 'edit', fn: function (s, p) { return Bdd_.backup(s, p); } },
   'bdd.listBackups':  { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Bdd_.listBackups(s); } },
   'bdd.sante':        { admin: true, module: 'CONFIG', level: 'view', fn: function (s) { return Bdd_.sante(s); } },

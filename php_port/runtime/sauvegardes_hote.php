@@ -139,3 +139,33 @@ final class SauvegardesHoteHoreca implements SauvegardesHote {
         }
     }
 }
+
+/** PHP → JavaScript : tableau associatif = objet, liste = tableau. */
+function sv_js($v) { if (!is_array($v)) return $v; if (array_is_list($v)) return new JsArr(array_map('sv_js', $v)); $o = new JsObj(); foreach ($v as $k => $x) $o->p[$k] = sv_js($x); return $o; }
+/** Fonctions exposées au code métier (Sauvegardes_.run) : sauvegardes de l'entreprise de la session en cours, depuis l'écran du Gérant. Toujours bornées à SON espace. */
+function js_install_sauvegardes() {
+    Sauvegardes::hote(new SauvegardesHoteHoreca());
+    $GLOBALS['Sauvegardes_'] = nobj([
+        'run' => function ($action = null, $login = null, $p = null) {
+            $action = js_str($action); $login = js_str($login); $code = strtoupper((string)Store::$tenant);
+            $etat = [Store::$tenant, Store::$prefix, Store::$db, Store::$readonly];
+            try {
+                if ($code === '' || !isset(Sauvegardes::espaces()[$code])) return sv_js(['erreur' => $code === 'DEMO' ? 'Les sauvegardes ne sont pas disponibles dans la démonstration.' : 'Les sauvegardes sont disponibles pour les entreprises clientes (mode multi-entreprises).']);
+                $id = $p instanceof JsObj ? js_str($p->p['id'] ?? '') : '';
+                if (in_array($action, ['creer', 'supprimer', 'restaurer'], true) && Store::$readonly) return sv_js(['erreur' => 'Licence en lecture seule : modification impossible. Contactez votre fournisseur pour la renouveler.']);
+                switch ($action) {
+                    case 'etat':
+                        $liste = array_map(fn($m) => ['id' => $m['id'], 'date' => $m['date'], 'taille' => $m['taille'], 'type' => $m['type'], 'garde' => $m['garde'] ?? ''], Sauvegardes::lister($code));
+                        $auto = array_values(array_filter($liste, fn($m) => $m['type'] === 'auto'));
+                        return sv_js(['liste' => $liste, 'prochaine' => Sauvegardes::prochaine(), 'age_heures' => $auto ? max(0, (int)floor((time() - strtotime($auto[0]['date'])) / 3600)) : null]);
+                    case 'creer': Sauvegardes::creer($code, 'manuelle', $login); return sv_js(['ok' => true]);
+                    case 'telecharger': return sv_js(Sauvegardes::fichier($id, $code));
+                    case 'supprimer': Sauvegardes::supprimer($id, $code); return sv_js(['ok' => true]);
+                    case 'restaurer': $r = Sauvegardes::restaurer($id, $code, $p instanceof JsObj ? js_str($p->p['confirme'] ?? '') : '', $login); return sv_js(['ok' => true] + $r);
+                }
+                return sv_js(['erreur' => 'Action inconnue.']);
+            } catch (SauvegardesErreur $e) { return sv_js(['erreur' => $e->getMessage()]); }
+            finally { Store::useTenant($etat[0], $etat[1], $etat[2], $etat[3]); }
+        },
+    ]);
+}
