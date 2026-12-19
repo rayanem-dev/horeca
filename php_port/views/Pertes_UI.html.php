@@ -10,4 +10,4 @@
   <div id="pt-body"></div>
 </div>
 
-<script src="assets/js/Pertes_UI.1.js?v=2026.12.19.2"></script>
+<script src="assets/js/Pertes_UI.1.js?v=2026.12.19.3"></script>

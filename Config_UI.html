@@ -548,12 +548,12 @@
 
   // ───────────── Sauvegardes de l'entreprise (fichiers chiffrés, propres à cette entreprise) ─────────────
   const SV_TYPES = { auto: 'Automatique', manuelle: 'Manuelle', avant_restauration: 'Avant une restauration' };
-  const svTaille = function (n) { return n > 1048576 ? (n / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko'; };
+  const svTaille = function (n) { return n > 1048576 ? (n / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
   const svDate = function (iso) { const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
   function renderSauvegardes(sv) {
     const c = document.getElementById('sv-card');
     if (!sv || sv.erreur) { c.innerHTML = '<h2 class="display text-lg mb-1">Sauvegardes</h2><p class="hint">' + esc(sv && sv.erreur ? sv.erreur : 'Indisponible.') + '</p>'; return; }
-    const age = sv.age_heures === null || sv.age_heures === undefined ? '<span class="badge" style="background:#f6e7c8;color:#7a5410">Aucune sauvegarde automatique pour le moment</span>' : '<span class="badge">Dernière sauvegarde automatique il y a ' + (sv.age_heures < 1 ? 'moins d\'une heure' : sv.age_heures + ' h') + '</span>';
+    const age = sv.age_heures === null || sv.age_heures === undefined ? '<span class="badge" style="background:#f6e7c8;color:#7a5410">Aucune sauvegarde automatique pour le moment</span>' : '<span class="badge">Dernière sauvegarde automatique : ' + (sv.age_heures < 1 ? 'moins d\'une heure' : sv.age_heures + ' h') + '</span>';
     c.innerHTML = '<h2 class="display text-lg mb-1">Sauvegardes</h2>' +
       '<p class="hint mb-3">Les données de votre entreprise sont sauvegardées automatiquement chaque nuit. Les fichiers sont chiffrés et ne concernent que votre entreprise. Vous pouvez en créer une à tout moment, la télécharger, ou remettre vos données dans l\'état d\'une sauvegarde.</p>' +
       '<div class="flex flex-wrap items-center gap-3 mb-3">' + age + '<button class="btn btn-primary" id="sv-new">Créer une sauvegarde maintenant</button></div>' +

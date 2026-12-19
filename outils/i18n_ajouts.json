@@ -1457,7 +1457,7 @@
  ],
  "Licence en lecture seule : modification impossible. Contactez votre fournisseur pour la renouveler.": [
   "Read-only licence: changes are not possible. Contact your provider to renew it.",
-  "الرخصة في وضع القراءة فقط : لا يمكن التعديل. اتصلوا بمزوّدكم لتجديدها."
+  "الترخيص للقراءة فقط: لا يمكن التعديل. اتصل بمزوّدك لتجديده."
  ],
  "Session expirée. Reconnectez-vous.": [
   "Session expired. Please sign in again.",
@@ -1838,5 +1838,129 @@
  "Dans": [
   "In",
   "في"
+ ],
+ "Sauvegardes": [
+  "Backups",
+  "النسخ الاحتياطية"
+ ],
+ "Les données de votre entreprise sont sauvegardées automatiquement chaque nuit. Les fichiers sont chiffrés et ne concernent que votre entreprise. Vous pouvez en créer une à tout moment, la télécharger, ou remettre vos données dans l'état d'une sauvegarde.": [
+  "Your company's data is backed up automatically every night. The files are encrypted and concern your company only. You can create a backup at any time, download it, or put your data back in the state of a backup.",
+  "تُحفظ بيانات شركتك تلقائيًا كل ليلة. الملفات مشفّرة وتخصّ شركتك وحدها. يمكنك إنشاء نسخة احتياطية في أي وقت، أو تنزيلها، أو إعادة بياناتك إلى حالة نسخة احتياطية."
+ ],
+ "Aucune sauvegarde automatique pour le moment": [
+  "No automatic backup yet",
+  "لا توجد نسخة احتياطية تلقائية حتى الآن"
+ ],
+ "Dernière sauvegarde automatique :": [
+  "Last automatic backup:",
+  "آخر نسخة احتياطية تلقائية:"
+ ],
+ "moins d'une heure": [
+  "less than an hour",
+  "أقل من ساعة"
+ ],
+ "Créer une sauvegarde maintenant": [
+  "Create a backup now",
+  "إنشاء نسخة احتياطية الآن"
+ ],
+ "Aucune sauvegarde pour le moment.": [
+  "No backups yet.",
+  "لا توجد نسخ احتياطية حتى الآن."
+ ],
+ "Automatique": [
+  "Automatic",
+  "تلقائية"
+ ],
+ "Manuelle": [
+  "Manual",
+  "يدوية"
+ ],
+ "Avant une restauration": [
+  "Before a restore",
+  "قبل استرجاع"
+ ],
+ "Taille": [
+  "Size",
+  "الحجم"
+ ],
+ "Télécharger": [
+  "Download",
+  "تنزيل"
+ ],
+ "Restaurer": [
+  "Restore",
+  "استرجاع"
+ ],
+ "Supprimer": [
+  "Delete",
+  "حذف"
+ ],
+ "Supprimer définitivement cette sauvegarde ?": [
+  "Permanently delete this backup?",
+  "هل تريد حذف هذه النسخة الاحتياطية نهائيًا؟"
+ ],
+ "Restaurer une sauvegarde": [
+  "Restore a backup",
+  "استرجاع نسخة احتياطية"
+ ],
+ "Toutes les données de votre entreprise seront remises dans l'état du": [
+  "All your company's data will be put back in the state of",
+  "ستُعاد جميع بيانات شركتك إلى حالتها في"
+ ],
+ ". Ce qui a été saisi depuis sera perdu. Une sauvegarde de l'état actuel est créée automatiquement juste avant, pour pouvoir revenir en arrière.": [
+  ". Anything entered since will be lost. A backup of the current state is created automatically just before, so you can go back.",
+  ". وسيُفقد كل ما أُدخل بعد ذلك. تُنشأ نسخة احتياطية من الحالة الحالية تلقائيًا قبل ذلك للتمكن من العودة."
+ ],
+ "Pour confirmer, retapez le nom de votre entreprise :": [
+  "To confirm, retype the name of your company:",
+  "للتأكيد، أعد كتابة اسم شركتك:"
+ ],
+ "Restaurer définitivement": [
+  "Restore permanently",
+  "استرجاع نهائي"
+ ],
+ "Sauvegarde créée.": [
+  "Backup created.",
+  "تم إنشاء النسخة الاحتياطية."
+ ],
+ "Sauvegarde supprimée.": [
+  "Backup deleted.",
+  "تم حذف النسخة الاحتياطية."
+ ],
+ "Sauvegarde restaurée.": [
+  "Backup restored.",
+  "تم استرجاع النسخة الاحتياطية."
+ ],
+ "Les sauvegardes ne sont pas disponibles dans la démonstration.": [
+  "Backups are not available in the demonstration.",
+  "النسخ الاحتياطية غير متاحة في النسخة التجريبية."
+ ],
+ "Les sauvegardes sont disponibles pour les entreprises clientes (mode multi-entreprises).": [
+  "Backups are available for client companies (multi-company mode).",
+  "النسخ الاحتياطية متاحة للشركات العميلة (وضع تعدد الشركات)."
+ ],
+ "Indisponible.": [
+  "Unavailable.",
+  "غير متاح."
+ ],
+ "Confirmation incorrecte : retapez le nom de l'espace": [
+  "Incorrect confirmation: retype the name of the space",
+  "تأكيد غير صحيح: أعد كتابة اسم المساحة"
+ ],
+ "Sauvegarde introuvable": [
+  "Backup not found",
+  "النسخة الاحتياطية غير موجودة"
+ ],
+ "Sauvegarde altérée : restauration refusée": [
+  "Backup altered: restore refused",
+  "النسخة الاحتياطية تالفة: تم رفض الاسترجاع"
+ ],
+ "Le serveur est occupé, réessayez dans un instant": [
+  "The server is busy, try again in a moment",
+  "الخادم مشغول، أعد المحاولة بعد لحظة"
+ ],
+ "Sauvegarde faite par une version plus récente de l'application : mettez-la à jour avant de la restaurer": [
+  "Backup made by a newer version of the application: update it before restoring",
+  "النسخة الاحتياطية أُنشئت بإصدار أحدث من التطبيق: حدّثه قبل الاسترجاع"
  ]
 }
