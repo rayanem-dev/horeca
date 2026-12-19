@@ -5,8 +5,9 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.12.2">
+  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.19.1">
   <style>
+    #installer-zone { position:fixed; bottom:1rem; inset-inline-start:1rem; z-index:30; --bi-main:var(--bark); --bi-accent2:var(--sage); }
     :root { --ink:#16202b; --bark:#08466f; --bark-2:#1d5d87; --sage:#0a68a8; --sage-d:#08558a; --accent:#6cc1f0; --saffron:#d9911a; --ok:#3d7a4a; --paper:#f2f5f8; --line:#d9e0e7; --muted:#64717f; --danger:#b4432f; }
     /* --bark = menu, --sage = boutons, --accent = repères actifs : ces 3 couleurs se règlent dans Configuration → Apparence.
        --saffron (alerte) et --ok (bon état) gardent un sens fixe. */
@@ -73,8 +74,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=2026.12.12.2"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.12.2">
+  <script src="assets/js/Index_UI.1.js?v=2026.12.19.1"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.19.1">
 </head>
 <body>
 
@@ -112,17 +113,20 @@
     </div>
   </div>
 
+  <!-- Pastille « Installer » (brique lib boutoninstaller) -->
+  <div id="installer-zone"></div>
+
   <!-- Fenêtre modale -->
   <div id="modal" class="hidden fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-4" style="background:rgba(20,28,22,.55)">
     <div id="modal-panel" class="panel w-full my-8" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=2026.12.12.2"></script>
+  <script src="assets/js/Index_UI.2.js?v=2026.12.19.1"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
   <?!= include_('BasDePage_UI') ?>
-  <script src="assets/js/Index_UI.3.js?v=2026.12.12.2"></script>
+  <script src="assets/js/Index_UI.3.js?v=2026.12.19.1"></script>
 </body>
 </html>

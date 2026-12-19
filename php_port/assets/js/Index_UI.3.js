@@ -15,11 +15,11 @@
         var f = document.querySelector('.bdp-foot'), c = document.getElementById(connecte ? 'page-foot' : 'lg-copy'); if (f && c && f.parentNode !== c) c.appendChild(f);
       };
     })();
-      // Bandeau « Installer l'application » (brique lib boutoninstaller 1.1.1) : visible tant que l'application n'est pas installée
+      // Pastille « Installer » (brique lib boutoninstaller 1.2.0) : visible tant que l'application n'est pas installée
       (function () {
         if (!window.BoutonInstaller) return;
         var lg = (document.documentElement.lang || 'fr').slice(0, 2);
         try { lg = localStorage.getItem('horeca_lang') || lg; } catch (e) {}
-        BoutonInstaller.monter({ mode: 'bandeau', nom: document.title, icone: 'icon-192.png', serviceWorker: 'sw.js', langue: lg });
+        BoutonInstaller.monter({ cible: '#installer-zone', nom: document.title, icone: 'icon-192.png', serviceWorker: 'sw.js', langue: lg });
         document.addEventListener('i18n:lang', function (ev) { try { BoutonInstaller.maj({ langue: ev.detail }); } catch (e) {} });
       })();

@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.19.1",
+   "date": "2026-12-19",
+   "fr": [
+    "Le bouton « Installer » devient une pastille discrète avec l'icône de l'application : un clic suffit pour l'ajouter à l'écran d'accueil."
+   ],
+   "en": [
+    "The “Install” button is now a discreet pill showing the app icon: one click adds the app to your home screen."
+   ],
+   "ar": [
+    "أصبح زر «تثبيت» شارة صغيرة بأيقونة التطبيق: نقرة واحدة تكفي لإضافته إلى الشاشة الرئيسية."
+   ]
+  },
+  {
    "version": "2026.12.12.2",
    "date": "2026-12-12",
    "fr": [

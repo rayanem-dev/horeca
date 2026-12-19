@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    #installer-zone { position:fixed; bottom:1rem; inset-inline-start:1rem; z-index:30; --bi-main:var(--bark); --bi-accent2:var(--sage); }
     :root { --ink:#16202b; --bark:#08466f; --bark-2:#1d5d87; --sage:#0a68a8; --sage-d:#08558a; --accent:#6cc1f0; --saffron:#d9911a; --ok:#3d7a4a; --paper:#f2f5f8; --line:#d9e0e7; --muted:#64717f; --danger:#b4432f; }
     /* --bark = menu, --sage = boutons, --accent = repères actifs : ces 3 couleurs se règlent dans Configuration → Apparence.
        --saffron (alerte) et --ok (bon état) gardent un sens fixe. */
@@ -128,6 +129,9 @@
     </div>
   </div>
 
+  <!-- Pastille « Installer » (brique lib boutoninstaller) -->
+  <div id="installer-zone"></div>
+
   <!-- Fenêtre modale -->
   <div id="modal" class="hidden fixed inset-0 z-40 flex items-start justify-center overflow-y-auto p-4" style="background:rgba(20,28,22,.55)">
     <div id="modal-panel" class="panel w-full my-8" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
@@ -157,12 +161,12 @@
         var f = document.querySelector('.bdp-foot'), c = document.getElementById(connecte ? 'page-foot' : 'lg-copy'); if (f && c && f.parentNode !== c) c.appendChild(f);
       };
     })();
-      // Bandeau « Installer l'application » (brique lib boutoninstaller 1.1.1) : visible tant que l'application n'est pas installée
+      // Pastille « Installer » (brique lib boutoninstaller 1.2.0) : visible tant que l'application n'est pas installée
       (function () {
         if (!window.BoutonInstaller) return;
         var lg = (document.documentElement.lang || 'fr').slice(0, 2);
         try { lg = localStorage.getItem('horeca_lang') || lg; } catch (e) {}
-        BoutonInstaller.monter({ mode: 'bandeau', nom: document.title, icone: 'icon-192.png', serviceWorker: 'sw.js', langue: lg });
+        BoutonInstaller.monter({ cible: '#installer-zone', nom: document.title, icone: 'icon-192.png', serviceWorker: 'sw.js', langue: lg });
         document.addEventListener('i18n:lang', function (ev) { try { BoutonInstaller.maj({ langue: ev.detail }); } catch (e) {} });
       })();
   </script>

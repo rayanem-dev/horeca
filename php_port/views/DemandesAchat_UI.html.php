@@ -5,4 +5,4 @@
   <div id="da-panel"></div>
 </div>
 
-<script src="assets/js/DemandesAchat_UI.1.js?v=2026.12.12.2"></script>
+<script src="assets/js/DemandesAchat_UI.1.js?v=2026.12.19.1"></script>
