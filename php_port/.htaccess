@@ -17,7 +17,7 @@ DirectoryIndex index.php
   </IfModule>
 </FilesMatch>
 # Fichiers lus par la vitrine https://jawladev.com et par le navigateur (installation de l'application)
-<FilesMatch "^(version|manifest|nouveautes)\.json$">
+<FilesMatch "^(version|manifest|nouveautes|themedynamique)\.json$">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>
