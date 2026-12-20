@@ -162,6 +162,21 @@
         var f = document.querySelector('.bdp-foot'), c = document.getElementById(connecte ? 'page-foot' : 'lg-copy'); if (f && c && f.parentNode !== c) c.appendChild(f);
       };
     })();
+      // Thème saisonnier discret (brique lib themedynamique 1.0.0) : « accueil » sur la connexion, « travail » dans l'application connectée
+      (function () {
+        if (!window.ThemeDynamique) return;
+        var mode = null, vl = document.getElementById('view-login');
+        function langue() { var l = 'fr'; try { l = localStorage.getItem('horeca_lang') || document.documentElement.lang || 'fr'; } catch (e) {} return String(l).slice(0, 2); }
+        function monter() {
+          var m = vl && !vl.classList.contains('hidden') ? 'accueil' : 'travail';
+          if (m === mode) return; mode = m;
+          try { ThemeDynamique.demonter(); } catch (e) {}
+          ThemeDynamique.monter({ mode: m, langue: langue(), theme: { a: 'var(--sage)', b: 'var(--saffron)', c: 'var(--accent)' } });
+        }
+        monter();
+        if (vl) new MutationObserver(monter).observe(vl, { attributes: true, attributeFilter: ['class'] });
+        document.addEventListener('i18n:lang', function (ev) { try { ThemeDynamique.maj({ langue: ev.detail }); } catch (e) {} });
+      })();
       // Pastille « Installer » (brique lib boutoninstaller 1.2.0) : visible tant que l'application n'est pas installée
       (function () {
         if (!window.BoutonInstaller) return;

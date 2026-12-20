@@ -21,4 +21,4 @@
   <p class="hint mt-2" id="cat-count"></p>
 </div>
 
-<script src="assets/js/Catalogue_UI.1.js?v=2026.12.19.3"></script>
+<script src="assets/js/Catalogue_UI.1.js?v=2026.12.20.1"></script>

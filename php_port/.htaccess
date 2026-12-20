@@ -43,6 +43,8 @@ DirectoryIndex index.php
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Interrupteur du thème saisonnier : toujours servi (voir themedynamique.php)
+RewriteRule ^themedynamique\.json$ themedynamique.php [L]
 # Route d'administration (lecture seule, signée) pour la console jawladev.com/admin : en HTTPS, aucune redirection
 RewriteRule ^jawla-admin/v1/(ping|clients|evaluation|licence|sauvegardes|sauvegarde|restauration)/?$ jawla-admin.php?r=$1 [L,QSA]
 RewriteRule ^jawla-admin/v1/sauvegardes/(S[0-9]{14}[a-f0-9]{8})/fichier/?$ jawla-admin.php?r=fichier&id=$1 [L,QSA]

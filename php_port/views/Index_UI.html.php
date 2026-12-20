@@ -5,7 +5,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.19.3">
+  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.20.1">
   <style>
     #toasts { bottom:4rem !important; }
     #installer-zone { position:fixed; bottom:1rem; right:1rem; z-index:30; --bi-main:var(--bark); --bi-accent2:var(--sage); }
@@ -75,8 +75,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=2026.12.19.3"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.19.3">
+  <script src="assets/js/Index_UI.1.js?v=2026.12.20.1"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.20.1">
 </head>
 <body>
 
@@ -123,11 +123,11 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=2026.12.19.3"></script>
+  <script src="assets/js/Index_UI.2.js?v=2026.12.20.1"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
   <?!= include_('BasDePage_UI') ?>
-  <script src="assets/js/Index_UI.3.js?v=2026.12.19.3"></script>
+  <script src="assets/js/Index_UI.3.js?v=2026.12.20.1"></script>
 </body>
 </html>

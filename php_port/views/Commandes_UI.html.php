@@ -10,4 +10,4 @@
   <div id="cmd-panel"></div>
 </div>
 
-<script src="assets/js/Commandes_UI.1.js?v=2026.12.19.3"></script>
+<script src="assets/js/Commandes_UI.1.js?v=2026.12.20.1"></script>
