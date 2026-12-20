@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.20.2",
+   "date": "2026-12-20",
+   "fr": [
+    "Le décor de fête est un peu plus présent dans l'application (vœux, légère neige), toujours sans gêner le travail."
+   ],
+   "en": [
+    "The festive decoration is a little more present in the app (greetings, light snow), still without getting in the way of work."
+   ],
+   "ar": [
+    "أصبح الديكور الاحتفالي أكثر حضورًا قليلًا في التطبيق (تهنئة وثلج خفيف)، دون أن يعيق العمل."
+   ]
+  },
+  {
    "version": "2026.12.20.1",
    "date": "2026-12-20",
    "fr": [
