@@ -30,7 +30,7 @@
         if (vl) new MutationObserver(monter).observe(vl, { attributes: true, attributeFilter: ['class'] });
         document.addEventListener('i18n:lang', function (ev) { try { ThemeDynamique.maj({ langue: ev.detail }); } catch (e) {} });
       })();
-      // Pastille « Installer » (brique lib boutoninstaller 1.2.0) : visible tant que l'application n'est pas installée
+      // Pastille « Installer » (brique lib boutoninstaller 1.3.0) : visible tant que l'application n'est pas installée
       (function () {
         if (!window.BoutonInstaller) return;
         var lg = (document.documentElement.lang || 'fr').slice(0, 2);

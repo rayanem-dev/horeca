@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.21.2",
+   "date": "2026-12-21",
+   "fr": [
+    "Le bouton « Installer » est plus fiable sur tous les appareils."
+   ],
+   "en": [
+    "The “Install” button is now more reliable on all devices."
+   ],
+   "ar": [
+    "أصبح زر «تثبيت» أكثر موثوقية على جميع الأجهزة."
+   ]
+  },
+  {
    "version": "2026.12.21.1",
    "date": "2026-12-21",
    "fr": [

@@ -467,6 +467,9 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.13 (2026.12.21.2) — boutoninstaller 1.3.0
+- Brique lib `boutoninstaller` 1.3.0 recopiée telle quelle (`sw.js` inchangé). La pastille est montée avec `cible` (emplacements `#inst-login`, `#inst-header`, `#installer-zone`) : `position` / `evite` sont alors sans effet, le placement local évite déjà tout recouvrement.
+
 ## v24.12 (2026.12.21.1) — Pastille « Installer » repositionnée
 - La pastille se place sous le formulaire à la connexion, dans la barre du haut sur petit écran (< 1024 px), en bas à droite sur ordinateur : elle ne recouvre plus le contenu.
 
