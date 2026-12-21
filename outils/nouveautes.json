@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.21.1",
+   "date": "2026-12-21",
+   "fr": [
+    "Sur téléphone, le bouton « Installer » ne recouvre plus le contenu de l'écran."
+   ],
+   "en": [
+    "On a phone, the “Install” button no longer covers the content of the screen."
+   ],
+   "ar": [
+    "على الهاتف، لم يعد زر «تثبيت» يغطي محتوى الشاشة."
+   ]
+  },
+  {
    "version": "2026.12.20.2",
    "date": "2026-12-20",
    "fr": [

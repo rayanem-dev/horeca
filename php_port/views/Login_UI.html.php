@@ -40,6 +40,7 @@
       <button id="lg-submit" class="btn btn-primary w-full" type="submit">Se connecter</button>
       <button id="lg-demo" class="btn w-full mt-3 hidden" type="button">Démonstration en un clic</button>
       <p id="lg-demo-note" class="text-xs mt-2 hidden" style="color:var(--muted)">Données fictives, remises à zéro chaque nuit. Identifiant : demo · mot de passe : demo</p>
+      <div id="inst-login" class="mt-4 flex justify-center"></div>
     </form>
 
     <!-- Étape 2 : changement obligatoire du mot de passe temporaire -->
@@ -60,4 +61,4 @@
   </section>
 </div>
 
-<script src="assets/js/Login_UI.1.js?v=2026.12.20.2"></script>
+<script src="assets/js/Login_UI.1.js?v=2026.12.21.1"></script>

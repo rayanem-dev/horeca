@@ -11,4 +11,4 @@
   <div class="panel p-4 mt-4"><h2 class="display text-lg mb-2">Questions fréquentes</h2><div id="ai-faq"></div></div>
   <div class="panel p-4 mt-4"><h2 class="display text-lg mb-2">Glossaire</h2><table class="tbl"><tbody id="ai-glo"></tbody></table></div>
 </div>
-<script src="assets/js/Aide_UI.1.js?v=2026.12.20.2"></script>
+<script src="assets/js/Aide_UI.1.js?v=2026.12.21.1"></script>

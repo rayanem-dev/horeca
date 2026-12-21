@@ -467,6 +467,9 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.12 (2026.12.21.1) — Pastille « Installer » repositionnée
+- La pastille se place sous le formulaire à la connexion, dans la barre du haut sur petit écran (< 1024 px), en bas à droite sur ordinateur : elle ne recouvre plus le contenu.
+
 ## v24.11 (2026.12.20.2) — Thème dynamique 1.1.0
 - Brique lib `themedynamique` 1.1.0 (copiée telle quelle) : le mode « travail » ajoute une ligne de vœux, une neige très légère et quelques étoiles (fêtes islamiques et nationales).
 

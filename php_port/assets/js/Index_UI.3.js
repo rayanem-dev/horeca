@@ -37,4 +37,13 @@
         try { lg = localStorage.getItem('horeca_lang') || lg; } catch (e) {}
         BoutonInstaller.monter({ cible: '#installer-zone', nom: document.title, icone: 'icon-192.png', serviceWorker: 'sw.js', langue: lg });
         document.addEventListener('i18n:lang', function (ev) { try { BoutonInstaller.maj({ langue: ev.detail }); } catch (e) {} });
+        // Emplacement de la pastille : sous le formulaire à la connexion, dans la barre du haut sur petit écran, en bas à droite sur ordinateur (jamais par-dessus le contenu)
+        var vl = document.getElementById('view-login');
+        function placer() {
+          var pill = document.querySelector('#installer-zone .bi-pill, #inst-login .bi-pill, #inst-header .bi-pill'); if (!pill) return;
+          var id = vl && !vl.classList.contains('hidden') ? 'inst-login' : (window.innerWidth < 1024 ? 'inst-header' : 'installer-zone'), z = document.getElementById(id);
+          if (z && pill.parentNode !== z) z.appendChild(pill);
+        }
+        placer(); window.addEventListener('resize', placer); window.setTimeout(placer, 300);
+        if (vl) new MutationObserver(placer).observe(vl, { attributes: true, attributeFilter: ['class'] });
       })();
