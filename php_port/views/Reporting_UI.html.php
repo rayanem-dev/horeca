@@ -18,4 +18,4 @@
     <div class="flex flex-wrap gap-2 items-end"><div><label class="label" for="rp-code">Code de la signature</label><input class="input" id="rp-code" placeholder="XXXX-XXXX-XXXX"></div><button class="btn" id="rp-verif">Vérifier</button></div><p class="mt-2 text-sm" id="rp-verif-res"></p></div>
 </div>
 
-<script src="assets/js/Reporting_UI.1.js?v=2026.12.22.7"></script>
+<script src="assets/js/Reporting_UI.1.js?v=2026.12.22.8"></script>

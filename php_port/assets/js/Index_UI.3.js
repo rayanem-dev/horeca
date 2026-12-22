@@ -30,6 +30,15 @@
         if (vl) new MutationObserver(monter).observe(vl, { attributes: true, attributeFilter: ['class'] });
         document.addEventListener('i18n:lang', function (ev) { try { ThemeDynamique.maj({ langue: ev.detail }); } catch (e) {} });
       })();
+      // Assistant Naïm (brique lib naim 1.0.0, https://naim.jawladev.com/) : cherche dans l'aide publiée de CETTE application (naim-kb.json)
+      (function () {
+        if (!window.Naim) return;
+        // Le bas de gauche est pris par le menu latéral sur ordinateur : l'assistant passe à droite (la pastille « Installer » est alors dans le menu)
+        var pos = function () { var rtl = document.documentElement.dir === 'rtl'; return (window.innerWidth >= 1024) !== rtl ? 'droite' : 'gauche'; }; // « droite » = côté du contenu, à l'opposé du menu latéral
+        try { Naim.monter({ app: 'horeca', position: pos() }); } catch (e) {}
+        window.addEventListener('resize', function () { try { Naim.maj({ position: pos() }); } catch (e) {} });
+        document.addEventListener('i18n:lang', function () { setTimeout(function () { try { Naim.maj({ position: pos() }); } catch (e) {} }, 50); });
+      })();
       // Pastille « Installer » (brique lib boutoninstaller 1.3.0) : visible tant que l'application n'est pas installée
       (function () {
         if (!window.BoutonInstaller) return;
@@ -41,7 +50,7 @@
         var vl = document.getElementById('view-login');
         function placer() {
           var pill = document.querySelector('#installer-zone .bi-pill, #inst-login .bi-pill, #inst-header .bi-pill'); if (!pill) return;
-          var id = vl && !vl.classList.contains('hidden') ? 'inst-login' : (window.innerWidth < 1024 ? 'inst-header' : 'installer-zone'), z = document.getElementById(id);
+          var id = vl && !vl.classList.contains('hidden') ? 'inst-login' : (window.innerWidth < 1024 ? 'inst-header' : 'inst-side'), z = document.getElementById(id);
           if (z && pill.parentNode !== z) z.appendChild(pill);
         }
         placer(); window.addEventListener('resize', placer); window.setTimeout(placer, 300);

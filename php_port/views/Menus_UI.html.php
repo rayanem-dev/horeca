@@ -12,4 +12,4 @@
   <datalist id="dl-mnprod"></datalist>
 </div>
 
-<script src="assets/js/Menus_UI.1.js?v=2026.12.22.7"></script>
+<script src="assets/js/Menus_UI.1.js?v=2026.12.22.8"></script>

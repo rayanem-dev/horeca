@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.22.8",
+   "date": "2026-12-22",
+   "fr": [
+    "Un assistant, Naïm, répond à vos questions d'utilisation à partir de l'aide de l'application."
+   ],
+   "en": [
+    "An assistant, Naïm, answers your usage questions using the application's help."
+   ],
+   "ar": [
+    "مساعد اسمه نعيم يجيب عن أسئلتكم حول الاستعمال انطلاقًا من مساعدة التطبيق."
+   ]
+  },
+  {
    "version": "2026.12.22.7",
    "date": "2026-12-22",
    "fr": [

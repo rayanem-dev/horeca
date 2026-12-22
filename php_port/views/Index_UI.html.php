@@ -5,10 +5,10 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.22.7">
+  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.22.8">
   <style>
     #toasts { bottom:4rem !important; }
-    #inst-header .bi-pill { background:#fff; color:var(--bark); padding:.3rem .7rem; font-size:.85rem; }
+    #inst-side .bi-pill, #inst-header .bi-pill { background:#fff; color:var(--bark); padding:.3rem .7rem; font-size:.85rem; }
     #installer-zone { position:fixed; bottom:1rem; right:1rem; z-index:30; --bi-main:var(--bark); --bi-accent2:var(--sage); }
     :root { --ink:#16202b; --bark:#08466f; --bark-2:#1d5d87; --sage:#0a68a8; --sage-d:#08558a; --accent:#6cc1f0; --saffron:#d9911a; --ok:#3d7a4a; --paper:#f2f5f8; --line:#d9e0e7; --muted:#64717f; --danger:#b4432f; }
     /* --bark = menu, --sage = boutons, --accent = repères actifs : ces 3 couleurs se règlent dans Configuration → Apparence.
@@ -78,8 +78,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=2026.12.22.7"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.22.7">
+  <script src="assets/js/Index_UI.1.js?v=2026.12.22.8"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.22.8">
 </head>
 <body>
 
@@ -103,6 +103,7 @@
           <button type="button" class="lang-btn text-white shrink-0" title="Langue" aria-label="Langue" aria-haspopup="menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg><span class="lang-code">FR</span></button>
         </div>
         <div id="user-role" class="text-xs mb-2" style="color:#b9cfe0"></div>
+        <div id="inst-side" class="mb-2"></div>
         <button id="btn-logout" class="nav-item">Se déconnecter</button>
       </div>
     </aside>
@@ -127,11 +128,11 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=2026.12.22.7"></script>
+  <script src="assets/js/Index_UI.2.js?v=2026.12.22.8"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
   <?!= include_('BasDePage_UI') ?>
-  <script src="assets/js/Index_UI.3.js?v=2026.12.22.7"></script>
+  <script src="assets/js/Index_UI.3.js?v=2026.12.22.8"></script>
 </body>
 </html>
