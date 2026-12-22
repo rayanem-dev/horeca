@@ -2,6 +2,32 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.22.2",
+   "date": "2026-12-22",
+   "fr": [
+    "Dans le menu, les titres des rubriques se distinguent mieux des écrans qu'ils contiennent."
+   ],
+   "en": [
+    "In the menu, section titles now stand out better from the screens they contain."
+   ],
+   "ar": [
+    "في القائمة، أصبحت عناوين الأقسام أوضح وأسهل تمييزًا عن الشاشات التي تحتويها."
+   ]
+  },
+  {
+   "version": "2026.12.22.1",
+   "date": "2026-12-22",
+   "fr": [
+    "La page de connexion est simplifiée : connexion seulement, avec un lien pour essayer gratuitement."
+   ],
+   "en": [
+    "The sign-in page is simplified: sign-in only, with a link to try the app for free."
+   ],
+   "ar": [
+    "صفحة الدخول مبسّطة: تسجيل الدخول فقط، مع رابط لتجربة التطبيق مجانًا."
+   ]
+  },
+  {
    "version": "2026.12.21.2",
    "date": "2026-12-21",
    "fr": [

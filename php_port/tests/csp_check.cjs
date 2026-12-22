@@ -20,7 +20,7 @@ const URL_ = process.argv[2] || 'http://127.0.0.1:8099/';
   let ok = vis;
   if (vis) {
     if (process.env.LOGIN) { if (await page.locator('#lg-ent').isVisible().catch(() => false)) await page.fill('#lg-ent', process.env.ENT || 'demo'); await page.fill('#lg-login', process.env.LOGIN); await page.fill('#lg-pw', process.env.PW || 'Demo@2026'); await page.click('#lg-submit'); }
-    else { const demo = page.locator('#lg-demo'); console.log('bouton démo visible :', await demo.isVisible()); await demo.click(); }
+    else { console.log('bouton démo absent :', !(await page.locator('#lg-demo').count())); if (await page.locator('#lg-ent').isVisible().catch(() => false)) await page.fill('#lg-ent', 'demo'); await page.fill('#lg-login', 'demo'); await page.fill('#lg-pw', 'demo'); await page.click('#lg-submit'); }
     await page.waitForSelector('#content', { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(2500);
     const n = await page.locator('#menu a, #menu button, nav a').count(); console.log('entrées de menu :', n);
     ok = n > 3;

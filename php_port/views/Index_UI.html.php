@@ -5,7 +5,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.21.2">
+  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.22.2">
   <style>
     #toasts { bottom:4rem !important; }
     #inst-header .bi-pill { background:#fff; color:var(--bark); padding:.3rem .7rem; font-size:.85rem; }
@@ -32,14 +32,16 @@
     .nav-item { display:flex; align-items:center; width:100%; text-align:left; padding:.55rem .75rem; border-radius:.55rem; font-size:.93rem; color:#d6e3ee; border-left:3px solid transparent; }
     .nav-item:hover { background:var(--bark-2); color:#fff; }
     .nav-item[aria-current="page"] { background:var(--bark-2); color:#fff; border-left-color:var(--accent); font-weight:600; }
-    .nav-ghead { display:flex; align-items:center; gap:.4rem; width:100%; text-align:left; padding:.45rem .75rem; margin-top:.15rem; font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:#b7d0e4; font-weight:600; border-radius:.4rem; }
+    .nav-ghead { display:flex; align-items:center; gap:.4rem; width:100%; text-align:left; padding:.45rem .75rem; margin-top:.15rem; font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:#e6f1f9; font-weight:700; border-radius:.4rem; background:rgba(255,255,255,.07); }
     .nav-ghead:hover { background:var(--bark-2); color:#fff; }
     /* menu : pictogrammes, titres de thèmes plus lisibles, éléments arrondis */
     .nav-ico { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; margin-inline-end:.65rem; opacity:.92; }
     .nav-ghead .nav-ico { width:15px; height:15px; margin-inline-end:.5rem; opacity:.85; }
     .nav-lbl { min-width:0; }
     .nav-group { margin-top:.35rem; }
-    .nav-gitems { padding-inline-start:.35rem; }
+    .nav-gitems { margin-top:.2rem; margin-inline-start:1rem; padding-inline-start:.4rem; border-inline-start:2px solid rgba(255,255,255,.2); }
+    .nav-group:not(.closed) > .nav-ghead { background:rgba(255,255,255,.13); color:#fff; }
+    .nav-gitems .nav-item { font-weight:400; font-size:.9rem; }
     .nav-ghead .nav-chev { margin-left:auto; transition:transform .15s ease; }
     .nav-group:not(.closed) .nav-chev { transform:rotate(90deg); }
     .nav-gbadge[hidden] { display:none; }
@@ -76,8 +78,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=2026.12.21.2"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.21.2">
+  <script src="assets/js/Index_UI.1.js?v=2026.12.22.2"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.22.2">
 </head>
 <body>
 
@@ -125,11 +127,11 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=2026.12.21.2"></script>
+  <script src="assets/js/Index_UI.2.js?v=2026.12.22.2"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
   <?!= include_('BasDePage_UI') ?>
-  <script src="assets/js/Index_UI.3.js?v=2026.12.21.2"></script>
+  <script src="assets/js/Index_UI.3.js?v=2026.12.22.2"></script>
 </body>
 </html>

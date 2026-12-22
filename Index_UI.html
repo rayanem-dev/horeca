@@ -34,14 +34,16 @@
     .nav-item { display:flex; align-items:center; width:100%; text-align:left; padding:.55rem .75rem; border-radius:.55rem; font-size:.93rem; color:#d6e3ee; border-left:3px solid transparent; }
     .nav-item:hover { background:var(--bark-2); color:#fff; }
     .nav-item[aria-current="page"] { background:var(--bark-2); color:#fff; border-left-color:var(--accent); font-weight:600; }
-    .nav-ghead { display:flex; align-items:center; gap:.4rem; width:100%; text-align:left; padding:.45rem .75rem; margin-top:.15rem; font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:#b7d0e4; font-weight:600; border-radius:.4rem; }
+    .nav-ghead { display:flex; align-items:center; gap:.4rem; width:100%; text-align:left; padding:.45rem .75rem; margin-top:.15rem; font-size:.74rem; letter-spacing:.04em; text-transform:uppercase; color:#e6f1f9; font-weight:700; border-radius:.4rem; background:rgba(255,255,255,.07); }
     .nav-ghead:hover { background:var(--bark-2); color:#fff; }
     /* menu : pictogrammes, titres de thèmes plus lisibles, éléments arrondis */
     .nav-ico { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; margin-inline-end:.65rem; opacity:.92; }
     .nav-ghead .nav-ico { width:15px; height:15px; margin-inline-end:.5rem; opacity:.85; }
     .nav-lbl { min-width:0; }
     .nav-group { margin-top:.35rem; }
-    .nav-gitems { padding-inline-start:.35rem; }
+    .nav-gitems { margin-top:.2rem; margin-inline-start:1rem; padding-inline-start:.4rem; border-inline-start:2px solid rgba(255,255,255,.2); }
+    .nav-group:not(.closed) > .nav-ghead { background:rgba(255,255,255,.13); color:#fff; }
+    .nav-gitems .nav-item { font-weight:400; font-size:.9rem; }
     .nav-ghead .nav-chev { margin-left:auto; transition:transform .15s ease; }
     .nav-group:not(.closed) .nav-chev { transform:rotate(90deg); }
     .nav-gbadge[hidden] { display:none; }

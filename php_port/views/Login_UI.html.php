@@ -38,8 +38,7 @@
       </div>
       <p id="lg-error" class="text-sm min-h-[1.5rem] mb-2" style="color:var(--danger)" role="alert"></p>
       <button id="lg-submit" class="btn btn-primary w-full" type="submit">Se connecter</button>
-      <button id="lg-demo" class="btn w-full mt-3 hidden" type="button">Démonstration en un clic</button>
-      <p id="lg-demo-note" class="text-xs mt-2 hidden" style="color:var(--muted)">Données fictives, remises à zéro chaque nuit. Identifiant : demo · mot de passe : demo</p>
+      <p class="text-sm mt-4 text-center"><a href="https://jawladev.com/#horeca" target="_blank" rel="noopener" style="color:var(--sage-d);text-decoration:underline">Pas encore client ? Essayer gratuitement</a></p>
       <div id="inst-login" class="mt-4 flex justify-center"></div>
     </form>
 
@@ -61,4 +60,4 @@
   </section>
 </div>
 
-<script src="assets/js/Login_UI.1.js?v=2026.12.21.2"></script>
+<script src="assets/js/Login_UI.1.js?v=2026.12.22.2"></script>

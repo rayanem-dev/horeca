@@ -1962,5 +1962,9 @@
  "Sauvegarde faite par une version plus récente de l'application : mettez-la à jour avant de la restaurer": [
   "Backup made by a newer version of the application: update it before restoring",
   "النسخة الاحتياطية أُنشئت بإصدار أحدث من التطبيق: حدّثه قبل الاسترجاع"
+ ],
+ "Pas encore client ? Essayer gratuitement": [
+  "Not a customer yet? Try it for free",
+  "لست عميلًا بعد؟ جرّب مجانًا"
  ]
 }

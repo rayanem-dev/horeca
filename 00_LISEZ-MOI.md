@@ -467,6 +467,12 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.15 (2026.12.22.2) — Menu plus lisible
+- Titres de rubriques sur un bandeau, plus gras et plus clairs ; écrans de la rubrique dépliée en retrait avec un trait de repère.
+
+## v24.14 (2026.12.22.1) — Parcours de vente unique
+- Décision du propriétaire : plus de démonstration en un clic sur la page publique. La connexion seule, plus le lien « Pas encore client ? Essayer gratuitement » vers `https://jawladev.com/#horeca`. La démo (`demo` / `demo`, code entreprise `demo`, remise à zéro nocturne) reste ouverte et se donne sur demande (lien envoyé après inscription : `https://horeca.jawladev.com/?c=demo`).
+
 ## v24.13 (2026.12.21.2) — boutoninstaller 1.3.0
 - Brique lib `boutoninstaller` 1.3.0 recopiée telle quelle (`sw.js` inchangé). La pastille est montée avec `cible` (emplacements `#inst-login`, `#inst-header`, `#installer-zone`) : `position` / `evite` sont alors sans effet, le placement local évite déjà tout recouvrement.
 
