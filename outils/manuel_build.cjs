@@ -66,7 +66,7 @@ ${C.chapitres.map((c, i) => chapHtml(L, c, i)).join('\n')}
 <section class="chap"><h2>${T.faqT}</h2><table>${L.faq.map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join('')}</table></section>
 <section class="chap"><h2>${T.glo}</h2><table>${L.glossaire.map(g => '<tr><td><b>' + esc(g[0]) + '</b></td><td>' + esc(g[1]) + '</td></tr>').join('')}</table></section>
 <section class="chap"><h2>${T.contact}</h2><p><b>${CONTACT.nom}</b> — Rayane M.<br>${'📞'} <span dir="ltr">${CONTACT.tel}</span> · <span dir="ltr">${CONTACT.email}</span></p>
-<p style="display:flex;gap:16px;align-items:center"><img src="${K.qrData()}" alt="QR" style="width:110px;height:110px"><span>${lang === 'ar' ? 'جرّبوا التطبيق الآن : ' : 'Essayez l\'application : '}<b dir="ltr">${K.HOTE}</b><br>${lang === 'ar' ? 'المعرّف' : 'Identifiant'} : <b dir="ltr">demo</b> · ${lang === 'ar' ? 'كلمة المرور' : 'mot de passe'} : <b dir="ltr">demo</b></span></p>
+<p style="display:flex;gap:16px;align-items:center"><img src="${K.qrData()}" alt="QR" style="width:110px;height:110px"><span>${lang === 'ar' ? 'جرّبوا التطبيق مجانًا (نموذج قصير، ثم يصلكم رابط العرض التجريبي) : ' : 'Essayez l\'application gratuitement (court formulaire, puis lien de la démonstration) : '}<b dir="ltr">${K.ESSAI_AFF}</b></span></p>
 <p style="color:#64717f;font-size:.85em">${K.COPYRIGHT}</p></section>
 </main></body></html>`;
 }

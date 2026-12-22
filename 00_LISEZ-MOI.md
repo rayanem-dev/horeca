@@ -467,6 +467,10 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.17 (2026.12.22.4) — Kit commercial refait
+- Kit commercial refait avec le parcours de vente unique : QR codes et liens vers `https://jawladev.com/#horeca/essai` (jamais d'identifiants de démo dans les supports) ; captures reprises sur l'application actuelle (`outils/kit_captures.cjs`, FR / EN / AR) ; e-mails, flyers et dépliants FR / EN / AR ; manuels FR et AR ; présentations FR / EN / AR (`outils/presentation_build.cjs horeca [fr|en|ar]`, textes dans `outils/presentation_textes.cjs`).
+- Une phrase de « Commande depuis le stock » ajoutée au dictionnaire EN / AR.
+
 ## v24.16 (2026.12.22.3)
 - Le lien « Pas encore client ? Essayer gratuitement » pointe vers `https://jawladev.com/#horeca/essai` (formulaire d'essai de la vitrine).
 

@@ -2,8 +2,11 @@ const pptxgen = require('pptxgenjs'), fs = require('fs'), path = require('path')
 const React = require('react'), RDS = require('react-dom/server'), sharp = require('sharp');
 const fa = require('react-icons/fa');
 const VAR = process.argv[2] === 'horeca' ? 'horeca' : 'universel', HOR = VAR === 'horeca';
-const IMG = '/home/user/horeca/manuel/' + (HOR ? 'img_horeca' : 'img') + '/';
-const OUT = '/home/user/horeca/manuel/Presentation_' + (HOR ? 'Horeca' : 'Universelle') + '.pptx';
+const LANG = ['fr', 'en', 'ar'].includes(process.argv[3]) ? process.argv[3] : 'fr', AR = LANG === 'ar';   // node outils/presentation_build.cjs horeca [fr|en|ar]
+const IMGBASE = '/home/user/horeca/manuel/' + (HOR ? 'img_horeca' : 'img'), IMG = IMGBASE + (LANG === 'fr' ? '' : '_' + LANG) + '/';
+const OUT = '/home/user/horeca/manuel/Presentation_' + (HOR ? 'Horeca' : 'Universelle') + (LANG === 'fr' ? '' : '_' + LANG.toUpperCase()) + '.pptx';
+const TR = LANG === 'fr' ? null : require('./presentation_textes.cjs')[LANG], MANQUE = new Set(), VUS = new Set();
+const tr = x => { if (typeof x !== 'string') return x; VUS.add(x); if (!TR) return x; if (x.startsWith('Gestion de restauration multi-sites  ·')) return x.replace('Gestion de restauration multi-sites', TR['Gestion de restauration multi-sites']); if (!/[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(x)) return x; if (TR[x] !== undefined) return TR[x]; MANQUE.add(x); return x; };
 const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' }, K = require('./kit_commun.cjs');
 const C = { dark: '1D4E5F', dark2: '163B48', green: '2A8F6F', amber: 'F0B429', ink: '16202B', mute: '5B6B78', light: 'F3F6F8', white: 'FFFFFF', line: 'D9E0E7' };
 const H = 'Cambria', B = 'Calibri';
@@ -13,16 +16,16 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
   const pres = new pptxgen(); pres.layout = 'LAYOUT_WIDE'; // 13.33 x 7.5
   const REC = []; const _add = pres.addSlide.bind(pres);
   pres.addSlide = function () { const s = _add(); const ops = []; REC.push({ ops, bg: null }); const cur = REC[REC.length - 1];
-    return new Proxy(s, { get(t, k) { if (k === 'background') return t.background; if (['addText', 'addShape', 'addImage'].includes(k)) return function () { const a = [...arguments]; ops.push([k, JSON.parse(JSON.stringify(a.map(x => (x && x.data ? Object.assign({}, x, { data: 'x' }) : x))))]); return t[k].apply(t, a); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; },
+    return new Proxy(s, { get(t, k) { if (k === 'background') return t.background; if (['addText', 'addShape', 'addImage'].includes(k)) return function () { const a = [...arguments]; if (k === 'addText') { if (typeof a[0] === 'string') a[0] = tr(a[0]); else if (Array.isArray(a[0])) a[0] = a[0].map(r => r && typeof r.text === 'string' ? { ...r, text: tr(r.text) } : r); if (a[1] && LANG !== 'fr' && a[1].fontSize >= 40) a[1] = { ...a[1], fontSize: Math.round(a[1].fontSize * (AR ? 0.72 : 0.88)) }; if (AR && a[1]) a[1] = { ...a[1], rtlMode: true, align: a[1].align || 'right' }; } ops.push([k, JSON.parse(JSON.stringify(a.map(x => (x && x.data ? Object.assign({}, x, { data: 'x' }) : x))))]); return t[k].apply(t, a); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; },
       set(t, k, v) { if (k === 'background') cur.bg = v; t[k] = v; return true; } }); };
   pres.title = 'Gestion de restauration multi-sites'; pres.author = 'Rayane M.';
   const W = 13.33, Hh = 7.5, M = 0.6;
   const shadow = () => ({ type: 'outer', color: '000000', blur: 8, offset: 2, angle: 90, opacity: 0.14 });
   const title = (s, t, o = {}) => s.addText(t, { x: M, y: 0.45, w: W - 2 * M, h: 0.9, fontFace: H, fontSize: 34, bold: true, color: o.color || C.dark, margin: 0, isTextBox: true });
   const CROP = { 'caisse-detail': [232, 48, 896, 438], 'commande-depuis-stock': [232, 48, 896, 587], 'incident-fiche': [232, 48, 896, 340] };
-  fs.mkdirSync('/tmp/deck/img_' + VAR, { recursive: true });
+  fs.mkdirSync('/tmp/deck/img_' + VAR + LANG, { recursive: true });
   const shot = async (s, f, x, y, w, h, o = {}) => {
-    let src = sharp(IMG + f + '.png'), out = '/tmp/deck/img_' + VAR + '/' + f + '_' + w + 'x' + h + '.png', mode = 'cover';
+    let src = sharp(fs.existsSync(IMG + f + '.png') ? IMG + f + '.png' : IMGBASE + '/' + f + '.png'), out = '/tmp/deck/img_' + VAR + LANG + '/' + f + '_' + w + 'x' + h + '.png', mode = 'cover';
     if (CROP[f]) { const [l, t, cw, ch] = CROP[f]; src = src.extract({ left: l, top: t, width: cw, height: ch }); const r = cw / ch; if (w / h > r) { const nw = h * r; x += (w - nw) / 2; w = nw; } else { const nh = w / r; y += (h - nh) / 2; h = nh; } mode = 'fit'; }
     if (mode === 'fit') await src.resize(Math.round(w * 200), Math.round(h * 200)).png().toFile(out);
     else await src.resize(Math.round(w * 200), Math.round(h * 200), { fit: 'cover', position: 'top' }).png().toFile(out);
@@ -190,8 +193,10 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
     await shot(s, 'connexion', 8.5, 1.2, 4.2, 3.7);
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 8.5, y: 5.05, w: 1.7, h: 1.7, fill: { color: 'FFFFFF' }, rectRadius: 0.08 });
     s.addImage({ path: K.QR, x: 8.58, y: 5.13, w: 1.54, h: 1.54 });
-    s.addText([{ text: 'Essayez en ligne', options: { bold: true, fontSize: 16, color: C.white, breakLine: true } }, { text: K.HOTE, options: { fontSize: 15, color: C.amber, bold: true, breakLine: true } }, { text: 'identifiant demo · mot de passe demo', options: { fontSize: 12, color: 'CFE3E9' } }], { x: 10.35, y: 5.15, w: 2.6, h: 1.5, fontFace: B, margin: 0, valign: 'middle', isTextBox: true }); }
+    s.addText([{ text: 'Essayez en ligne', options: { bold: true, fontSize: 16, color: C.white, breakLine: true } }, { text: K.ESSAI_AFF, options: { fontSize: 15, color: C.amber, bold: true, breakLine: true } }, { text: 'inscription en une minute', options: { fontSize: 12, color: 'CFE3E9' } }], { x: 10.35, y: 5.15, w: 2.6, h: 1.5, fontFace: B, margin: 0, valign: 'middle', isTextBox: true }); }
 
+  if (MANQUE.size) console.log('TEXTES SANS TRADUCTION (' + MANQUE.size + ') :\n' + [...MANQUE].map(x => JSON.stringify(x)).join('\n'));
+  if (process.env.DUMP) fs.writeFileSync(process.env.DUMP, JSON.stringify([...VUS], null, 1));
   await pres.writeFile({ fileName: OUT });
   fs.writeFileSync('/tmp/deck/rec_' + VAR + '.json', JSON.stringify(REC));
   console.log('ok');

@@ -4,4 +4,4 @@
   <div id="rec-panel"></div>
 </div>
 
-<script src="assets/js/Receptions_UI.1.js?v=2026.12.22.3"></script>
+<script src="assets/js/Receptions_UI.1.js?v=2026.12.22.4"></script>
