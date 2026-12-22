@@ -1,2 +1,2 @@
 <?php http_response_code(404); exit; ?>
-<script src="assets/js/Export_UI.1.js?v=2026.12.22.6"></script>
+<script src="assets/js/Export_UI.1.js?v=2026.12.22.7"></script>

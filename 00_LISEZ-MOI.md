@@ -467,6 +467,9 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.20 (2026.12.22.7) — Sauvegardes 3.0.3
+- Cœur `php_port/runtime/Sauvegardes.php` mis à jour en lib `sauvegardes` 3.0.3 (copie telle quelle : codes d'espace toujours en chaîne). Messages d'erreur du cœur ajoutés au dictionnaire EN / AR.
+
 ## v24.19 (2026.12.22.6) — Base de connaissances de Naïm
 - `php_port/naim-kb.json` (https://horeca.jawladev.com/naim-kb.json) : base de connaissances de l'assistant Naïm, GÉNÉRÉE par `outils/naim_kb.cjs` depuis les sources du manuel (FR / EN / AR), même `version` que `version.json`, écrite par le transpileur ; contrôle bloquant (pas de contact, d'adresse externe, de nom propre). Le workflow vérifie qu'elle est servie avec le bon numéro. Liens directs vers l'aide : `https://horeca.jawladev.com/#aide-<chapitre>` (ouvre « Aide et manuel » sur le chapitre après connexion).
 

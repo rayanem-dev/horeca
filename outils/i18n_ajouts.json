@@ -1970,5 +1970,45 @@
  "besoin des menus à venir ou consommation moyenne × jours, moins le stock et ce qui est déjà en route.": [
   "need from upcoming menus or average consumption × days, minus stock and what is already on the way.",
   "الاحتياج من القوائم القادمة أو متوسط الاستهلاك × الأيام، مطروحًا منه المخزون وما هو في الطريق."
+ ],
+ "Sauvegarde impossible": [
+  "Backup failed",
+  "تعذّر إنشاء النسخة الاحتياطية"
+ ],
+ "Sauvegarde refusée : contenu inattendu dans le fichier": [
+  "Backup refused: unexpected content in the file",
+  "نسخة مرفوضة : محتوى غير متوقع في الملف"
+ ],
+ "Dossier de sauvegarde inaccessible": [
+  "Backup folder not accessible",
+  "مجلد النسخ الاحتياطية غير متاح"
+ ],
+ "Contenu de la sauvegarde altéré : restauration refusée": [
+  "Backup content altered: restore refused",
+  "محتوى النسخة الاحتياطية تالف : تم رفض الاسترجاع"
+ ],
+ "Écriture de la sauvegarde impossible": [
+  "Writing the backup failed",
+  "تعذّر كتابة النسخة الاحتياطية"
+ ],
+ "Sauvegarde illisible : fichier altéré ou clé différente": [
+  "Unreadable backup: altered file or different key",
+  "نسخة غير مقروءة : ملف تالف أو مفتاح مختلف"
+ ],
+ "Cette sauvegarde n'appartient pas à l'espace": [
+  "This backup does not belong to the space",
+  "هذه النسخة الاحتياطية لا تخص المساحة"
+ ],
+ "Le contenu de la sauvegarde ne correspond pas à l'espace cible : restauration refusée": [
+  "The backup content does not match the target space: restore refused",
+  "محتوى النسخة الاحتياطية لا يطابق المساحة المستهدفة : تم رفض الاسترجاع"
+ ],
+ "Accès refusé": [
+  "Access denied",
+  "الوصول مرفوض"
+ ],
+ "Espace introuvable": [
+  "Space not found",
+  "المساحة غير موجودة"
  ]
 }

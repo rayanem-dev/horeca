@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.22.7",
+   "date": "2026-12-22",
+   "fr": [
+    "Les sauvegardes de votre entreprise sont plus fiables, et leurs messages d'erreur sont traduits."
+   ],
+   "en": [
+    "Your company's backups are more reliable, and their error messages are translated."
+   ],
+   "ar": [
+    "أصبحت النسخ الاحتياطية لشركتكم أكثر موثوقية، ورسائل الأخطاء الخاصة بها مترجمة."
+   ]
+  },
+  {
    "version": "2026.12.22.6",
    "date": "2026-12-22",
    "fr": [
