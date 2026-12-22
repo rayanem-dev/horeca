@@ -92,7 +92,9 @@ function enterApp(ctx) {
   const mods = ctx.modules.filter(function (m) { return m.type === 'module'; });
   // Chaque profil arrive sur son tableau de bord (accueil)
   const first = (ctx.assistant && mods.find(function (m) { return m.code === 'ASSISTANT'; })) || mods.find(function (m) { return m.code === 'ACCUEIL'; }) || mods.find(function (m) { return m.code === 'CONFIG'; }) || mods[0];
-  if (first) openModule(first.code);
+  const aide = /^#aide-/.test(location.hash) && mods.find(function (m) { return m.code === 'AIDE'; }); // lien direct vers un passage de l'aide (assistant Naïm)
+  if (aide) openModule(aide.code);
+  else if (first) openModule(first.code);
   else $('#content').innerHTML = '<p class="py-20 text-center text-stone-500">Aucun module ne vous est ouvert pour le moment. Contactez le Gérant.</p>';
 }
 

@@ -314,6 +314,8 @@ function main() {
     });
     fs.writeFileSync(path.join(ROOT, 'php_port', 'nouveautes.json'), JSON.stringify({ versions: L.slice(0, 20).map(e => ({ version: e.version, date: e.date, fr: e.fr, en: e.en, ar: e.ar })) }) + '\n');
   })();
+  // base de connaissances de l'assistant Naïm (https://horeca.jawladev.com/naim-kb.json) : générée depuis le manuel, même numéro que version.json
+  fs.writeFileSync(path.join(ROOT, 'php_port', 'naim-kb.json'), JSON.stringify(require('./naim_kb.cjs').build(ver)) + '\n');
   const extract = (f, html) => {
     let n = 0;
     return html.replace(/<script>([\s\S]*?)<\/script>/g, (m, body) => {

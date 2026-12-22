@@ -92,8 +92,8 @@ const aide = `<div id="ai-root" data-notranslate>
   </div>
   <div id="ai-list"></div>
   <div class="panel p-4 mt-4"><h2 class="display text-lg mb-2">Les rôles</h2><table class="tbl"><tbody id="ai-roles"></tbody></table></div>
-  <div class="panel p-4 mt-4"><h2 class="display text-lg mb-2">Questions fréquentes</h2><div id="ai-faq"></div></div>
-  <div class="panel p-4 mt-4"><h2 class="display text-lg mb-2">Glossaire</h2><table class="tbl"><tbody id="ai-glo"></tbody></table></div>
+  <div class="panel p-4 mt-4" id="aide-faq"><h2 class="display text-lg mb-2">Questions fréquentes</h2><div id="ai-faq"></div></div>
+  <div class="panel p-4 mt-4" id="aide-glossaire"><h2 class="display text-lg mb-2">Glossaire</h2><table class="tbl"><tbody id="ai-glo"></tbody></table></div>
 </div>
 <script>
 (function () {
@@ -108,12 +108,13 @@ const aide = `<div id="ai-root" data-notranslate>
     $a('ai-faq').innerHTML = D.faq.map(function (f) { return '<details class="mb-2"><summary class="font-semibold cursor-pointer">' + esc(f[0]) + '</summary><p class="mt-1 text-sm">' + esc(f[1]) + '</p></details>'; }).join('');
     $a('ai-glo').innerHTML = D.glossaire.map(function (g) { return '<tr><td class="font-semibold">' + esc(g[0]) + '</td><td>' + esc(g[1]) + '</td></tr>'; }).join('');
     $a('ai-q').oninput = liste; $a('ai-role').onchange = liste; liste();
+    if (/^#aide-/.test(location.hash)) { const t = document.getElementById(location.hash.slice(1)); if (t) { t.open = true; setTimeout(function () { t.scrollIntoView(); }, 50); } }   // lien direct depuis l'assistant Naïm
   };
   function liste() {
     const q = $a('ai-q').value.trim().toLowerCase(), seul = $a('ai-role').checked;
     const L = D.chapitres.filter(function (c) { return (!seul || concerne(c)) && (!q || (c.titre + ' ' + c.but + ' ' + c.menu + ' ' + c.etapes.join(' ') + ' ' + c.astuces.join(' ')).toLowerCase().indexOf(q) >= 0); });
     $a('ai-list').innerHTML = L.length ? L.map(function (c) {
-      return '<details class="panel p-4 mb-3"' + (q ? ' open' : '') + '><summary class="cursor-pointer"><span class="display text-lg">' + esc(c.titre) + '</span><br><span class="hint">' + esc(c.menu) + ' · ' + esc(c.qui.join(', ')) + '</span></summary>' +
+      return '<details class="panel p-4 mb-3" id="aide-' + esc(c.id) + '"' + (q || ('#aide-' + c.id) === location.hash ? ' open' : '') + '><summary class="cursor-pointer"><span class="display text-lg">' + esc(c.titre) + '</span><br><span class="hint">' + esc(c.menu) + ' · ' + esc(c.qui.join(', ')) + '</span></summary>' +
         '<p class="mt-2 font-semibold">' + esc(c.but) + '</p><ol class="mt-2" style="list-style:decimal;padding-left:1.4rem">' + c.etapes.map(function (e) { return '<li class="mb-1 text-sm">' + esc(e) + '</li>'; }).join('') + '</ol>' +
         (c.astuces.length ? '<div class="mt-2 p-3 rounded" style="background:#eef5fb"><b class="text-sm">À savoir</b><ul class="text-sm" style="list-style:disc;padding-left:1.2rem">' + c.astuces.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>' : '') + '</details>';
     }).join('') : '<div class="panel p-8 text-center hint">Aucun chapitre ne correspond. Décochez « Seulement ce qui concerne mon rôle » ou changez la recherche.</div>';
