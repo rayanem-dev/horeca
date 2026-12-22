@@ -8,4 +8,4 @@
   <div id="ach-panel"></div>
 </div>
 
-<script src="assets/js/Achats_UI.1.js?v=2026.12.22.2"></script>
+<script src="assets/js/Achats_UI.1.js?v=2026.12.22.3"></script>

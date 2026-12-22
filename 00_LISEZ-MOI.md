@@ -467,6 +467,9 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.16 (2026.12.22.3)
+- Le lien « Pas encore client ? Essayer gratuitement » pointe vers `https://jawladev.com/#horeca/essai` (formulaire d'essai de la vitrine).
+
 ## v24.15 (2026.12.22.2) — Menu plus lisible
 - Titres de rubriques sur un bandeau, plus gras et plus clairs ; écrans de la rubrique dépliée en retrait avec un trait de repère.
 
