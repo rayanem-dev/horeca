@@ -10,4 +10,4 @@
   <div id="so-list"></div>
 </div>
 
-<script src="assets/js/Sorties_UI.1.js?v=2026.12.22.4"></script>
+<script src="assets/js/Sorties_UI.1.js?v=2026.12.22.5"></script>

@@ -8,4 +8,4 @@
   <div id="pj-body"></div>
 </div>
 
-<script src="assets/js/PRJ_UI.1.js?v=2026.12.22.4"></script>
+<script src="assets/js/PRJ_UI.1.js?v=2026.12.22.5"></script>

@@ -34,8 +34,13 @@ table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #d
 
 const COPY = (function () { const m = /EDITEUR_ = \{ nom: '([^']+)', email: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'Service.gs'), 'utf8')); return '© ' + new Date().getFullYear() + ' ' + m[1] + ' · ' + m[2]; })();
 const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' };
-const AR = require('./manuel_contenu_ar.cjs');
+const AR = require('./manuel_contenu_ar.cjs'), EN = require('./manuel_contenu_en.cjs');
 const L10N = {
+  en: { dir: 'ltr', img: 'img_en', titre: EN.titre, version: EN.version, intro: EN.intro, roles: EN.roles, faq: EN.faq, glossaire: EN.glossaire,
+    t: { qui: 'Who', ou: 'Where', pas: 'Step by step', savoir: 'Good to know', roles: 'The roles', role: 'Role', fait: 'What they do', somm: 'Contents', faqT: 'Frequently asked questions', glo: 'Glossary', edite: 'published on', capt: 'Screenshots taken with the application\'s demonstration data.', contact: 'A question, a demonstration, a go-live?', pied: 'User manual' },
+    chap: c => { const a = EN.chapitres[c.id]; if (!a) throw new Error('English chapter missing: ' + c.id);
+      return Object.assign({}, c, { titre: a.titre, qui: a.qui, menu: a.menu, but: a.but, etapes: a.etapes, astuces: a.astuces, captures: (c.captures || []).map((k, i) => Object.assign({}, k, { legende: a.captures[i] || k.legende })) }); },
+    date: new Date().toLocaleDateString('en-GB'), sortie: 'Manuel_Utilisateur_EN' },
   fr: { dir: 'ltr', img: 'img', titre: C.titre, version: C.version, intro: C.intro, roles: C.roles, faq: C.faq, glossaire: C.glossaire,
     t: { qui: 'Qui', ou: 'Où', pas: 'Pas à pas', savoir: 'À savoir', roles: 'Les rôles', role: 'Rôle', fait: 'Ce qu\'il fait', somm: 'Sommaire', faqT: 'Questions fréquentes', glo: 'Glossaire', edite: 'édité le', capt: 'Captures réalisées avec les données de démonstration de l\'application.', contact: 'Une question, une démonstration, une mise en service ?', pied: 'Manuel utilisateur' },
     chap: c => c, date: new Date().toLocaleDateString('fr-FR'), sortie: 'Manuel_Utilisateur_FR' },
@@ -66,7 +71,7 @@ ${C.chapitres.map((c, i) => chapHtml(L, c, i)).join('\n')}
 <section class="chap"><h2>${T.faqT}</h2><table>${L.faq.map(f => '<tr><td><b>' + esc(f[0]) + '</b></td><td>' + esc(f[1]) + '</td></tr>').join('')}</table></section>
 <section class="chap"><h2>${T.glo}</h2><table>${L.glossaire.map(g => '<tr><td><b>' + esc(g[0]) + '</b></td><td>' + esc(g[1]) + '</td></tr>').join('')}</table></section>
 <section class="chap"><h2>${T.contact}</h2><p><b>${CONTACT.nom}</b> — Rayane M.<br>${'📞'} <span dir="ltr">${CONTACT.tel}</span> · <span dir="ltr">${CONTACT.email}</span></p>
-<p style="display:flex;gap:16px;align-items:center"><img src="${K.qrData()}" alt="QR" style="width:110px;height:110px"><span>${lang === 'ar' ? 'جرّبوا التطبيق مجانًا (نموذج قصير، ثم يصلكم رابط العرض التجريبي) : ' : 'Essayez l\'application gratuitement (court formulaire, puis lien de la démonstration) : '}<b dir="ltr">${K.ESSAI_AFF}</b></span></p>
+<p style="display:flex;gap:16px;align-items:center"><img src="${K.qrData()}" alt="QR" style="width:110px;height:110px"><span>${lang === 'ar' ? 'جرّبوا التطبيق مجانًا (نموذج قصير، ثم يصلكم رابط العرض التجريبي) : ' : lang === 'en' ? 'Try the application for free (short form, then you receive the demo link): ' : 'Essayez l\'application gratuitement (court formulaire, puis lien de la démonstration) : '}<b dir="ltr">${K.ESSAI_AFF}</b></span></p>
 <p style="color:#64717f;font-size:.85em">${K.COPYRIGHT}</p></section>
 </main></body></html>`;
 }
@@ -74,6 +79,7 @@ const html = manuelHtml('fr');
 fs.mkdirSync(path.join(ROOT, 'manuel'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'manuel', 'Manuel_Utilisateur_FR.htm'), manuelHtml('fr'));
 fs.writeFileSync(path.join(ROOT, 'manuel', 'Manuel_Utilisateur_AR.htm'), manuelHtml('ar'));
+fs.writeFileSync(path.join(ROOT, 'manuel', 'Manuel_Utilisateur_EN.htm'), manuelHtml('en'));
 
 // ── Rubrique « Aide et manuel » de l'application : texte seul (les captures restent dans le manuel), recherche et filtre par rôle
 const data = { intro: C.intro, roles: C.roles, chapitres: C.chapitres.map(c => ({ id: c.id, titre: c.titre, qui: c.qui, menu: c.menu, but: c.but, etapes: c.etapes, astuces: c.astuces || [] })), faq: C.faq, glossaire: C.glossaire };
@@ -123,7 +129,7 @@ try {
   let pw; try { pw = require('playwright'); } catch (e) { pw = require(execSync('npm root -g').toString().trim() + '/playwright'); }
   (async () => {
     const b = await pw.chromium.launch();
-    for (const lang of ['fr', 'ar']) {
+    for (const lang of ['fr', 'ar', 'en']) {
       const L = L10N[lang], p = await b.newPage();
       await p.goto('file://' + path.join(ROOT, 'manuel', L.sortie + '.htm'));
       await p.waitForTimeout(600);
