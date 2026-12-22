@@ -10,4 +10,4 @@
   <div id="rj-body"></div>
 </div>
 
-<script src="assets/js/RapportJour_UI.1.js?v=2026.12.22.8"></script>
+<script src="assets/js/RapportJour_UI.1.js?v=2026.12.23.1"></script>

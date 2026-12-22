@@ -10,4 +10,4 @@
   <div id="ef-form"></div>
 </div>
 
-<script src="assets/js/Effectifs_UI.1.js?v=2026.12.22.8"></script>
+<script src="assets/js/Effectifs_UI.1.js?v=2026.12.23.1"></script>

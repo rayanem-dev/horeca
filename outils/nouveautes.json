@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.23.1",
+   "date": "2026-12-23",
+   "fr": [
+    "L'assistant Naïm est plus discret : un petit bouton rond, et il peut vous orienter vers l'essai gratuit."
+   ],
+   "en": [
+    "The Naïm assistant is more discreet: a small round button, and it can point you to the free trial."
+   ],
+   "ar": [
+    "أصبح المساعد نعيم أكثر هدوءًا: زر دائري صغير، ويمكنه توجيهكم إلى التجربة المجانية."
+   ]
+  },
+  {
    "version": "2026.12.22.8",
    "date": "2026-12-22",
    "fr": [

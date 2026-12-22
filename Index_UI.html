@@ -182,7 +182,7 @@
         if (vl) new MutationObserver(monter).observe(vl, { attributes: true, attributeFilter: ['class'] });
         document.addEventListener('i18n:lang', function (ev) { try { ThemeDynamique.maj({ langue: ev.detail }); } catch (e) {} });
       })();
-      // Assistant Naïm (brique lib naim 1.0.0, https://naim.jawladev.com/) : cherche dans l'aide publiée de CETTE application (naim-kb.json)
+      // Assistant Naïm (brique lib naim 1.3.0, https://naim.jawladev.com/) : cherche dans l'aide publiée de CETTE application (naim-kb.json)
       (function () {
         if (!window.Naim) return;
         // Le bas de gauche est pris par le menu latéral sur ordinateur : l'assistant passe à droite (la pastille « Installer » est alors dans le menu)

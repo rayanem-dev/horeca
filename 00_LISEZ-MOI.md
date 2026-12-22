@@ -467,6 +467,9 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.22 (2026.12.23.1) — Naïm 1.3.0
+- Brique lib `naim` 1.3.0 recopiée telle quelle (bouton rond, icône seule ; action « Essayer gratuitement »). Même montage.
+
 ## v24.21 (2026.12.22.8) — Assistant Naïm
 - Brique lib `naim` 1.0.0 (copiée telle quelle : `php_port/naim.js`), montée avec `Naim.monter({ app: 'horeca' })` : cherche dans `naim-kb.json`, moteur `https://naim.jawladev.com/api/ask` (CSP : `connect-src https://naim.jawladev.com`). Placement : à droite sur ordinateur (à gauche en arabe), à gauche sur petit écran ; la pastille « Installer » passe dans le menu latéral sur ordinateur.
 
