@@ -12,7 +12,7 @@
   const n3 = function (v) { return v === '' || v == null ? '' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 3 }); };
   const pct = function (v) { return v == null ? '—' : (v > 0 ? '+' : '') + String(v).replace('.', ',') + ' %'; };
 
-  window.moduleInit = async function () { B = await api('previsions.bootstrap'); render(); };
+  window.moduleInit = async function () { B = await api('previsions.bootstrap'); if (APP.current !== 'PREVISIONS') return; render(); };
   function render() {
     $p('pv-tabs').innerHTML = [['besoins', 'Besoins prévisionnels'], ['ecarts', 'Écarts théorique / réel']].map(function (t) { return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
     document.querySelectorAll('#pv-tabs [data-t]').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); }; });
@@ -27,6 +27,7 @@
   async function besoins(p) {
     const box = $p('pv-body'); box.innerHTML = '<p class="hint py-8 text-center">Calcul en cours…</p>';
     const d = await api('previsions.besoins', p);
+    if (!box.isConnected) return; // l'utilisateur a changé d'écran pendant le calcul : ne rien écrire dans la page
     const cov = d.couverture, manque = d.lignes.filter(function (l) { return l.a_commander > 0; }).length;
     const cols = d.tous ? '<th>Produit</th><th class="text-right">Besoin des menus</th><th class="text-right">Stock des sites</th><th class="text-right">En route</th><th class="text-right">Manque des sites</th><th class="text-right">Stock central</th><th class="text-right">Déjà en commande</th><th class="text-right">À acheter</th>'
       : '<th>Produit</th><th class="text-right">Besoin des menus</th><th class="text-right">Stock du site</th><th class="text-right">En route</th><th class="text-right">À commander</th>';
@@ -67,7 +68,8 @@
   // ───────────── Écarts théorique / réel ─────────────
   async function ecarts(p) {
     const box = $p('pv-body'); box.innerHTML = '<p class="hint py-8 text-center">Calcul en cours…</p>';
-    const d = await api('previsions.ecarts', p), r = d.resume, prix = d.showPrix;
+    const d = await api('previsions.ecarts', p); if (!box.isConnected) return;
+    const r = d.resume, prix = d.showPrix;
     const col = function (v, seuil) { return v == null ? 'inherit' : Math.abs(v) > seuil ? 'var(--danger)' : Math.abs(v) > seuil / 2 ? 'var(--saffron)' : 'var(--ok)'; };
     box.innerHTML = '<div class="panel p-4 mb-4 flex flex-wrap items-end gap-3">' + siteSel('ec-site', d.site_id) + '<div><label class="label" for="ec-s">Du</label><input class="input" id="ec-s" type="date" value="' + d.start + '"></div><div><label class="label" for="ec-e">Au</label><input class="input" id="ec-e" type="date" value="' + d.end + '"></div>' +
         '<div class="ml-auto flex flex-wrap gap-2"><button class="btn" id="ec-pdf">Exporter PDF</button><button class="btn" id="ec-xl">Exporter Excel</button></div></div>' +

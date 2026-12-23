@@ -467,6 +467,10 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.23 (2026.12.23.2) — Vérification des recouvrements
+- Mesure par rectangles sur le site en ligne (8 rôles, FR / AR / EN, clair / sombre, 390 px et ordinateur, tous les écrans, 837 mesures) : aucun élément fixed / sticky visible ne recouvre le bouton Naïm ; aucun débordement horizontal.
+- Correction d'une erreur JS rare (arabe, changement d'écran rapide) : l'écran « Prévisions et écarts » n'écrit plus dans la page après un changement d'écran.
+
 ## v24.22 (2026.12.23.1) — Naïm 1.3.0
 - Brique lib `naim` 1.3.0 recopiée telle quelle (bouton rond, icône seule ; action « Essayer gratuitement »). Même montage.
 

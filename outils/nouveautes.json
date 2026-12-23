@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.23.2",
+   "date": "2026-12-23",
+   "fr": [
+    "Correction d'une erreur rare quand on change d'écran très vite depuis « Prévisions et écarts »."
+   ],
+   "en": [
+    "Fixed a rare error when switching screens very quickly from “Forecasts and gaps”."
+   ],
+   "ar": [
+    "تصحيح خطأ نادر عند التنقل السريع بين الشاشات انطلاقًا من «التقديرات والفروق»."
+   ]
+  },
+  {
    "version": "2026.12.23.1",
    "date": "2026-12-23",
    "fr": [
