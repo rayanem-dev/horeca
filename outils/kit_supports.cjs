@@ -10,6 +10,8 @@ const FONTS = 'file://' + path.join(ROOT, 'php_port', 'assets', 'fonts') + '/';
 let CUR = 'fr'; // captures dans la langue du support (manuel/img_horeca, img_horeca_en, img_horeca_ar) ; repli sur le français
 const b64 = f => { let p = path.join(CUR === 'fr' ? IMG : IMG + '_' + CUR, f + '.png'); if (!fs.existsSync(p)) p = path.join(IMG, f + '.png'); return 'data:image/png;base64,' + fs.readFileSync(p).toString('base64'); };
 const QR = K.qrData();
+const LOGO = 'data:image/png;base64,' + fs.readFileSync(path.join(OUT, 'logo_tamwin.png')).toString('base64');   // logo Tamwin (emblème + nom) sur plaque blanche
+const PLAQUE = '<div style="display:inline-block;background:#fff;border-radius:10px;padding:6px 10px;margin-bottom:10px"><img src="' + LOGO + '" style="height:54px;display:block"></div><br>';
 const L = {
   fr: { dir: 'ltr', lang: 'fr', produit: 'Tamwin · تموين',
     accroche: 'Catering & restauration : zéro gaspillage, 100 % visibilité.', sous: 'De la commande au repas facturé : stock, menus, coûts, caisse, qualité et rapports.',
@@ -56,7 +58,7 @@ function flyer(l) {
 .shot{margin:7mm 0;border-radius:8px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.35);height:70mm}.shot img{width:100%;display:block}
 .qr{position:absolute;bottom:11mm;inset-inline:11mm;display:flex;gap:6mm;align-items:center;background:#fff;color:#16202b;border-radius:10px;padding:4mm}.qr img{width:27mm;height:27mm}.qr b{font-size:12.5pt;color:#1d4e5f}.qr small{display:block;font-size:8.5pt;color:#51606e;line-height:1.35;margin-top:1mm}
 .v{padding:12mm 11mm;background:#fff}.v h2{font-size:17pt;margin-bottom:3mm}.v .ul li{font-size:10.5pt;padding:2.6mm 0}.box{margin-top:6mm;background:#f3f6f8;border-radius:10px;padding:5mm}.box h3{font-size:12.5pt;margin-bottom:2mm}.ct{position:absolute;bottom:11mm;inset-inline:11mm;font-size:10.5pt;line-height:1.6}.ct b{color:#1d4e5f}.cp{font-size:7.5pt;color:#64717f;margin-top:2mm}`;
-  const body = `<div class="p r"><div style="font-size:11pt;color:#f0b429;font-weight:700;letter-spacing:.04em">${l.produit}</div><h1>${l.accroche}</h1><p>${l.sous}</p>
+  const body = `<div class="p r">${PLAQUE}<div style="font-size:11pt;color:#f0b429;font-weight:700;letter-spacing:.04em">${l.produit}</div><h1>${l.accroche}</h1><p>${l.sous}</p>
 <div class="shot"><img src="${b64('dashboard')}"></div><div class="qr"><img src="${QR}"><div><b dir="ltr">${K.ESSAI_AFF}</b><small>${l.essai2}</small></div></div></div>
 <div class="p v"><h2>${l.modules}</h2><ul class="ul">${l.pts.map(x => '<li>' + x + '</li>').join('')}</ul><div class="box"><h3>${l.essai}</h3><div style="font-size:10pt;line-height:1.5">${l.essai2}</div></div>
 <div class="ct"><b>${K.CONTACT.nom}</b> — ${K.CONTACT.court}<br><span dir="ltr">☎ ${K.CONTACT.tel} · ✉ ${K.CONTACT.email}</span><br><span dir="ltr">${K.URL}</span><div class="cp">${l.copy}</div></div></div>`;
@@ -69,7 +71,7 @@ h1{font-size:23pt;line-height:1.15;margin:6mm 0 3mm}h2{font-size:15pt;margin-bot
 .ul li{font-size:10pt;padding:2.4mm 0}.qrb{text-align:center;margin-top:8mm}.qrb img{width:48mm;height:48mm;background:#fff;padding:2mm;border-radius:8px}.qrb b{display:block;font-size:13pt;margin-top:3mm;color:#f0b429}`;
   const ext = `<div class="p"><div class="c al"><h2>${l.pour}</h2><p>${l.pourT}</p><h2 style="margin-top:7mm">${l.atoutsT}</h2><ul class="ul">${l.atouts.map(x => '<li>' + x + '</li>').join('')}</ul></div>
 <div class="c dk"><h2>${l.essai}</h2><p>${l.essai2}</p><div class="qrb"><img src="${QR}"><b dir="ltr">${K.ESSAI_AFF}</b></div><p style="margin-top:8mm"><b>${K.CONTACT.nom}</b> — ${K.CONTACT.court}<br><span dir="ltr">☎ ${K.CONTACT.tel}<br>✉ ${K.CONTACT.email}</span></p><p style="position:absolute;bottom:8mm;font-size:7.5pt">${l.copy}</p></div>
-<div class="c dk" style="background:#163b48"><div style="font-size:11pt;color:#f0b429;font-weight:700">${l.produit}</div><h1>${l.accroche}</h1><p>${l.sous}</p><div class="shot"><img src="${b64('dashboard')}"></div></div></div>`;
+<div class="c dk" style="background:#163b48">${PLAQUE}<div style="font-size:11pt;color:#f0b429;font-weight:700">${l.produit}</div><h1>${l.accroche}</h1><p>${l.sous}</p><div class="shot"><img src="${b64('dashboard')}"></div></div></div>`;
   const col = (cls, t, items, shot) => `<div class="c ${cls}"><h2>${t}</h2><ul class="ul">${items.map(x => '<li>' + x + '</li>').join('')}</ul><div class="shot"><img src="${b64(shot)}"></div></div>`;
   const int = `<div class="p">${col('lt', l.col1, l.c1, 'traitement-commandes')}${col('al', l.col2, l.c2, 'recettes')}${col('lt', l.col3, l.c3, 'rapport-quotidien-direction')}</div>`;
   return page(l, '297mm 210mm', ext + int, css);
