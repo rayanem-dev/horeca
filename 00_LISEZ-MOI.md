@@ -467,6 +467,10 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.26 (2026.12.24.3) — Préparation Android (TWA)
+- Plan validé par JawlaDev : habillage TWA (Bubblewrap) `com.jawladev.horeca`, nom « Tamwin ». Dossier `android/` (configuration, README, fiche Play FR / EN / AR), `php_port/.well-known/assetlinks.json` (empreinte vide à remplir, autorisé dans `.htaccess`), workflow manuel `android.yml` (secrets du propriétaire, non testé). Aucune clé dans le dépôt, rien de publié.
+- Première langue : celle du téléphone / navigateur (fr, en, ar) si aucun choix mémorisé ; couleurs du manifeste : bleu marine du logo.
+
 ## v24.25 (2026.12.24.2)
 - Connexion : sans nom d'entreprise, le nom du produit n'est plus répété sur deux lignes.
 

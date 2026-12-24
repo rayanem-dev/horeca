@@ -13,7 +13,7 @@ try {
     $nom = htmlspecialchars(js_str($GLOBALS['PRODUIT_NOM_'] ?? 'Gestion'), ENT_QUOTES, 'UTF-8');
     $v = '23';
     $vf = @json_decode((string)@file_get_contents(__DIR__ . '/version.json'), true); if (is_array($vf) && isset($vf['version'])) $v = rawurlencode((string)$vf['version']);
-    $head = '<title>' . $nom . '</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1d4e5f"><link rel="stylesheet" href="themedynamique.css?v=' . $v . '">'
+    $head = '<title>' . $nom . '</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#12304a"><link rel="stylesheet" href="themedynamique.css?v=' . $v . '">'
         . '<script src="assets/shim.js?v=' . $v . '"></script><script src="boutoninstaller.js?v=' . $v . '"></script><script src="themedynamique.js?v=' . $v . '"></script><script src="naim.js?v=' . $v . '"></script>';
     $page = preg_replace('/<head>/', '<head>' . $head, $page, 1);
     if (function_exists('ob_gzhandler')) ob_start('ob_gzhandler');

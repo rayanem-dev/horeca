@@ -1,0 +1,60 @@
+# Construction du paquet Android (TWA, Bubblewrap) de Tamwin / Horeca.
+# MANUEL UNIQUEMENT : jamais lancé automatiquement, jamais sans le propriétaire. Les secrets de signature sont créés par le propriétaire
+# (Settings → Secrets and variables → Actions) : ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+# Le résultat (.aab / .apk) est un artefact privé du workflow, à téléverser par le propriétaire dans Play Console. NON TESTÉ (première version).
+name: Android
+on:
+  workflow_dispatch:
+    inputs:
+      confirmer:
+        description: 'Tapez OUI pour confirmer la construction (le paquet est signé avec VOTRE clé)'
+        required: true
+        default: ''
+permissions:
+  contents: read
+jobs:
+  build:
+    if: ${{ github.event.inputs.confirmer == 'OUI' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Vérifier les secrets de signature
+        env:
+          K: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          P: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          A: ${{ secrets.ANDROID_KEY_ALIAS }}
+          Q: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in K P A Q; do [ -n "${!v}" ] || { echo "::error::Un secret de signature Android manque (voir android/README.md)"; exit 1; }; done
+      - name: Installer Bubblewrap et le configurer
+        run: |
+          npm install -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}" > ~/.bubblewrap/config.json
+      - name: Reconstituer la clé de signature (jamais écrite dans le dépôt)
+        working-directory: android
+        env:
+          K: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: echo "$K" | base64 -d > android.keystore
+      - name: Générer le projet puis construire
+        working-directory: android
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          sed -i "s/\"alias\": \"tamwin\"/\"alias\": \"${{ secrets.ANDROID_KEY_ALIAS }}\"/" twa-manifest.json
+          bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+          bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json
+      - name: Garder le paquet (artefact privé, 7 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamwin-android
+          path: |
+            android/app-release-bundle.aab
+            android/app-release-signed.apk
+          retention-days: 7

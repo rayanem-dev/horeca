@@ -1,0 +1,12 @@
+# JAMAIS de clé de signature dans le dépôt
+*.keystore
+*.jks
+*.p12
+keystore.properties
+# fichiers générés
+app/
+build/
+.gradle/
+*.aab
+*.apk
+local.properties

@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#1d4e5f",
+  "theme_color": "#12304a",
   "lang": "fr",
   "icons": [
     {
@@ -29,5 +29,10 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "dir": "auto"
 }

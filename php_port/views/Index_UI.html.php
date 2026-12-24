@@ -5,7 +5,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.24.2">
+  <link rel="stylesheet" href="assets/fonts.css?v=2026.12.24.3">
   <style>
     #toasts { bottom:4rem !important; }
     #inst-side .bi-pill, #inst-header .bi-pill { background:#fff; color:var(--bark); padding:.3rem .7rem; font-size:.85rem; }
@@ -78,8 +78,8 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
   <script src="brand.php"></script>
-  <script src="assets/js/Index_UI.1.js?v=2026.12.24.2"></script>
-  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.24.2">
+  <script src="assets/js/Index_UI.1.js?v=2026.12.24.3"></script>
+  <link rel="stylesheet" href="assets/tailwind.css?v=2026.12.24.3">
 </head>
 <body>
 
@@ -128,11 +128,11 @@
   </div>
   <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
 
-  <script src="assets/js/Index_UI.2.js?v=2026.12.24.2"></script>
+  <script src="assets/js/Index_UI.2.js?v=2026.12.24.3"></script>
   <?!= include_('Client_Core_UI') ?>
   <?!= include_('Export_UI') ?>
   <?!= include_('I18n_UI') ?>
   <?!= include_('BasDePage_UI') ?>
-  <script src="assets/js/Index_UI.3.js?v=2026.12.24.2"></script>
+  <script src="assets/js/Index_UI.3.js?v=2026.12.24.3"></script>
 </body>
 </html>

@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.24.3",
+   "date": "2026-12-24",
+   "fr": [
+    "L'application s'ouvre dans la langue du téléphone au premier lancement."
+   ],
+   "en": [
+    "The app now opens in your phone's language the first time you use it."
+   ],
+   "ar": [
+    "يفتح التطبيق بلغة الهاتف عند أول استعمال."
+   ]
+  },
+  {
    "version": "2026.12.24.2",
    "date": "2026-12-24",
    "fr": [
