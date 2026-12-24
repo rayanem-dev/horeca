@@ -79,7 +79,7 @@ function pdfAssemble_(pages, image, title) {
   objs[catalog - 1] = ['<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>'];
   objs[pagesObj - 1] = ['<< /Type /Pages /Count ' + kids.length + ' /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] >>'];
   const t16 = 'FEFF' + String(title || '').split('').map(function (ch) { const c = ch.charCodeAt(0); return ('0000' + c.toString(16)).slice(-4); }).join('');
-  const info = add(['<< /Title <' + t16 + '> /Producer (Gestion de restauration multi-sites) >>']);
+  const info = add(['<< /Title <' + t16 + '> /Producer (Tamwin) >>']);
   const chunks = [bin('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')], offsets = []; let pos = chunks[0].length;
   objs.forEach(function (parts, i) {
     offsets.push(pos);
@@ -382,7 +382,7 @@ function pwaIcone_(src, taille) {
 }
 function pwaManifest_() {
   const nom = (APP.ctx.entreprise.raison_sociale || 'Application').trim(), th = (window.BRAND && window.BRAND.theme) || {}, nomCourt = nom.length > 12 ? nom.split(/\s+/)[0].slice(0, 12) : nom;
-  return JSON.stringify({ name: nom, short_name: nomCourt, description: 'Gestion de restauration multi-sites', id: './', start_url: './', scope: './', display: 'standalone', orientation: 'any', background_color: '#ffffff', theme_color: th.couleur_menu || '#1d4e5f', lang: 'fr',
+  return JSON.stringify({ name: nom, short_name: nomCourt, description: 'Tamwin : catering & restauration, zéro gaspillage, 100 % visibilité', id: './', start_url: './', scope: './', display: 'standalone', orientation: 'any', background_color: '#ffffff', theme_color: th.couleur_menu || '#1d4e5f', lang: 'fr',
     icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 2);
 }
 const pdfName_ = function (spec) { return String(spec.fichier || docFileName('DOC', spec.numero)).replace(/[^A-Za-z0-9._-]+/g, '-') + '.pdf'; };
@@ -422,7 +422,7 @@ function pdfFromJpegPages_(pages, title) {
   objs[catalog - 1] = ['<< /Type /Catalog /Pages ' + pagesObj + ' 0 R >>'];
   objs[pagesObj - 1] = ['<< /Type /Pages /Count ' + kids.length + ' /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] >>'];
   const t16 = 'FEFF' + String(title || '').split('').map(function (ch) { return ('0000' + ch.charCodeAt(0).toString(16)).slice(-4); }).join('');
-  const info = add(['<< /Title <' + t16 + '> /Producer (Gestion de restauration multi-sites) >>']);
+  const info = add(['<< /Title <' + t16 + '> /Producer (Tamwin) >>']);
   const chunks = [bin('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n')], offsets = []; let pos = chunks[0].length;
   objs.forEach(function (parts, i) {
     offsets.push(pos);

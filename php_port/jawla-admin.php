@@ -120,7 +120,7 @@ try {
             $jeton = bin2hex(random_bytes(24));
             Ms::q('REPLACE INTO _ms_invites (code, token_hash, exp, used) VALUES (?,?,?,0)', [$code, hash('sha256', $jeton), time() + 7 * 86400]);
             $base = rtrim(defined('APP_URL') && APP_URL ? APP_URL : 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'), '/');
-            $corpsMail = "Bonjour,\n\nVotre espace d'essai « $nom » est prêt (essai de $jours jours).\n\nPour choisir votre mot de passe et vous connecter, ouvrez ce lien (valable 7 jours, à usage unique) :\n$base/invitation.php?c=$code&t=$jeton\n\nPar la suite, connectez-vous sur $base/ avec :\n  Code entreprise : $code\n  Identifiant : admin\n  Mot de passe : celui que vous aurez choisi\n\nCordialement,\nGestion de restauration multi-sites";
+            $corpsMail = "Bonjour,\n\nVotre espace d'essai « $nom » est prêt (essai de $jours jours).\n\nPour choisir votre mot de passe et vous connecter, ouvrez ce lien (valable 7 jours, à usage unique) :\n$base/invitation.php?c=$code&t=$jeton\n\nPar la suite, connectez-vous sur $base/ avec :\n  Code entreprise : $code\n  Identifiant : admin\n  Mot de passe : celui que vous aurez choisi\n\nCordialement,\nTamwin";
             $envoye = ms_send_mail($mail, 'Votre espace d\'essai est prêt', $corpsMail);
             Ms::audit('console', 'api_evaluation', $code, 'idem=' . $idem . ' jours=' . $jours . ($envoye ? '' : ' invitation=non_envoyee'));
             $reponse = ['ok' => true, 'client' => ms_client_public(Ms::client($code), $today), 'invitation' => $envoye ? 'envoyee' : 'non_envoyee'];

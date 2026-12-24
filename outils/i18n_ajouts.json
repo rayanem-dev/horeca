@@ -2010,5 +2010,17 @@
  "Espace introuvable": [
   "Space not found",
   "المساحة غير موجودة"
+ ],
+ "Tamwin": [
+  "Tamwin",
+  "تموين"
+ ],
+ "Catering & restauration : zéro gaspillage, 100 % visibilité.": [
+  "Catering & restaurant management: zero waste, 100% visibility.",
+  "التموين والمطاعم : صفر هدر ورؤية بنسبة 100%."
+ ],
+ "Tamwin : catering & restauration, zéro gaspillage, 100 % visibilité": [
+  "Tamwin: catering & restaurant management, zero waste, 100% visibility",
+  "تموين : التموين والمطاعم، صفر هدر ورؤية بنسبة 100%"
  ]
 }

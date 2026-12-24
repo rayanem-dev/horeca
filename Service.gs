@@ -62,12 +62,13 @@ function genPassword_() {
   for (let i = 0; i < 12; i++) o += A[parseInt(h.substr(i * 2, 2), 16) % A.length];
   return o;
 }
-// Nom du produit (affiché sous le nom de l'entreprise, dans l'onglet du navigateur et sur les PDF)
-const PRODUIT_NOM_ = 'Gestion de restauration multi-sites';
+// Nom du produit (affiché sous le nom de l'entreprise, dans l'onglet du navigateur et sur les PDF) et slogan
+const PRODUIT_NOM_ = 'Tamwin';
+const PRODUIT_SLOGAN_ = 'Catering & restauration : zéro gaspillage, 100 % visibilité.';
 // Éditeur du logiciel (copyright affiché sur la connexion, le menu et les PDF) : à changer ici, une seule fois.
 const EDITEUR_ = { nom: 'Rayane M.', email: 'rayanem@gmail.com' };
 function copyright_() { return '© 2026 JawlaDev — Tous droits réservés'; }
-const APP_VERSION_ = '2026.12.23.2'; // version courante : php_port/version.json est généré à partir de cette ligne (outils/php_transpile.cjs)
+const APP_VERSION_ = '2026.12.24.1'; // version courante : php_port/version.json est généré à partir de cette ligne (outils/php_transpile.cjs)
 // Thème par défaut (à adapter pour chaque client : voir PRODUIT_NOM_, LogoDefaut.gs et ce thème). Le Gérant les change dans Configuration → Apparence.
 const THEME_DEFAUT_ = { couleur_menu: '#08466f', couleur_principale: '#0a68a8', couleur_accent: '#6cc1f0' };
 function theme_() {
@@ -84,7 +85,7 @@ function branding_() {
   let logo = ''; try { logo = Auth_.logo_(ent); } catch (e) {}
   let theme = THEME_DEFAUT_; try { theme = theme_(); } catch (e) {}
   let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
-  return { produit: PRODUIT_NOM_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme, demo: demoOn_(), version: APP_VERSION_ };
+  return { produit: PRODUIT_NOM_, slogan: PRODUIT_SLOGAN_, copyright: copyright_(), url: url, nom: ent.raison_sociale || '', logo: logo || LOGO_DEFAUT_, theme: theme, demo: demoOn_(), version: APP_VERSION_ };
 }
 // Bouton « Démonstration en un clic » : seulement sur l'instance où le propriétaire a lancé installerDemoUnClic()
 function demoOn_() { try { return String(param_('DEMO_ONECLICK', '')) === '1'; } catch (e) { return false; } }

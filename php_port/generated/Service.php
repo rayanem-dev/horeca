@@ -123,7 +123,7 @@ try {
 $e = js_err($__ex);
 
 }
-return js_obj(['produit' => $GLOBALS['PRODUIT_NOM_'], 'copyright' => js_cf('copyright_'), 'url' => $url, 'nom' => (js_truthy($__t1 = js_get($ent, 'raison_sociale')) ? $__t1 : ''), 'logo' => (js_truthy($__t2 = $logo) ? $__t2 : $GLOBALS['LOGO_DEFAUT_']), 'theme' => $theme, 'demo' => js_cf('demoOn_'), 'version' => $GLOBALS['APP_VERSION_']]);
+return js_obj(['produit' => $GLOBALS['PRODUIT_NOM_'], 'slogan' => $GLOBALS['PRODUIT_SLOGAN_'], 'copyright' => js_cf('copyright_'), 'url' => $url, 'nom' => (js_truthy($__t1 = js_get($ent, 'raison_sociale')) ? $__t1 : ''), 'logo' => (js_truthy($__t2 = $logo) ? $__t2 : $GLOBALS['LOGO_DEFAUT_']), 'theme' => $theme, 'demo' => js_cf('demoOn_'), 'version' => $GLOBALS['APP_VERSION_']]);
 });
 $GLOBALS['demoOn_'] = new JsFn(function($__this) {
 try {
@@ -201,9 +201,10 @@ js_call($GLOBALS['console'], 'error', $e);
 $GLOBALS['ROLES_'] = js_obj(['ADMIN' => 'Gérant (Direction Générale)', 'OPERATIONS' => 'Directeur / Responsable des Opérations (DOP)', 'SUPERVISEUR' => 'Coordinateur Opérations / Superviseur', 'ACHAT' => 'Acheteur (Achat & Magasin Central)', 'DAF' => 'DAF — Service Financier', 'INTENDANT' => 'Responsable de base / Intendant (site)', 'CHEF' => 'Chef de cuisine (site)', 'MAGASINIER' => 'Magasinier (site)']);
 $GLOBALS['SITE_ROLES_'] = js_arr(['INTENDANT', 'CHEF', 'MAGASINIER']);
 js_defclass('UserError_', 'Error');
-$GLOBALS['PRODUIT_NOM_'] = 'Gestion de restauration multi-sites';
+$GLOBALS['PRODUIT_NOM_'] = 'Tamwin';
+$GLOBALS['PRODUIT_SLOGAN_'] = 'Catering & restauration : zéro gaspillage, 100 % visibilité.';
 $GLOBALS['EDITEUR_'] = js_obj(['nom' => 'Rayane M.', 'email' => 'rayanem@gmail.com']);
-$GLOBALS['APP_VERSION_'] = '2026.12.23.2';
+$GLOBALS['APP_VERSION_'] = '2026.12.24.1';
 $GLOBALS['THEME_DEFAUT_'] = js_obj(['couleur_menu' => '#08466f', 'couleur_principale' => '#0a68a8', 'couleur_accent' => '#6cc1f0']);
 $GLOBALS['Clients_'] = js_obj(['rows_' => new JsFn(function($__this, $n = null) {
 try {

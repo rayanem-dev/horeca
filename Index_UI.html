@@ -187,7 +187,7 @@
         if (!window.Naim) return;
         // Le bas de gauche est pris par le menu latéral sur ordinateur : l'assistant passe à droite (la pastille « Installer » est alors dans le menu)
         var pos = function () { var rtl = document.documentElement.dir === 'rtl'; return (window.innerWidth >= 1024) !== rtl ? 'droite' : 'gauche'; }; // « droite » = côté du contenu, à l'opposé du menu latéral
-        try { Naim.monter({ app: 'horeca', position: pos() }); } catch (e) {}
+        try { Naim.monter({ app: 'horeca', nomApp: 'Tamwin', position: pos() }); } catch (e) {}
         window.addEventListener('resize', function () { try { Naim.maj({ position: pos() }); } catch (e) {} });
         document.addEventListener('i18n:lang', function () { setTimeout(function () { try { Naim.maj({ position: pos() }); } catch (e) {} }, 50); });
       })();

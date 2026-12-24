@@ -467,6 +467,9 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.24 (2026.12.24.1) — Nouveau nom : Tamwin (تموين)
+- Le produit s'appelle **Tamwin (تموين)**, slogan « Catering & restauration : zéro gaspillage, 100 % visibilité. » (`PRODUIT_NOM_` et `PRODUIT_SLOGAN_` dans `Service.gs`, repris par la connexion, le pied de page, les PDF, le manifeste et les e-mails). Nouveau logo : icônes de l'application (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) et logo par défaut (`LogoDefaut.gs`). L'adresse reste `https://horeca.jawladev.com/`.
+
 ## v24.23 (2026.12.23.2) — Vérification des recouvrements
 - Mesure par rectangles sur le site en ligne (8 rôles, FR / AR / EN, clair / sombre, 390 px et ordinateur, tous les écrans, 837 mesures) : aucun élément fixed / sticky visible ne recouvre le bouton Naïm ; aucun débordement horizontal.
 - Correction d'une erreur JS rare (arabe, changement d'écran rapide) : l'écran « Prévisions et écarts » n'écrit plus dans la page après un changement d'écran.

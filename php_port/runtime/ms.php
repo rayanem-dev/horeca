@@ -47,7 +47,7 @@ function ms_send_mail(string $to, string $subject, string $body): bool {
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
     if (defined('MS_MAIL_FILE')) { return file_put_contents(MS_MAIL_FILE, "TO: $to\nSUBJECT: $subject\n\n$body\n----\n", FILE_APPEND) !== false; }
     $host = parse_url(defined('APP_URL') && APP_URL ? APP_URL : 'https://' . ($_SERVER['HTTP_HOST'] ?? 'localhost'), PHP_URL_HOST) ?: 'localhost';
-    $h = "From: Gestion de restauration <noreply@$host>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+    $h = "From: Tamwin <noreply@$host>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
     return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $h);
 }
 /** Crée les tables d'un nouveau client avec l'application elle-même (schéma, rôles, compte Gérant « admin » au mot de passe inconnu : il choisira le sien par le lien d'invitation). */

@@ -5,6 +5,7 @@
       <div class="brand-plate"><img id="lg-logo" alt="" style="max-height:8rem;max-width:100%;object-fit:contain"></div>
       <div id="lg-company" class="display text-2xl mt-6 leading-tight"></div>
       <div id="lg-product" class="text-sm mt-1" style="color:#b9cfe0"></div>
+      <div id="lg-slogan" class="text-sm mt-1" style="color:#b9cfe0"></div>
     </div>
     <div>
       <h1 class="display text-4xl leading-tight max-w-md">Approvisionnement, stocks et coûts de tous vos sites, au même endroit.</h1>
@@ -21,6 +22,7 @@
       <div class="lg:hidden mb-6 text-center">
         <div class="brand-plate" style="box-shadow:0 2px 12px rgba(0,0,0,.12)"><img id="lg-logo-m" alt="" style="max-height:5.5rem;max-width:100%;object-fit:contain"></div>
         <div id="lg-company-m" class="display text-xl mt-3 leading-tight"></div>
+        <div id="lg-slogan-m" class="hint mt-1"></div>
       </div>
       <h2 class="display text-2xl mb-1">Connexion</h2>
       <p class="hint mb-6">Saisissez l'identifiant et le mot de passe fournis par le Gérant.</p>
@@ -60,4 +62,4 @@
   </section>
 </div>
 
-<script src="assets/js/Login_UI.1.js?v=2026.12.23.2"></script>
+<script src="assets/js/Login_UI.1.js?v=2026.12.24.1"></script>

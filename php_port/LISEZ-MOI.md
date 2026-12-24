@@ -1,4 +1,4 @@
-# Gestion de restauration multi-sites — version PHP / MySQL
+# Tamwin (تموين) — version PHP / MySQL
 
 Même application que la version Google (mêmes écrans, mêmes rôles, mêmes calculs, mêmes documents PDF/Excel, mêmes langues français / anglais / arabe),
 mais hébergée sur **un hébergement web classique (PHP + MySQL)** : aucun compte Google nécessaire.
