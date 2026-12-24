@@ -6,7 +6,7 @@ const LANG = ['fr', 'en', 'ar'].includes(process.argv[3]) ? process.argv[3] : 'f
 const IMGBASE = '/home/user/horeca/manuel/' + (HOR ? 'img_horeca' : 'img'), IMG = IMGBASE + (LANG === 'fr' ? '' : '_' + LANG) + '/';
 const OUT = '/home/user/horeca/manuel/Presentation_' + (HOR ? 'Horeca' : 'Universelle') + (LANG === 'fr' ? '' : '_' + LANG.toUpperCase()) + '.pptx';
 const TR = LANG === 'fr' ? null : require('./presentation_textes.cjs')[LANG], MANQUE = new Set(), VUS = new Set();
-const tr = x => { if (typeof x !== 'string') return x; VUS.add(x); if (!TR) return x; if (x.startsWith('Gestion de restauration multi-sites  ·')) return x.replace('Gestion de restauration multi-sites', TR['Gestion de restauration multi-sites']); if (!/[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(x)) return x; if (TR[x] !== undefined) return TR[x]; MANQUE.add(x); return x; };
+const tr = x => { if (typeof x !== 'string') return x; VUS.add(x); if (!TR) return x; if (x.startsWith('Tamwin  ·')) return x.replace('Tamwin', TR['Tamwin']); if (!/[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(x)) return x; if (TR[x] !== undefined) return TR[x]; MANQUE.add(x); return x; };
 const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' }, K = require('./kit_commun.cjs');
 const C = { dark: '1D4E5F', dark2: '163B48', green: '2A8F6F', amber: 'F0B429', ink: '16202B', mute: '5B6B78', light: 'F3F6F8', white: 'FFFFFF', line: 'D9E0E7' };
 const H = 'Cambria', B = 'Calibri';
@@ -18,7 +18,7 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
   pres.addSlide = function () { const s = _add(); const ops = []; REC.push({ ops, bg: null }); const cur = REC[REC.length - 1];
     return new Proxy(s, { get(t, k) { if (k === 'background') return t.background; if (['addText', 'addShape', 'addImage'].includes(k)) return function () { const a = [...arguments]; if (k === 'addText') { if (typeof a[0] === 'string') a[0] = tr(a[0]); else if (Array.isArray(a[0])) a[0] = a[0].map(r => r && typeof r.text === 'string' ? { ...r, text: tr(r.text) } : r); if (a[1] && LANG !== 'fr' && a[1].fontSize >= 40) a[1] = { ...a[1], fontSize: Math.round(a[1].fontSize * (AR ? 0.72 : 0.88)) }; if (AR && a[1]) a[1] = { ...a[1], rtlMode: true, align: a[1].align || 'right' }; } ops.push([k, JSON.parse(JSON.stringify(a.map(x => (x && x.data ? Object.assign({}, x, { data: 'x' }) : x))))]); return t[k].apply(t, a); }; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; },
       set(t, k, v) { if (k === 'background') cur.bg = v; t[k] = v; return true; } }); };
-  pres.title = 'Gestion de restauration multi-sites'; pres.author = 'Rayane M.';
+  pres.title = 'Tamwin (تموين)'; pres.author = 'Rayane M.';
   const W = 13.33, Hh = 7.5, M = 0.6;
   const shadow = () => ({ type: 'outer', color: '000000', blur: 8, offset: 2, angle: 90, opacity: 0.14 });
   const title = (s, t, o = {}) => s.addText(t, { x: M, y: 0.45, w: W - 2 * M, h: 0.9, fontFace: H, fontSize: 34, bold: true, color: o.color || C.dark, margin: 0, isTextBox: true });
@@ -30,7 +30,7 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
     if (mode === 'fit') await src.resize(Math.round(w * 200), Math.round(h * 200)).png().toFile(out);
     else await src.resize(Math.round(w * 200), Math.round(h * 200), { fit: 'cover', position: 'top' }).png().toFile(out);
     s.addImage({ path: out, x, y, w, h, shadow: shadow(), ...o }); };
-  const foot = (s, n, dark) => s.addText('Gestion de restauration multi-sites  ·  © ' + new Date().getFullYear() + ' Rayane M.  ·  ' + n, { x: M, y: Hh - 0.45, w: W - 2 * M, h: 0.3, fontFace: B, fontSize: 10, color: dark ? 'A9C3CC' : C.mute, margin: 0, isTextBox: true });
+  const foot = (s, n, dark) => s.addText('Tamwin  ·  © ' + new Date().getFullYear() + ' Rayane M.  ·  ' + n, { x: M, y: Hh - 0.45, w: W - 2 * M, h: 0.3, fontFace: B, fontSize: 10, color: dark ? 'A9C3CC' : C.mute, margin: 0, isTextBox: true });
   const iconRow = async (s, items, x, y, w, rowH, ic = C.green, dark = false) => {
     for (let i = 0; i < items.length; i++) {
       const [name, head, txt] = items[i], yy = y + i * rowH;
@@ -44,7 +44,7 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
   // 1 — Titre
   { const s = pres.addSlide(); s.background = { color: C.dark };
     s.addText(HOR ? 'HORECA · HÔTELLERIE · RESTAURATION · TRAITEUR' : 'GESTION DE RESTAURATION', { x: M, y: 1.5, w: 6.4, h: 0.4, fontFace: B, fontSize: 14, bold: true, color: C.amber, charSpacing: 3, margin: 0, isTextBox: true });
-    s.addText((HOR ? 'Votre Horeca, tous sites, un seul outil' : 'Tous vos sites, un seul outil'), { x: M, y: 2.0, w: 6.4, h: 1.9, fontFace: H, fontSize: 44, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
+    s.addText((HOR ? 'Tamwin : tous vos sites, un seul outil' : 'Tous vos sites, un seul outil'), { x: M, y: 2.0, w: 6.4, h: 1.9, fontFace: H, fontSize: 44, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
     s.addText('Du besoin au repas facturé : approvisionnement, stocks, menus, coûts, caisse, qualité et rapports, pour chaque site et pour la direction.', { x: M, y: 4.1, w: 6.2, h: 1.3, fontFace: B, fontSize: 18, color: 'CFE3E9', margin: 0, valign: 'top', isTextBox: true });
     await shot(s, 'dashboard', 7.4, 0.9, 5.3, 5.7, { rounding: false }); }
 

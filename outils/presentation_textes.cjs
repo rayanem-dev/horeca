@@ -2,7 +2,7 @@
 module.exports = {
  "en": {
   "HORECA · HÔTELLERIE · RESTAURATION · TRAITEUR": "HORECA · HOTELS · RESTAURANTS · CATERING",
-  "Votre Horeca, tous sites, un seul outil": "Your Horeca, all sites, one tool",
+  "Tamwin : tous vos sites, un seul outil": "Tamwin: all your sites, one tool",
   "Du besoin au repas facturé : approvisionnement, stocks, menus, coûts, caisse, qualité et rapports, pour chaque site et pour la direction.": "From the need to the invoiced meal: purchasing, stock, menus, costs, petty cash, quality and reports, for every site and for management.",
   "Le quotidien d'une restauration multi-sites": "Everyday life in multi-site catering",
   "Des papiers partout": "Paper everywhere",
@@ -164,11 +164,11 @@ module.exports = {
   "Essayez en ligne": "Try it online",
   "jawladev.com/#horeca/essai": "jawladev.com/#horeca/essai",
   "inscription en une minute": "sign up in one minute",
-  "Gestion de restauration multi-sites": "Multi-site catering management"
+  "Tamwin": "Tamwin"
  },
  "ar": {
   "HORECA · HÔTELLERIE · RESTAURATION · TRAITEUR": "هوريكا · فنادق · مطاعم · تموين",
-  "Votre Horeca, tous sites, un seul outil": "نشاطكم في التموين والفندقة، كل المواقع في أداة واحدة",
+  "Tamwin : tous vos sites, un seul outil": "تموين : كل مواقعكم في أداة واحدة",
   "Du besoin au repas facturé : approvisionnement, stocks, menus, coûts, caisse, qualité et rapports, pour chaque site et pour la direction.": "من الحاجة إلى الوجبة المفوترة : التموين والمخزون والقوائم والتكاليف والصندوق والجودة والتقارير، لكل موقع وللإدارة.",
   "Le quotidien d'une restauration multi-sites": "الحياة اليومية في تموين متعدد المواقع",
   "Des papiers partout": "أوراق في كل مكان",
@@ -330,6 +330,6 @@ module.exports = {
   "Essayez en ligne": "جرّبوا عبر الإنترنت",
   "jawladev.com/#horeca/essai": "jawladev.com/#horeca/essai",
   "inscription en une minute": "التسجيل في دقيقة واحدة",
-  "Gestion de restauration multi-sites": "إدارة التموين متعدد المواقع"
+  "Tamwin": "تموين"
  }
 };

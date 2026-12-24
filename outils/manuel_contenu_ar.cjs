@@ -3,7 +3,7 @@
  * Les captures arabes viennent de manuel/img_ar (node outils/manuel_captures.cjs avec LANG_UI=ar).
  */
 module.exports = {
-  titre: 'إدارة المطاعم والتموين متعددة المواقع — دليل المستخدم',
+  titre: 'تموين (Tamwin) — دليل المستخدم',
   version: 'الإصدار 21',
   intro: [
     'يشرح هذا الدليل خطوة بخطوة كيفية استعمال التطبيق يوميًا. يبيّن كل فصل من يستعمل الوظيفة، وأين يجدها في القائمة، والخطوات، والنقاط الواجب الانتباه إليها.',

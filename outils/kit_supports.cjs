@@ -11,8 +11,8 @@ let CUR = 'fr'; // captures dans la langue du support (manuel/img_horeca, img_ho
 const b64 = f => { let p = path.join(CUR === 'fr' ? IMG : IMG + '_' + CUR, f + '.png'); if (!fs.existsSync(p)) p = path.join(IMG, f + '.png'); return 'data:image/png;base64,' + fs.readFileSync(p).toString('base64'); };
 const QR = K.qrData();
 const L = {
-  fr: { dir: 'ltr', lang: 'fr', produit: 'Gestion de restauration multi-sites',
-    accroche: 'Tous vos sites de restauration, au même endroit.', sous: 'De la commande au repas facturé : stock, menus, coûts, caisse, qualité et rapports.',
+  fr: { dir: 'ltr', lang: 'fr', produit: 'Tamwin · تموين',
+    accroche: 'Catering & restauration : zéro gaspillage, 100 % visibilité.', sous: 'De la commande au repas facturé : stock, menus, coûts, caisse, qualité et rapports.',
     pts: ['Commande en un clic depuis le stock', 'Recettes, menus et coût par personne', 'Attachements clients signés, base de la facturation', 'Caisse des sites tracée, du besoin à la clôture', 'Incidents, pertes et rapport quotidien', '20 rapports PDF et Excel'],
     atouts: ['Rien à installer : navigateur ou application sur le téléphone', 'Français, anglais, arabe — vos couleurs, votre logo, votre devise', 'Chacun ne voit que ce qui le concerne', 'Mise en service en une journée, avec assistant pas à pas', 'Signature électronique nominative, sceau vérifiable sur chaque PDF'],
     essai: 'Essai gratuit', essai2: 'Scannez le QR code ou ouvrez l\'adresse, remplissez le court formulaire : vous recevez aussitôt le lien de la démonstration (données fictives).',
@@ -21,8 +21,8 @@ const L = {
     c2: ['Recettes avec coût par personne', 'Menus du jour et bons de sortie automatiques', 'Prix de revient journalier comparé à l\'objectif', 'Attachements client jour et mois signés'],
     c3: ['Incidents et réclamations avec actions correctives', 'Pertes et gaspillage chiffrés', 'Rapport quotidien de chaque base', 'Tableau de bord par profil, jauges vert / orange / rouge'],
     copy: K.COPYRIGHT },
-  en: { dir: 'ltr', lang: 'en', produit: 'Multi-site catering management',
-    accroche: 'All your catering sites, in one place.', sous: 'From the order to the invoiced meal: stock, menus, costs, petty cash, quality and reports.',
+  en: { dir: 'ltr', lang: 'en', produit: 'Tamwin · تموين',
+    accroche: 'Catering & restaurant management: zero waste, 100% visibility.', sous: 'From the order to the invoiced meal: stock, menus, costs, petty cash, quality and reports.',
     pts: ['One-click orders from stock', 'Recipes, menus and cost per person', 'Signed client statements, the basis of invoicing', 'Site petty cash traced from request to closing', 'Incidents, losses and daily report', '20 reports in PDF and Excel'],
     atouts: ['Nothing to install: browser or phone app', 'French, English, Arabic — your colours, logo and currency', 'Everyone sees only what concerns them', 'Up and running in a day, with a step-by-step wizard', 'Named electronic signature, verifiable seal on every PDF'],
     essai: 'Free trial', essai2: 'Scan the QR code or open the address and fill in the short form: you immediately receive the link to the demo (fictional data).',
@@ -31,8 +31,8 @@ const L = {
     c2: ['Recipes with cost per person', 'Daily menus and automatic issue notes', 'Daily cost price against the target', 'Signed daily and monthly client statements'],
     c3: ['Incidents and complaints with corrective actions', 'Losses and waste valued', 'Daily report for every site', 'Dashboard per profile, green / orange / red gauges'],
     copy: '© 2026 JawlaDev — All rights reserved' },
-  ar: { dir: 'rtl', lang: 'ar', produit: 'إدارة التموين والمطاعم متعددة المواقع',
-    accroche: 'جميع مواقع التموين لديكم في مكان واحد.', sous: 'من الطلبية إلى الوجبة المفوترة : المخزون، القوائم، التكاليف، الصندوق، الجودة والتقارير.',
+  ar: { dir: 'rtl', lang: 'ar', produit: 'Tamwin · تموين',
+    accroche: 'التموين والمطاعم : صفر هدر ورؤية بنسبة 100%.', sous: 'من الطلبية إلى الوجبة المفوترة : المخزون، القوائم، التكاليف، الصندوق، الجودة والتقارير.',
     pts: ['طلبية بنقرة واحدة انطلاقاً من المخزون', 'وصفات وقوائم وتكلفة الفرد', 'محاضر زبائن موقّعة، أساس الفوترة', 'صندوق المواقع مُتتبَّع من الطلب إلى الإقفال', 'الحوادث والخسائر والتقرير اليومي', '20 تقريراً بصيغتي PDF وExcel'],
     atouts: ['لا شيء للتثبيت : متصفح أو تطبيق على الهاتف', 'الفرنسية والإنجليزية والعربية — بألوانكم وشعاركم وعملتكم', 'كل مستخدم يرى ما يخصه فقط', 'تشغيل في يوم واحد مع مساعد خطوة بخطوة', 'توقيع إلكتروني اسمي وختم قابل للتحقق على كل PDF'],
     essai: 'تجربة مجانية', essai2: 'امسحوا الرمز أو افتحوا العنوان واملؤوا النموذج القصير : يصلكم فورًا رابط العرض التجريبي (بيانات وهمية).',

@@ -8,7 +8,7 @@
 const DEMO = 'Demo@2026';
 
 module.exports = {
-  titre: 'Gestion de restauration multi-sites — Manuel utilisateur',
+  titre: 'Tamwin (تموين) — Manuel utilisateur',
   version: 'Version 21',
   intro: [
     'Ce manuel explique, pas à pas, comment utiliser l\'application au quotidien. Chaque chapitre indique qui utilise la fonction, où la trouver dans le menu, les étapes et les points d\'attention.',

@@ -40,7 +40,7 @@ const CAPT = `(function(){var d=document.getElementById('__cap');if(!d){d=docume
   const nom = MARQUE ? 'votre établissement' : 'votre site';
 
   await page.goto('file://' + file); await page.waitForTimeout(800);
-  await say('Gestion de restauration multi-sites — visite guidée en 2 minutes', 3000);
+  await say('Tamwin (تموين) — visite guidée en 2 minutes', 3000);
   await login('demo.rb1');
   await say('Responsable de ' + nom + ' : chaque profil arrive sur ses propres chiffres et ses points à traiter', 3500);
   await go('Mes commandes'); await say('Commander : l\'application propose la commande depuis le stock', 2200);

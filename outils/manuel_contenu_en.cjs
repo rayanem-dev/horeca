@@ -3,7 +3,7 @@
  * Les captures anglaises viennent de manuel/img_en (LANG_UI=en SORTIE=manuel/img_en node outils/kit_captures.cjs).
  */
 module.exports = {
-"titre": "Multi-site catering management — User manual",
+"titre": "Tamwin (تموين) — User manual",
 "version": "Version 21",
 "intro": [
  "This manual explains, step by step, how to use the application day to day. Each chapter says who uses the function, where to find it in the menu, the steps and the points to watch.",
