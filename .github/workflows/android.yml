@@ -1,4 +1,4 @@
-# Construction du paquet Android (TWA, Bubblewrap) de Tamwin / Horeca.
+# Construction du paquet Android (TWA, Bubblewrap) de Tamwin (تموين).
 # MANUEL UNIQUEMENT : jamais lancé automatiquement, jamais sans le propriétaire. Les secrets de signature sont créés par le propriétaire
 # (Settings → Secrets and variables → Actions) : ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 # Le résultat (.aab / .apk) est un artefact privé du workflow, à téléverser par le propriétaire dans Play Console. NON TESTÉ (première version).

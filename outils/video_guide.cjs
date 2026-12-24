@@ -61,6 +61,6 @@ const CAPT = `(function(){var d=document.getElementById('__cap');if(!d){d=docume
   await page.evaluate(() => { document.body.innerHTML = '<div style="position:fixed;inset:0;background:#1D4E5F;color:#fff;font-family:Segoe UI,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div style="font-size:46px;font-weight:700">Une démonstration avec vos produits et vos sites ?</div><div style="font-size:30px;margin-top:30px;color:#F0B429">Rayane Redha Madani — Rayane M.</div><div style="font-size:30px;margin-top:12px">0670779792 · rayanem@gmail.com</div><div style="font-size:34px;margin-top:34px;font-weight:700">horeca.jawladev.com</div><div style="font-size:24px;margin-top:8px;color:#CFE3E9">identifiant demo · mot de passe demo</div></div>'; });
   await page.waitForTimeout(4000);
   const v = page.video(); await ctx.close(); await browser.close();
-  const src = await v.path(), dst = path.join(ROOT, 'manuel', MARQUE ? 'Video_Guide_Horeca.webm' : 'Video_Guide.webm');
+  const src = await v.path(), dst = path.join(ROOT, 'manuel', MARQUE ? 'Video_Guide_Tamwin.webm' : 'Video_Guide.webm');
   fs.copyFileSync(src, dst); console.log('vidéo', dst, fs.statSync(dst).size);
 })().catch(e => { console.error(e); process.exit(1); });

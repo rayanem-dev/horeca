@@ -1,10 +1,10 @@
 const pptxgen = require('pptxgenjs'), fs = require('fs'), path = require('path');
 const React = require('react'), RDS = require('react-dom/server'), sharp = require('sharp');
 const fa = require('react-icons/fa');
-const VAR = process.argv[2] === 'horeca' ? 'horeca' : 'universel', HOR = VAR === 'horeca';
-const LANG = ['fr', 'en', 'ar'].includes(process.argv[3]) ? process.argv[3] : 'fr', AR = LANG === 'ar';   // node outils/presentation_build.cjs horeca [fr|en|ar]
-const IMGBASE = '/home/user/horeca/manuel/' + (HOR ? 'img_horeca' : 'img'), IMG = IMGBASE + (LANG === 'fr' ? '' : '_' + LANG) + '/';
-const OUT = '/home/user/horeca/manuel/Presentation_' + (HOR ? 'Horeca' : 'Universelle') + (LANG === 'fr' ? '' : '_' + LANG.toUpperCase()) + '.pptx';
+const VAR = ['horeca', 'tamwin'].includes(process.argv[2]) ? 'horeca' : 'universel', HOR = VAR === 'horeca';
+const LANG = ['fr', 'en', 'ar'].includes(process.argv[3]) ? process.argv[3] : 'fr', AR = LANG === 'ar';   // node outils/presentation_build.cjs tamwin [fr|en|ar]
+const IMGBASE = '/home/user/horeca/manuel/' + (HOR ? 'img_tamwin' : 'img'), IMG = IMGBASE + (LANG === 'fr' ? '' : '_' + LANG) + '/';
+const OUT = '/home/user/horeca/manuel/Presentation_' + (HOR ? 'Tamwin' : 'Universelle') + (LANG === 'fr' ? '' : '_' + LANG.toUpperCase()) + '.pptx';
 const TR = LANG === 'fr' ? null : require('./presentation_textes.cjs')[LANG], MANQUE = new Set(), VUS = new Set();
 const tr = x => { if (typeof x !== 'string') return x; VUS.add(x); if (!TR) return x; if (x.startsWith('Tamwin  ·')) return x.replace('Tamwin', TR['Tamwin']); if (!/[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(x)) return x; if (TR[x] !== undefined) return TR[x]; MANQUE.add(x); return x; };
 const CONTACT = { nom: 'Rayane Redha Madani', tel: '0670779792', email: 'rayanem@gmail.com' }, K = require('./kit_commun.cjs');
@@ -43,7 +43,7 @@ async function icon(name, color, size = 256) { const svg = RDS.renderToStaticMar
 
   // 1 — Titre
   { const s = pres.addSlide(); s.background = { color: C.dark };
-    s.addText(HOR ? 'HORECA · HÔTELLERIE · RESTAURATION · TRAITEUR' : 'GESTION DE RESTAURATION', { x: M, y: 1.5, w: 6.4, h: 0.4, fontFace: B, fontSize: 14, bold: true, color: C.amber, charSpacing: 3, margin: 0, isTextBox: true });
+    s.addText(HOR ? 'CATERING · RESTAURATION · HÔTELLERIE · TRAITEUR' : 'GESTION DE RESTAURATION', { x: M, y: 1.5, w: 6.4, h: 0.4, fontFace: B, fontSize: 14, bold: true, color: C.amber, charSpacing: 3, margin: 0, isTextBox: true });
     s.addText((HOR ? 'Tamwin : tous vos sites, un seul outil' : 'Tous vos sites, un seul outil'), { x: M, y: 2.0, w: 6.4, h: 1.9, fontFace: H, fontSize: 44, bold: true, color: C.white, margin: 0, valign: 'top', isTextBox: true });
     s.addText('Du besoin au repas facturé : approvisionnement, stocks, menus, coûts, caisse, qualité et rapports, pour chaque site et pour la direction.', { x: M, y: 4.1, w: 6.2, h: 1.3, fontFace: B, fontSize: 18, color: 'CFE3E9', margin: 0, valign: 'top', isTextBox: true });
     await shot(s, 'dashboard', 7.4, 0.9, 5.3, 5.7, { rounding: false }); }

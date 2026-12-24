@@ -1,4 +1,4 @@
-# Horeca Catering Multi-site — socle + Module 1
+# Tamwin (تموين, ex-Horeca) — socle + Module 1
 
 ## Architecture des fichiers Apps Script
 | Fichier | Rôle |
@@ -208,8 +208,8 @@ Chaque site sert **au moins un client**, et ce client figure sur les documents d
 
 ### Identité visuelle : logo, nom de l'entreprise et couleurs
 - La **page de connexion** affiche le **nom de l'entreprise** (raison sociale) et son **logo**, sur ordinateur comme sur téléphone. Le logo Horeca Algérie (`LogoDefaut.gs`) est utilisé tant qu'aucun autre logo n'est téléversé dans Configuration → Entreprise.
-- Le produit s'appelle **Horeca Catering Multi-site** (onglet du navigateur, menu, PDF).
-- **Couleurs par défaut : celles du logo** (bleu Horeca). Le Gérant les change dans **Configuration → Apparence** : trois couleurs (menu et bandeaux, boutons, accent), quatre thèmes prêts à l'emploi, aperçu immédiat, bouton « Enregistrer le thème ». Les autres utilisateurs voient le nouveau thème à leur prochaine connexion. Les couleurs de sens fixe (vert = bon état, orange = à surveiller, rouge = à traiter) ne changent pas.
+- Le produit s'appelle **Tamwin (تموين)** (onglet du navigateur, menu, PDF).
+- **Couleurs par défaut : celles du logo** (bleu par défaut). Le Gérant les change dans **Configuration → Apparence** : trois couleurs (menu et bandeaux, boutons, accent), quatre thèmes prêts à l'emploi, aperçu immédiat, bouton « Enregistrer le thème ». Les autres utilisateurs voient le nouveau thème à leur prochaine connexion. Les couleurs de sens fixe (vert = bon état, orange = à surveiller, rouge = à traiter) ne changent pas.
 - Fichiers concernés : `Service.gs`, `Code.gs`, `Index_UI.html`, `Login_UI.html`, `Client_Core_UI.html`, `Config_UI.html`, et le nouveau `LogoDefaut.gs` à ajouter. Aucune migration.
 
 ### Tableau de bord de pilotage (page d'accueil du Gérant)
@@ -466,6 +466,10 @@ plutôt qu'au coût moyen actuel.
 - Écran « Base de données » (version PHP) : ne parle plus de « cellules » ni de limite de 10 millions héritées de Google.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
+
+## v24.27 (2026.12.24.4) — Tout ce qui était « Horeca » devient « Tamwin »
+- Textes visibles : traductions EN / AR du logo par défaut et du représentant du prestataire ; documents du kit renommés (`Presentation_Tamwin*.pptx`, `Video_Guide_Tamwin_*.webm`, `qr_tamwin.*`, dossiers de captures `manuel/img_tamwin*`) ; identifiant du paquet Android `com.jawladev.tamwin` (rien n'est encore publié).
+- Restent `horeca` (identifiants techniques, à renommer avec le propriétaire) : sous-domaine `horeca.jawladev.com`, dépôt GitHub, `app: horeca` (console d'administration, Naïm, `naim-kb.json`), noms de fichiers de sauvegarde, clés de stockage du navigateur.
 
 ## v24.26 (2026.12.24.3) — Préparation Android (TWA)
 - Plan validé par JawlaDev : habillage TWA (Bubblewrap) `com.jawladev.horeca`, nom « Tamwin ». Dossier `android/` (configuration, README, fiche Play FR / EN / AR), `php_port/.well-known/assetlinks.json` (empreinte vide à remplir, autorisé dans `.htaccess`), workflow manuel `android.yml` (secrets du propriétaire, non testé). Aucune clé dans le dépôt, rien de publié.

@@ -1,6 +1,6 @@
 /**
  * kit_captures.cjs — captures d'écran du kit commercial et du manuel, prises sur la VRAIE application PHP (démonstration, données fictives).
- *   BASE=http://127.0.0.1:8099/ [LANG_UI=fr|en|ar] [SORTIE=manuel/img_horeca] [SEULEMENT=a,b] NODE_PATH=$(npm root -g) node outils/kit_captures.cjs
+ *   BASE=http://127.0.0.1:8099/ [LANG_UI=fr|en|ar] [SORTIE=manuel/img_tamwin] [SEULEMENT=a,b] NODE_PATH=$(npm root -g) node outils/kit_captures.cjs
  * Reprend la liste de outils/manuel_contenu.cjs (identifiant, menu, clics). Les captures qui exigent une préparation côté serveur (prep), une base vierge,
  * un aperçu PDF ou l'invitation d'installation sont ignorées (l'ancienne image est conservée). L'interface est prise dans la langue demandée.
  */
@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), contenu = require('./manuel_contenu.cjs');
 const BASE = process.env.BASE || 'http://127.0.0.1:8099/', LANG_UI = process.env.LANG_UI || 'fr';
-const OUT = path.resolve(ROOT, process.env.SORTIE || 'manuel/img_horeca'), SEUL = process.env.SEULEMENT ? process.env.SEULEMENT.split(',') : null;
+const OUT = path.resolve(ROOT, process.env.SORTIE || 'manuel/img_tamwin'), SEUL = process.env.SEULEMENT ? process.env.SEULEMENT.split(',') : null;
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch(); let ok = 0; const ko = [], ign = [];

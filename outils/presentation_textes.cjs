@@ -1,7 +1,7 @@
 /** Traductions des textes de la présentation (clé = texte français exact de presentation_build.cjs). */
 module.exports = {
  "en": {
-  "HORECA · HÔTELLERIE · RESTAURATION · TRAITEUR": "HORECA · HOTELS · RESTAURANTS · CATERING",
+  "CATERING · RESTAURATION · HÔTELLERIE · TRAITEUR": "CATERING · RESTAURANTS · HOTELS · CATERERS",
   "Tamwin : tous vos sites, un seul outil": "Tamwin: all your sites, one tool",
   "Du besoin au repas facturé : approvisionnement, stocks, menus, coûts, caisse, qualité et rapports, pour chaque site et pour la direction.": "From the need to the invoiced meal: purchasing, stock, menus, costs, petty cash, quality and reports, for every site and for management.",
   "Le quotidien d'une restauration multi-sites": "Everyday life in multi-site catering",
@@ -167,7 +167,7 @@ module.exports = {
   "Tamwin": "Tamwin"
  },
  "ar": {
-  "HORECA · HÔTELLERIE · RESTAURATION · TRAITEUR": "هوريكا · فنادق · مطاعم · تموين",
+  "CATERING · RESTAURATION · HÔTELLERIE · TRAITEUR": "تموين · مطاعم · فنادق · متعهدو الحفلات",
   "Tamwin : tous vos sites, un seul outil": "تموين : كل مواقعكم في أداة واحدة",
   "Du besoin au repas facturé : approvisionnement, stocks, menus, coûts, caisse, qualité et rapports, pour chaque site et pour la direction.": "من الحاجة إلى الوجبة المفوترة : التموين والمخزون والقوائم والتكاليف والصندوق والجودة والتقارير، لكل موقع وللإدارة.",
   "Le quotidien d'une restauration multi-sites": "الحياة اليومية في تموين متعدد المواقع",

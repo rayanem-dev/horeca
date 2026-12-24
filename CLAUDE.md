@@ -1,4 +1,6 @@
-# horeca : consignes pour Claude
+# Tamwin (ex-Horeca) : consignes pour Claude
+
+**Nom du produit : Tamwin (تموين)** (décision du propriétaire, 24/12). Les identifiants techniques restent `horeca` tant que le sous-domaine, le dépôt GitHub et les contrats avec la vitrine et Naïm ne sont pas renommés par le propriétaire : adresse `horeca.jawladev.com`, dépôt `rayanem-dev/horeca`, `app: horeca` (console d'administration, Naïm, sauvegardes).
 
 Répondre et écrire les commits en français.
 

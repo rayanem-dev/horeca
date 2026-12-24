@@ -1,6 +1,6 @@
 /**
  * video_en_ligne.cjs — film de démonstration (≈ 1 min) enregistré sur l'application EN LIGNE, sous-titré en FR / EN / AR.
- *   NODE_PATH=$(npm root -g) node outils/video_en_ligne.cjs [https://horeca.jawladev.com/]  → manuel/Video_Guide_Horeca_FR|EN|AR.webm
+ *   NODE_PATH=$(npm root -g) node outils/video_en_ligne.cjs [https://horeca.jawladev.com/]  → manuel/Video_Guide_Tamwin_FR|EN|AR.webm
  * Les sous-titres apparaissent après l'ouverture de chaque écran. Format .webm (pas d'encodeur mp4 dans l'environnement).
  */
 const fs = require('fs'), path = require('path'), K = require('./kit_commun.cjs');
@@ -36,7 +36,7 @@ const CAPT = `(function(){var d=document.getElementById('__cap');if(!d){d=docume
     await login('demo', 'demo'); await say(t[8], 3200);
     await page.evaluate(([a, b, c, d, rtl]) => { document.body.innerHTML = '<div dir="' + (rtl ? 'rtl' : 'ltr') + '" style="position:fixed;inset:0;background:#1D4E5F;color:#fff;font-family:Segoe UI,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div style="font-size:46px;font-weight:700">' + a + '</div><div style="font-size:38px;margin-top:30px;color:#F0B429;font-weight:700" dir="ltr">' + b + '</div><div style="font-size:26px;margin-top:10px">' + c + '</div><div style="font-size:20px;margin-top:40px;color:#CFE3E9">' + d + '</div></div>'; }, [t[9], K.ESSAI_AFF, t[10], t[11], lg === 'ar']);
     await page.waitForTimeout(4500);
-    const v = page.video(); await ctx.close(); const dst = path.join(ROOT, 'manuel', 'Video_Guide_Horeca_' + lg.toUpperCase() + '.webm'); fs.copyFileSync(await v.path(), dst); console.log('vidéo', dst, fs.statSync(dst).size);
+    const v = page.video(); await ctx.close(); const dst = path.join(ROOT, 'manuel', 'Video_Guide_Tamwin_' + lg.toUpperCase() + '.webm'); fs.copyFileSync(await v.path(), dst); console.log('vidéo', dst, fs.statSync(dst).size);
   }
   await br.close();
 })().catch(e => { console.error(e); process.exit(1); });

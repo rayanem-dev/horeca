@@ -1,4 +1,4 @@
-name: Démonstration Horeca — remise à zéro nocturne
+name: Démonstration Tamwin — remise à zéro nocturne
 on:
   schedule:
     - cron: '17 2 * * *'   # 2 h 17 UTC

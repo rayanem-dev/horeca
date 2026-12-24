@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.24.4",
+   "date": "2026-12-24",
+   "fr": [
+    "Le nom Tamwin remplace partout l'ancien nom dans les textes de l'application."
+   ],
+   "en": [
+    "The name Tamwin now replaces the old name everywhere in the application's texts."
+   ],
+   "ar": [
+    "حلّ اسم تموين محلّ الاسم القديم في جميع نصوص التطبيق."
+   ]
+  },
+  {
    "version": "2026.12.24.3",
    "date": "2026-12-24",
    "fr": [

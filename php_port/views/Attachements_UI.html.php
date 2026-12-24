@@ -5,4 +5,4 @@
   <div id="at-panel"></div>
 </div>
 
-<script src="assets/js/Attachements_UI.1.js?v=2026.12.24.3"></script>
+<script src="assets/js/Attachements_UI.1.js?v=2026.12.24.4"></script>

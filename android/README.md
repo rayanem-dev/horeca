@@ -2,7 +2,7 @@
 
 L'application Android est un **habillage TWA** (Trusted Web Activity, outil Bubblewrap) de l'application web : elle ouvre `https://horeca.jawladev.com/` en plein écran dans Chrome, sans réécriture. Le même code sert le web et Android (Naïm, boutons flottants, trois langues, mises à jour à chaque publication).
 
-- Identifiant de paquet : `com.jawladev.horeca` (ne se change plus après publication). Nom affiché : **Tamwin**.
+- Identifiant de paquet : `com.jawladev.tamwin` (ne se change plus après publication). Nom affiché : **Tamwin**.
 - Rien n'est publié sans l'accord du propriétaire. **Aucune clé dans le dépôt ni dans une conversation.**
 
 ## Ce qui est prêt dans le dépôt

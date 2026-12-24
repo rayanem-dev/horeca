@@ -5,9 +5,9 @@
  */
 const fs = require('fs'), path = require('path'), K = require('./kit_commun.cjs');
 const { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'manuel', 'kit_commercial'), IMG = path.join(ROOT, 'manuel', 'img_horeca');
+const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'manuel', 'kit_commercial'), IMG = path.join(ROOT, 'manuel', 'img_tamwin');
 const FONTS = 'file://' + path.join(ROOT, 'php_port', 'assets', 'fonts') + '/';
-let CUR = 'fr'; // captures dans la langue du support (manuel/img_horeca, img_horeca_en, img_horeca_ar) ; repli sur le français
+let CUR = 'fr'; // captures dans la langue du support (manuel/img_tamwin, img_tamwin_en, img_tamwin_ar) ; repli sur le français
 const b64 = f => { let p = path.join(CUR === 'fr' ? IMG : IMG + '_' + CUR, f + '.png'); if (!fs.existsSync(p)) p = path.join(IMG, f + '.png'); return 'data:image/png;base64,' + fs.readFileSync(p).toString('base64'); };
 const QR = K.qrData();
 const LOGO = 'data:image/png;base64,' + fs.readFileSync(path.join(OUT, 'logo_tamwin.png')).toString('base64');   // logo Tamwin (emblème + nom) sur plaque blanche

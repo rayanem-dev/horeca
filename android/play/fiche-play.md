@@ -43,5 +43,5 @@ Everyone only sees what concerns them. An account is provided by your company.
 
 ## À fournir par le propriétaire
 - Politique de confidentialité (adresse publique), sécurité des données, classification du contenu.
-- Captures d'écran : `manuel/img_horeca*` (FR / EN / AR) ; visuel 1024×500 à produire.
+- Captures d'écran : `manuel/img_tamwin*` (FR / EN / AR) ; visuel 1024×500 à produire.
 - Accès examinateurs (Play Console, pas dans le dépôt) : code entreprise `demo`, identifiant `demo`, mot de passe `demo`.
