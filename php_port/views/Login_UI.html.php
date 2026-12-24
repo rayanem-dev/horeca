@@ -62,4 +62,4 @@
   </section>
 </div>
 
-<script src="assets/js/Login_UI.1.js?v=2026.12.24.1"></script>
+<script src="assets/js/Login_UI.1.js?v=2026.12.24.2"></script>

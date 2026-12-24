@@ -2,6 +2,19 @@
  "_note": "Journal des versions destiné aux clients (lu par la vitrine). Plus récente en premier. Une ou deux phrases courtes par langue, sans détail technique (ni sécurité, ni administration, ni base de données). Chaque livraison ajoute une entrée dont la version est celle de APP_VERSION_ dans Service.gs ; outils/php_transpile.cjs génère php_port/nouveautes.json et refuse de continuer sinon.",
  "versions": [
   {
+   "version": "2026.12.24.2",
+   "date": "2026-12-24",
+   "fr": [
+    "Sur la page de connexion, le nom Tamwin n'est plus répété deux fois."
+   ],
+   "en": [
+    "On the sign-in page, the name Tamwin is no longer shown twice."
+   ],
+   "ar": [
+    "في صفحة الدخول، لم يعد اسم تموين يظهر مرتين."
+   ]
+  },
+  {
    "version": "2026.12.24.1",
    "date": "2026-12-24",
    "fr": [

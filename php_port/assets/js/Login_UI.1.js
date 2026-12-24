@@ -5,7 +5,7 @@
   (function () {
     const B = window.BRAND || {}, nom = B.nom || B.produit || '';
     ['lg-logo', 'lg-logo-m'].forEach(function (id) { const im = $l(id); if (B.logo) { im.src = B.logo; im.alt = 'Logo ' + nom; } else im.parentNode.classList.add('hidden'); });
-    $l('lg-product').textContent = B.produit || ''; $l('lg-slogan').textContent = B.slogan || ''; $l('lg-slogan-m').textContent = B.slogan || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
+    $l('lg-product').textContent = B.nom ? (B.produit || '') : ''; // sans nom d'entreprise, le produit est déjà le titre : pas de doublon $l('lg-slogan').textContent = B.slogan || ''; $l('lg-slogan-m').textContent = B.slogan || ''; $l('lg-company').textContent = nom; $l('lg-company-m').textContent = nom;
   })();
 
   // Multisite (version hébergée) : le code de l'entreprise vient de l'adresse (?c=code), du dernier accès ou de la saisie

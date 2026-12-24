@@ -467,6 +467,9 @@ plutôt qu'au coût moyen actuel.
 - Anglais et arabe : ligne de copyright du pied de page, mois abrégés et date du tableau de bord, libellés « payé », « achats », « sur … menu(s) sorti(s) », produits et noms de la démonstration traduits.
 - Écran « Sortie libre » : la liste des repas n'est plus coupée.
 
+## v24.25 (2026.12.24.2)
+- Connexion : sans nom d'entreprise, le nom du produit n'est plus répété sur deux lignes.
+
 ## v24.24 (2026.12.24.1) — Nouveau nom : Tamwin (تموين)
 - Le produit s'appelle **Tamwin (تموين)**, slogan « Catering & restauration : zéro gaspillage, 100 % visibilité. » (`PRODUIT_NOM_` et `PRODUIT_SLOGAN_` dans `Service.gs`, repris par la connexion, le pied de page, les PDF, le manifeste et les e-mails). Nouveau logo : icônes de l'application (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) et logo par défaut (`LogoDefaut.gs`). L'adresse reste `https://horeca.jawladev.com/`.
 
