@@ -19,7 +19,7 @@
   "fullScopeUrl": "https://horeca.jawladev.com/",
   "appVersion": "1",
   "appVersionCode": 1,
-  "minSdkVersion": 21,
+  "minSdkVersion": 24,
   "orientation": "default",
   "fallbackType": "customtabs",
   "splashScreenFadeOutDuration": 300,
