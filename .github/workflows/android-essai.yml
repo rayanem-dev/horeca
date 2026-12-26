@@ -1,0 +1,58 @@
+# APK D'ESSAI de Tamwin (TWA, Bubblewrap), signé avec une clé JETABLE créée dans le job : aucun secret, NON PUBLIABLE sur Play.
+# Se lance à chaque modification du dossier android/ (ou à la main). Les paquets de PRODUCTION se construisent avec android.yml (secrets du propriétaire).
+name: Android (APK d'essai)
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-essai.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Installer Bubblewrap et préparer le SDK
+        run: |
+          npm install -g @bubblewrap/cli
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          sudo ln -sfn "$SDK/cmdline-tools/latest/bin" "$SDK/bin"; sudo ln -sfn "$SDK/cmdline-tools/latest/lib" "$SDK/lib"
+          mkdir -p ~/.bubblewrap
+          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$SDK" > ~/.bubblewrap/config.json
+      - name: Créer une clé de signature jetable (valable 30 jours, jamais conservée)
+        working-directory: android
+        run: |
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/essai.keystore" -storepass essaijetable -keypass essaijetable -alias tamwin -keyalg RSA -keysize 2048 -validity 30 -dname "CN=Essai jetable Tamwin, O=Essai, C=DZ"
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open('twa-manifest.json')); d['signingKey'] = {'path': os.environ['RUNNER_TEMP'] + '/essai.keystore', 'alias': 'tamwin'}
+          json.dump(d, open('twa-manifest.json', 'w'), indent=2)
+          PY
+      - name: Générer le projet puis construire
+        working-directory: android
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: essaijetable
+          BUBBLEWRAP_KEY_PASSWORD: essaijetable
+        run: |
+          bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+          sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle   # R8 faisait planter l'application au lancement
+          for i in 1 2 3; do bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json && break; echo "Nouvel essai (429 Maven ?)"; sleep 60; done
+          test -f app-release-signed.apk
+      - name: Contrôler le paquet
+        working-directory: android
+        run: |
+          BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose app-release-signed.apk | head -4
+          "$BT/aapt2" dump badging app-release-signed.apk | grep -E "^package|application-label:|sdkVersion|targetSdk"
+      - name: Garder l'APK d'essai (artefact, 14 jours)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tamwin-apk-essai
+          path: android/app-release-signed.apk
+          retention-days: 14

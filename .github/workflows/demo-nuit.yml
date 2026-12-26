@@ -4,6 +4,8 @@ on:
     - cron: '17 2 * * *'   # 2 h 17 UTC
   workflow_dispatch:
 permissions: {}
+env:
+  APP_HOST: ${{ vars.APP_HOST || 'horeca.jawladev.com' }}
 jobs:
   reset:
     if: ${{ vars.DEMO_INSTANCE == '1' }}
@@ -11,4 +13,4 @@ jobs:
     steps:
       - env:
           INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
-        run: curl -sS --fail --max-time 900 --data-urlencode "key=$INSTALL_KEY" https://horeca.jawladev.com/demo_reset.php
+        run: curl -sS --fail --max-time 900 --data-urlencode "key=$INSTALL_KEY" https://${APP_HOST}/demo_reset.php

@@ -49,6 +49,11 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
     Header set Content-Type "application/json; charset=utf-8"
   </FilesMatch>
 </IfModule>
+# ── Bascule vers tamwin.jawladev.com (voir docs/BASCULE-TAMWIN.md) : l'ancienne adresse redirige en 301, sauf les adresses lues par la vitrine / la console pendant la transition.
+# Ce bloc est activé (lignes décommentées) par outils/bascule_tamwin.sh le jour de la bascule.
+#RewriteCond %{HTTP_HOST} ^horeca\.jawladev\.com$ [NC]
+#RewriteCond %{REQUEST_URI} !^/(jawla-admin/|version\.json|nouveautes\.json|naim-kb\.json|\.well-known/)
+#RewriteRule ^(.*)$ https://tamwin.jawladev.com/$1 [R=301,L]
 # Interrupteur du thème saisonnier : toujours servi (voir themedynamique.php)
 RewriteRule ^themedynamique\.json$ themedynamique.php [L]
 # Route d'administration (lecture seule, signée) pour la console jawladev.com/admin : en HTTPS, aucune redirection

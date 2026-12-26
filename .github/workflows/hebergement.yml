@@ -1,8 +1,9 @@
-name: Publier sur horeca.jawladev.com (FTPS)
+name: Publier Tamwin (FTPS)
 # Publie la version PHP / MySQL à chaque push sur main.
 # Réglages GitHub → Settings → Secrets and variables → Actions :
 #   Secrets   : FTP_USERNAME, FTP_PASSWORD, DB_HOST, DB_NAME, DB_USER, DB_PASS, INSTALL_KEY (12 caractères minimum)
-#   Variables : FTP_HOST (facultatif, défaut ftps2.fi.cloudlogin.co), FTP_DIR (OBLIGATOIRE, ex. « horeca.jawladev.com/ » : jamais de valeur par défaut), DEMO_INSTANCE (1 = instance de démonstration)
+#   Variables : FTP_HOST (facultatif, défaut ftps2.fi.cloudlogin.co), FTP_DIR (OBLIGATOIRE, ex. « horeca.jawladev.com/ » : jamais de valeur par défaut), DEMO_INSTANCE (1 = instance de démonstration),
+#               APP_HOST (adresse publique, défaut horeca.jawladev.com ; à passer à tamwin.jawladev.com le jour de la bascule : voir docs/BASCULE-TAMWIN.md)
 on:
   push:
     branches: [main]
@@ -10,6 +11,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  APP_HOST: ${{ vars.APP_HOST || 'horeca.jawladev.com' }}
 concurrency:
   group: ftp-deploy
   cancel-in-progress: false
@@ -51,7 +54,7 @@ jobs:
           find _site -name .gitkeep -delete
           php -r '
             $q = fn($v) => var_export((string)getenv($v), true);
-            $c = "<?php\ndefine(\"DB_HOST\", ".$q("DB_HOST").");\ndefine(\"DB_PORT\", 3306);\ndefine(\"DB_NAME\", ".$q("DB_NAME").");\ndefine(\"DB_USER\", ".$q("DB_USER").");\ndefine(\"DB_PASS\", ".$q("DB_PASS").");\ndefine(\"DB_PREFIX\", \"\");\ndefine(\"APP_TZ\", \"Africa/Algiers\");\ndefine(\"APP_URL\", \"https://horeca.jawladev.com/\");\ndefine(\"INSTALL_KEY\", ".$q("INSTALL_KEY").");\n";
+            $c = "<?php\ndefine(\"DB_HOST\", ".$q("DB_HOST").");\ndefine(\"DB_PORT\", 3306);\ndefine(\"DB_NAME\", ".$q("DB_NAME").");\ndefine(\"DB_USER\", ".$q("DB_USER").");\ndefine(\"DB_PASS\", ".$q("DB_PASS").");\ndefine(\"DB_PREFIX\", \"\");\ndefine(\"APP_TZ\", \"Africa/Algiers\");\ndefine(\"APP_URL\", \"https://".getenv("APP_HOST")."/\");\ndefine(\"INSTALL_KEY\", ".$q("INSTALL_KEY").");\n";
             if (getenv("DEMO_INSTANCE") === "1") $c .= "define(\"DEMO_INSTANCE\", true);\n";
             if (strlen((string)getenv("JAWLA_ADMIN_KEY")) >= 32) $c .= "define(\"JAWLA_ADMIN_KEY\", ".$q("JAWLA_ADMIN_KEY").");\n";
             file_put_contents("_site/config.php", $c);'
@@ -80,18 +83,18 @@ jobs:
           INSTALL_KEY: ${{ secrets.INSTALL_KEY }}
         run: |
           sleep 5
-          curl -sS --fail --max-time 900 --data-urlencode "key=$INSTALL_KEY" https://horeca.jawladev.com/demo_reset.php
+          curl -sS --fail --max-time 900 --data-urlencode "key=$INSTALL_KEY" https://${APP_HOST}/demo_reset.php
       - name: Vérifier la publication
         run: |
           sleep 3
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://horeca.jawladev.com/); echo "Accueil : $code"
-          curl -sS https://horeca.jawladev.com/version.json; echo
-          nc=$(curl -s -o /tmp/nouv.json -w '%{http_code}' https://horeca.jawladev.com/nouveautes.json); echo "nouveautes.json : $nc"
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://${APP_HOST}/); echo "Accueil : $code"
+          curl -sS https://${APP_HOST}/version.json; echo
+          nc=$(curl -s -o /tmp/nouv.json -w '%{http_code}' https://${APP_HOST}/nouveautes.json); echo "nouveautes.json : $nc"
           [ "$nc" = "200" ] || { echo "::error::nouveautes.json n'est pas servi (code $nc)"; exit 1; }
-          v1=$(curl -s https://horeca.jawladev.com/version.json | python3 -c 'import sys,json;print(json.load(sys.stdin)["version"])')
+          v1=$(curl -s https://${APP_HOST}/version.json | python3 -c 'import sys,json;print(json.load(sys.stdin)["version"])')
           v2=$(python3 -c 'import json;print(json.load(open("/tmp/nouv.json"))["versions"][0]["version"])')
           [ "$v1" = "$v2" ] || { echo "::error::nouveautes.json ($v2) et version.json ($v1) ne portent pas le même numéro"; exit 1; }
-          nk=$(curl -s -o /tmp/naim.json -w '%{http_code}' https://horeca.jawladev.com/naim-kb.json); echo "naim-kb.json : $nk"
+          nk=$(curl -s -o /tmp/naim.json -w '%{http_code}' https://${APP_HOST}/naim-kb.json); echo "naim-kb.json : $nk"
           [ "$nk" = "200" ] || { echo "::error::naim-kb.json n'est pas servi (code $nk)"; exit 1; }
           v3=$(python3 -c 'import json;print(json.load(open("/tmp/naim.json"))["version"])')
           [ "$v1" = "$v3" ] || { echo "::error::naim-kb.json ($v3) et version.json ($v1) ne portent pas le même numéro"; exit 1; }
